@@ -381,6 +381,7 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <div style="display: flex; flex-wrap: wrap; gap: 16px">
 <sc-for list="{{styles}}" as="st">
 <article style="flex: 1 1 280px; min-width: 0; background: #FFFFFF; border-radius: 22px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; border-top: 8px solid {{st.color}}">
+<sc-if value="{{st.hasImg}}"><figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><img src="{{st.img}}" alt="{{st.imgAlt}}" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; display: block; background: #F4E6EC"><figcaption style="font-size: 11px; line-height: 1.4; color: #6B5A7A">📷 foto: <a href="{{st.imgPage}}" target="_blank" rel="noopener" style="color: #6B5A7A">{{st.imgAuthor}}</a> · <a href="{{st.imgLicUrl}}" target="_blank" rel="noopener license" style="color: #6B5A7A">{{st.imgLic}}</a> · vía wikimedia commons</figcaption></figure></sc-if>
 <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap">
 <h3 style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 900; font-size: 26px; line-height: 1.1">{{st.name}}</h3>
 <span style="padding: 4px 10px; border-radius: 999px; background: {{st.color}}; font-size: 12px; font-weight: 700">{{st.country}}</span>
@@ -578,6 +579,7 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <div style="display: flex; flex-wrap: wrap; gap: 20px">
 <sc-for list="{{places}}" as="pl">
 <article style="flex: 1 1 220px; min-width: 0; background: {{pl.bg}}; border-radius: 24px; padding: 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 10px">
+<sc-if value="{{pl.hasImg}}"><figure style="margin: 0; display: flex; flex-direction: column; gap: 6px"><img src="{{pl.img}}" alt="{{pl.imgAlt}}" loading="lazy" decoding="async" style="width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; display: block; background: #F4E6EC"><figcaption style="font-size: 11px; line-height: 1.4; color: #6B5A7A">📷 foto: <a href="{{pl.imgPage}}" target="_blank" rel="noopener" style="color: #6B5A7A">{{pl.imgAuthor}}</a> · <a href="{{pl.imgLicUrl}}" target="_blank" rel="noopener license" style="color: #6B5A7A">{{pl.imgLic}}</a> · vía wikimedia commons</figcaption></figure></sc-if>
 <span style="align-self: flex-start; padding: 5px 12px; border-radius: 999px; background: #141414; color: #FFFFFF; font-size: 12px; font-weight: 700">{{pl.kind}}</span>
 <h3 style="margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25">{{pl.name}}</h3>
 <p style="margin: 0; font-size: 14px; line-height: 1.5">{{pl.what}}</p>
@@ -1001,10 +1003,11 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <p style="margin: 0; font-size: 14px; font-weight: 800; color: #141414">aviso legal y privacidad</p>
 <p style="margin: 0;"><strong>contenido:</strong> esta web es informativa y de entretenimiento. la info sobre tendencias, idols, marcas, eventos y aduana sale de fuentes públicas que están linkeadas en cada sección y puede cambiar; chequeala en la fuente oficial antes de tomar una decisión. no es asesoramiento legal, impositivo ni médico.</p>
 <p style="margin: 0;"><strong>marcas e idols:</strong> todas las marcas, nombres de artistas, grupos y eventos pertenecen a sus dueños. no tengo relación con ellos ni con sus agencias, salvo que lo diga expresamente. cuando un contenido sea pago o con producto regalado, lo marco como publicidad.</p>
+<p style="margin: 0;"><strong>fotos de referencia:</strong> las fotos de estilos y lugares no son mías: son de wikimedia commons, con licencias libres creative commons que permiten usarlas nombrando a quien las sacó. debajo de cada foto figura su autor y su licencia, con link al original. los derechos siguen siendo de cada autor. si sos autor de alguna y querés que la saque, escribime a asiabysele@gmail.com.</p>
 <p style="margin: 0;"><strong>salud:</strong> el quiz de skincare y los dupes son una guía general, no un diagnóstico. si tenés una condición en la piel, consultá a un dermatólogo.</p>
 <p style="margin: 0;"><strong>tus datos:</strong> si te suscribís o me escribís, uso tu nombre y tu mail solo para responderte o mandarte el newsletter. no los vendo ni los comparto. podés pedir verlos, corregirlos o borrarlos cuando quieras escribiendo a asiabysele@gmail.com (ley 25.326 de protección de datos personales). los formularios funcionan con google forms. para saber cuántas personas visitan la web uso cloudflare web analytics, que cuenta visitas de forma anónima, sin cookies y sin guardar datos personales.</p>
 <p style="margin: 0;"><strong>links:</strong> los links a otras webs (tiendas, eventos, entradas) son de terceros; no me hago responsable por sus productos, precios ni condiciones.</p>
-<p style="margin: 0;">© 2026 @selenn.ca · textos y diseño propios.</p>
+<p style="margin: 0;">© 2026 @selenn.ca · textos y diseño propios. las fotos de terceros pertenecen a sus autores (ver crédito en cada foto).</p>
 </section>
 <footer style="position: relative; z-index: 1; background: #141414; color: #FFFFFF; padding: clamp(24px, 4vw, 40px); box-sizing: border-box; display: flex; flex-direction: column; gap: 18px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px">
@@ -1691,6 +1694,27 @@ class Component extends DCLogic {
     const propDm = () => copyDm('hola sele! ✨ te escribo por una propuesta. me interesa: ' + propOpts[propIdx] + '. mi marca o negocio es: ');
     const mkData = (raw && raw.mediaKit) || {};
 
+    // ---- fotos de referencia (licencias libres de wikimedia commons, con autor y licencia) ----
+    const cc = (file, author, lic, licUrl, alt) => ({ img: 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(file) + '?width=800', imgPage: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replace(/ /g, '_')), imgAuthor: author, imgLic: lic, imgLicUrl: licUrl, imgAlt: alt, hasImg: true });
+    const BYSA4 = 'https://creativecommons.org/licenses/by-sa/4.0/', BYSA2 = 'https://creativecommons.org/licenses/by-sa/2.0/', BY4 = 'https://creativecommons.org/licenses/by/4.0/';
+    const styleImgs = {
+      'gyaru': cc('Gyaru-in-shibuya-pinkskirt-aug24-2015.jpg', 'Nesnad', 'CC BY-SA 4.0', BYSA4, 'chica con look gyaru en shibuya, 2015'),
+      'harajuku kawaii': cc('Harajuku girls, Tokyo.jpg', 'Peter Van den Bossche', 'CC BY-SA 2.0', BYSA2, 'chicas con looks de harajuku cerca de la estación, tokio'),
+      'jirai kei': cc('Jirai-kei girl at Osaka Aquarium Kaiyukan.jpg', 'Benlisquare', 'CC BY-SA 4.0', BYSA4, 'chica con ropa estilo jirai kei en osaka')
+    };
+    const placeImgs = {
+      'museo nacional de arte oriental': cc('Museo Nacional de Arte Oriental - Sala.jpg', 'Ministerio de Cultura de la Nación', 'CC BY 4.0', BY4, 'sala de exhibición del museo nacional de arte oriental'),
+      'centro cultural coreano': cc('Palacio Bencich - OHBA2016 (10).jpg', 'Mauricio V. Genta', 'CC BY-SA 4.0', BYSA4, 'palacio bencich, buenos aires'),
+      'jardín japonés': cc('Jardín Japonés de Buenos Aires 01.jpg', 'Roberto Fiadone', 'CC BY-SA 4.0', BYSA4, 'jardín japonés de buenos aires'),
+      'barrio chino': cc('Barrio Chino Belgrano Buenos Aires entrada.jpg', 'Roberto Fiadone', 'CC BY-SA 4.0', BYSA4, 'portal de entrada al barrio chino de belgrano')
+    };
+    const noImg = { hasImg: false, img: '', imgPage: '', imgAuthor: '', imgLic: '', imgLicUrl: '', imgAlt: '' };
+    const withImg = (o, map) => {
+      const k = ((o && o.name) || '').toLowerCase();
+      const own = o && o.img && /^https:\/\//.test(o.img) && o.imgAuthor && o.imgLic ? { img: o.img, imgPage: o.imgPage || o.img, imgAuthor: o.imgAuthor, imgLic: o.imgLic, imgLicUrl: o.imgLicUrl || o.imgPage || o.img, imgAlt: o.imgAlt || o.name || '', hasImg: true } : null;
+      return { ...o, ...(own || map[k] || noImg) };
+    };
+
     // ---- anime zone ----
     const animeData = (raw && raw.anime && raw.anime.trends) ? raw.anime : this.animeDefault();
     const animeTabKey = ['tendencias', 'estrenos', 'recomendaciones'].indexOf(st.animeTab) >= 0 ? st.animeTab : 'tendencias';
@@ -1906,8 +1930,8 @@ class Component extends DCLogic {
       quizProgress: 'respondiste ' + answered + ' de ' + qd.length + ' ✧',
       quizResult: qset.results[top] || qset.results[qset.fallback],
       quizReset: () => this.setState({ [ansKey]: {} }),
-      styles,
-      places: data.places,
+      styles: styles.map((x) => withImg(x, styleImgs)),
+      places: data.places.map((p) => withImg(p, placeImgs)),
       shops: data.shops || [],
       hasShops: (data.shops || []).length > 0,
       noShops: (data.shops || []).length === 0,
