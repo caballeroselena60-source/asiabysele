@@ -1,7 +1,7 @@
 // Datos de la semana de la web de Selena: se actualizan todos los sábados.
 // DATA START
 window.SELE_DATOS = {
-      updated: '28/11/2026',
+      updated: '29/11/2026',
       shops: [],
       places: [
         { kind: 'museo', name: 'museo nacional de arte oriental', bg: '#FFB8A1', what: 'el primer museo de sudamérica dedicado al arte oriental: piezas de china, japón y más, con muestras que van rotando.', where: 'viamonte 525, 2° piso (centro cultural borges) · miércoles a domingo de 14 a 20 · gratis', src: 'Cultura Nación', url: 'https://www.argentina.gob.ar/node/351888' },
@@ -55,7 +55,7 @@ window.SELE_DATOS = {
         options: ['guía de talles para comprar en corea', 'el maquillaje douyin paso a paso', 'qué usan los idols en el aeropuerto', 'skincare coreano para empezar']
       },
       reels: [],
-      mediaKit: { followers: '1.900', date: '28/11/2026', reelsWeek: 0 },
+      mediaKit: { followers: '1.900', date: '29/11/2026', reelsWeek: 0 },
       finder: [
         { "group": "bts", "bg": "#D9C9FF", "members": [
           {"name": "rm", "brands": [], "real": "", "src": [{"name": "The Star", "url": "https://www.thestar.com.my/lifestyle/style/2026/10/09/bts-proves-its-fashion-influence-remains-strong-on-the-arirang-world-tour"}], "style": [{"b": "bottega veneta", "k": "lujo", "d": "embajador de la casa italiana."}]},
