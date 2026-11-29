@@ -18,9 +18,83 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&family=Noto+Serif+KR:wght@500&text=%ED%95%9C%E6%97%A5%E4%B8%AD&display=swap" rel="stylesheet">
-<link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&text=asiporel%20%E2%99%A1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&text=asiporel%20%E2%99%A1&display=swap" rel="stylesheet">
 <style>
-.kawaii-title{display:inline-block;transform:skewX(-8deg);font-synthesis:style}
+
+/* ===== estética Y2K en toda la página ===== */
+body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M20 8l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z' fill='%23ffffff' opacity='.75'/%3E%3Cpath d='M66 52l2 5 5 .7-3.6 3.5.8 5-4.2-2.2-4.2 2.2.8-5L60 57.7l5-.7z' fill='%23ffffff' opacity='.6'/%3E%3C/svg%3E"),linear-gradient(180deg,#EDE4FB,#E2D4F7) !important;background-attachment:fixed !important}
+section[id]:not(#se-viene):not(#legal){border:2.5px solid #141414 !important;border-radius:14px !important;box-shadow:6px 6px 0 #141414 !important;background:rgba(255,255,255,.86) !important;margin-left:clamp(6px,1.5vw,16px);margin-right:clamp(6px,1.5vw,16px)}
+section[id] p[style*="Dancing Script"]{align-self:flex-start;display:inline-block;padding:4px 14px 6px;background:#FFFFFF;border:2px solid #141414;border-radius:999px;box-shadow:3px 3px 0 #FF8FC4;transform:rotate(-2deg);font-size:24px !important}
+section[id] h2{text-shadow:2px 2px 0 #FFFFFF,4px 4px 0 #D9C9FF}
+section[id] article,section[id] .tilt{border:2px solid #141414 !important;box-shadow:4px 4px 0 #141414 !important}
+section[id] button[style*="border-radius: 999px"]{box-shadow:2px 3px 0 #141414;border-color:#141414 !important}
+/* botones de la portada, versión sticker */
+.hero-tile{border:2.5px solid #141414 !important;border-radius:16px !important;box-shadow:4px 5px 0 #141414 !important;padding-top:30px !important}
+.hero-tile::before{top:-9px !important;background:rgba(255,229,138,.9) !important;border:1px solid rgba(0,0,0,.12) !important}
+.hero-tile .ht-glyph{position:absolute;right:8px;top:8px;width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px !important;color:#7A2E5C !important;border:2px solid #141414}
+.hero-tiles .hero-tile:nth-child(1) .ht-glyph{background:#FFC2D9}.hero-tiles .hero-tile:nth-child(2) .ht-glyph{background:#BFE3FF}.hero-tiles .hero-tile:nth-child(3) .ht-glyph{background:#FFD3C2}
+.hero-tile .ht-name{font-size:21px;color:#141414 !important}
+.hero-tile .ht-sub{color:#7A2E5C}
+.hero-tiles .hero-tile:nth-child(1){background:linear-gradient(180deg,#FFFFFF 55%,#FFE3EE) !important}.hero-tiles .hero-tile:nth-child(2){background:linear-gradient(180deg,#FFFFFF 55%,#E3F1FF) !important}.hero-tiles .hero-tile:nth-child(3){background:linear-gradient(180deg,#FFFFFF 55%,#FFEBE2) !important}
+@media (max-width:720px){.hero-tile .ht-glyph{width:34px;height:34px;font-size:18px !important;right:6px;top:6px}.hero-tile{padding-top:44px !important}}
+/* botones flotantes */
+.snd-btn{background:#FFFFFF !important;color:#7A2E5C !important;border:2.5px solid #141414 !important;box-shadow:3px 4px 0 #141414 !important}
+a[aria-label="Volver al inicio"]{background:#FFE58A !important;color:#141414 !important;border:2.5px solid #141414 !important;box-shadow:3px 4px 0 #141414 !important}
+
+/* ===== estilo Y2K revista teen ===== */
+.cover{background:#E2D4F7 !important;border:2.5px solid #141414 !important;border-radius:14px;box-shadow:6px 6px 0 #141414}
+.y2k-pink{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+ radial-gradient(circle at 18% 22%,rgba(255,255,255,.55),transparent 38%),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cpath d='M20 8l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z' fill='%23ffffff' opacity='.7'/%3E%3Cpath d='M66 52l2 5 5 .7-3.6 3.5.8 5-4.2-2.2-4.2 2.2.8-5L60 57.7l5-.7z' fill='%23ffffff' opacity='.55'/%3E%3C/svg%3E"),
+ linear-gradient(160deg,rgba(240,232,255,.82),rgba(217,201,255,.8) 55%,rgba(200,180,245,.78))}
+.y2k-denim{position:absolute;z-index:1;top:0;bottom:0;right:clamp(130px,30%,420px);width:clamp(46px,6vw,86px);pointer-events:none;transform:skewX(-4deg);
+ background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px),repeating-linear-gradient(-45deg,rgba(0,0,0,.08) 0 2px,transparent 2px 5px),linear-gradient(90deg,#5A7FB8,#7FA2D6 50%,#5576AE);
+ border-left:2px dashed rgba(255,214,120,.9);border-right:2px dashed rgba(255,214,120,.9);box-shadow:0 0 0 6px rgba(70,100,150,.25)}
+.y2k-heart{position:absolute;z-index:3;width:clamp(54px,6vw,84px);right:clamp(250px,24%,330px);top:clamp(40px,4vw,60px);filter:drop-shadow(0 6px 10px rgba(194,24,91,.35));animation:yheart 3.6s ease-in-out infinite}
+@keyframes yheart{0%,100%{transform:rotate(-12deg) scale(1)}50%{transform:rotate(-4deg) scale(1.08)}}
+.y2k-sticker{position:absolute;z-index:3;padding:6px 12px;border-radius:999px;background:#FFFFFF;border:2.5px solid #141414;font-family:'M PLUS Rounded 1c',Inter,sans-serif;font-weight:900;font-size:13px;color:#E0157A;box-shadow:3px 3px 0 #141414;white-space:nowrap;pointer-events:none}
+.ys1{right:clamp(150px,30%,420px);top:clamp(300px,52%,420px);transform:rotate(8deg);background:#FFE58A}
+.ys2{right:clamp(170px,33%,460px);bottom:clamp(120px,22%,200px);transform:rotate(-10deg);color:#7A2E5C;background:#D9C9FF}
+.ys3{left:clamp(10px,2%,30px);bottom:8px;transform:rotate(-6deg)}
+.y2k-label{padding:5px 12px;background:#141414;color:#FFFFFF;border-radius:4px;transform:rotate(-1.5deg);box-shadow:2px 2px 0 #FF3D97}
+.y2k-label-pink{background:#FFFFFF;color:#E0157A;transform:rotate(1.5deg);box-shadow:2px 2px 0 #141414}
+.y2k-title{display:inline-block;font-family:'M PLUS Rounded 1c',Inter,sans-serif;font-weight:900;font-size:clamp(46px,7vw,98px);line-height:1.02;letter-spacing:-.035em;color:#7A2E5C;text-shadow:3px 3px 0 #FFFFFF,-3px -3px 0 #FFFFFF,3px -3px 0 #FFFFFF,-3px 3px 0 #FFFFFF,0 3px 0 #FFFFFF,0 -3px 0 #FFFFFF,3px 0 0 #FFFFFF,-3px 0 0 #FFFFFF,6px 6px 0 #C9B6EE}
+.hero-title > span:last-child{color:#4A0E33 !important}
+.hero-tile{border:4px solid #FFFFFF !important;border-radius:10px !important;box-shadow:4px 5px 0 #141414 !important}
+.hero-tile::before{content:"";position:absolute;top:-8px;left:50%;width:54px;height:18px;transform:translateX(-50%) rotate(-4deg);background:rgba(255,255,255,.65);border:1px solid rgba(0,0,0,.06)}
+.hero-tiles .hero-tile:nth-child(1){transform:rotate(-2.5deg)}.hero-tiles .hero-tile:nth-child(2){transform:rotate(1.5deg)}.hero-tiles .hero-tile:nth-child(3){transform:rotate(-1deg)}
+.hero-tiles .hero-tile:hover{transform:translateY(-4px) rotate(0deg) scale(1.03)}
+.hero-collab{border:2.5px solid #141414 !important;box-shadow:3px 4px 0 #141414 !important;color:#141414 !important}
+.y2k-bubble{position:relative;display:inline-block;padding:8px 14px;border:2px solid #141414;border-radius:16px;background:#FFFFFF;color:#141414;text-decoration:none;font-family:'M PLUS Rounded 1c',Inter,sans-serif;font-weight:900;font-size:13px;line-height:1.25;transform:rotate(-3deg)}
+.y2k-bubble span{font-weight:700;font-size:12px;color:#E0157A}
+.y2k-bubble::before{content:"";position:absolute;left:-9px;top:50%;width:14px;height:14px;background:#FFFFFF;border-left:2px solid #141414;border-bottom:2px solid #141414;transform:translateY(-50%) rotate(45deg)}
+.y2k-burst{position:absolute;z-index:4;right:clamp(14px,34%,470px);bottom:clamp(24px,5%,60px);width:112px;height:112px;display:flex;align-items:center;justify-content:center;text-align:center;background:#FFE58A;color:#E0157A;font-family:'M PLUS Rounded 1c',Inter,sans-serif;font-weight:900;font-size:17px;line-height:1.05;transform:rotate(-12deg);
+ clip-path:polygon(50% 0,61% 18%,82% 9%,80% 31%,100% 38%,85% 54%,98% 72%,76% 74%,72% 96%,54% 84%,36% 100%,30% 78%,8% 82%,16% 62%,0 46%,18% 36%,12% 14%,34% 18%);filter:drop-shadow(3px 3px 0 #141414)}
+.y2k-burst small{font-size:12px;color:#7A2E5C}
+.y2k-id{position:absolute;z-index:4;right:clamp(20px,5%,70px);top:clamp(64px,9%,96px);width:230px;padding:10px 12px;box-sizing:border-box;border-radius:10px;background:linear-gradient(135deg,#FFFFFF,#FFE6F2);border:2px solid #E0157A;box-shadow:4px 4px 0 #141414;transform:rotate(6deg);font-family:'M PLUS Rounded 1c',Inter,sans-serif;color:#141414}
+.yid-top{margin:0 0 6px;display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#E0157A}
+.yid-body{display:flex;gap:10px;align-items:flex-start}
+.yid-photo{flex:0 0 64px;height:76px;border-radius:6px;overflow:hidden;background:#FFC2D9;border:1.5px solid #141414}
+.yid-photo img{width:100%;height:130%;object-fit:cover;object-position:50% 8%}
+.y2k-id dl{margin:0;display:grid;grid-template-columns:auto 1fr;column-gap:6px;row-gap:1px;font-size:11px;line-height:1.3}
+.y2k-id dt{font-weight:900;text-transform:uppercase;font-size:9px;color:#7A2E5C;align-self:center}
+.y2k-id dd{margin:0;font-weight:700}
+.yid-sign{font-family:'Dancing Script',cursive;font-size:16px !important;color:#E0157A}
+.yid-bar{margin-top:6px;height:18px;background:repeating-linear-gradient(90deg,#141414 0 2px,transparent 2px 4px,#141414 4px 5px,transparent 5px 8px,#141414 8px 11px,transparent 11px 12px)}
+.cover .cover-kana{display:none}
+@media (max-width:1100px){.y2k-id{display:none}}
+@media (max-width:720px){.y2k-denim{display:none}.y2k-heart{right:12px;top:66px;width:44px}.ys2,.ys1{display:none}.y2k-burst{right:12px;left:auto;bottom:250px;width:88px;height:88px;font-size:14px}.y2k-bubble{font-size:12px}}
+.hero-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hero-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-height:118px;padding:14px;box-sizing:border-box;border-radius:22px;border:3px solid #FFFFFF;box-shadow:0 6px 0 #D9C9FF,0 10px 22px rgba(122,46,92,.18);color:#4A2A6B;text-decoration:none;transition:transform .18s}
+.hero-tile:hover,.hero-tile:focus-visible{transform:translateY(-4px) rotate(-1.5deg)}
+.ht-glyph{position:absolute;right:6px;top:-6px;font-size:62px;line-height:1;color:rgba(255,255,255,.85)}
+.ht-name{position:relative;font-family:'M PLUS Rounded 1c',Inter,sans-serif;font-weight:900;font-size:20px;color:#7A2E5C}
+.ht-sub{position:relative;font-size:12px;font-weight:700}
+.hero-collab{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;box-sizing:border-box;border-radius:999px;background:#FFFFFF;border:2px solid #7A2E5C;color:#7A2E5C;text-decoration:none;font-family:'M PLUS Rounded 1c',Inter,sans-serif;font-weight:800;font-size:15px;box-shadow:0 5px 0 #7A2E5C;transition:transform .15s}
+.hero-collab:hover{transform:translateY(-2px)}
+@media (max-width:720px){.hero-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.hero-tile{min-height:100px;padding:10px;border-radius:18px}.ht-name{font-size:16px}.ht-sub{font-size:10.5px}.ht-glyph{font-size:46px}.cover-cta{max-width:100% !important}}
+@media (max-width:480px){.ht-sub{display:none}.hero-tile{min-height:84px}}
+.kawaii-title{display:inline-block;transform:skewX(-9deg) rotate(-2deg);transform-origin:left bottom;letter-spacing:-0.01em;text-shadow:4px 4px 0 #FFFFFF,-4px -4px 0 #FFFFFF,4px -4px 0 #FFFFFF,-4px 4px 0 #FFFFFF,0 4px 0 #FFFFFF,0 -4px 0 #FFFFFF,4px 0 0 #FFFFFF,-4px 0 0 #FFFFFF,7px 8px 0 #D9C9FF}
 .hero-btn{transition:transform .15s}.hero-btn:hover{transform:translateY(-2px) rotate(-1deg)}
 .mapa{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(122,46,92,.18))}
 .mapa .mp path{stroke:#FFFFFF;stroke-width:3;stroke-linejoin:round;transition:fill .2s, transform .2s}
@@ -231,28 +305,34 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <svg class="bfly " aria-hidden="true" viewBox="0 0 64 52" style="--x:78%;--y:12%;--w:74px;--d:18s;--dl:-8s;--mx:-50px;--my:40px;--f:.34s"><defs><linearGradient id="bfg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#B07CFF"/><stop offset="1" stop-color="#B07CFF"/></linearGradient></defs><g class="wl"><path d="M32 26 C24 6 6 0 3 10 C0 20 14 26 32 27 Z" fill="url(#bfg2)" stroke="#FFFFFF" stroke-width="1"/><path d="M32 27 C20 30 8 38 12 46 C16 52 28 42 32 29 Z" fill="#F3E6FF"/><circle cx="12" cy="13" r="3" fill="#fff" opacity=".8"/></g><g class="wr"><path d="M32 26 C40 6 58 0 61 10 C64 20 50 26 32 27 Z" fill="url(#bfg2)" stroke="#FFFFFF" stroke-width="1"/><path d="M32 27 C44 30 56 38 52 46 C48 52 36 42 32 29 Z" fill="#F3E6FF"/><circle cx="52" cy="13" r="3" fill="#fff" opacity=".8"/></g><circle class="glow" cx="20" cy="10" r="1.8" fill="#FFFFFF"/><circle class="glow" cx="46" cy="40" r="1.4" fill="#FFFFFF" style="animation-delay:-1.2s"/><rect x="30.5" y="16" width="3" height="22" rx="1.5" fill="#7A2E5C"/><path d="M32 17 C30 11 27 8 25 7 M32 17 C34 11 37 8 39 7" stroke="#7A2E5C" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
 <svg class="bfly bf-hide-m" aria-hidden="true" viewBox="0 0 64 52" style="--x:8%;--y:72%;--w:64px;--d:15s;--dl:-2s;--mx:80px;--my:-30px;--f:.28s"><defs><linearGradient id="bfg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FF7EB8"/><stop offset="1" stop-color="#FF7EB8"/></linearGradient></defs><g class="wl"><path d="M32 26 C24 6 6 0 3 10 C0 20 14 26 32 27 Z" fill="url(#bfg3)" stroke="#FFFFFF" stroke-width="1"/><path d="M32 27 C20 30 8 38 12 46 C16 52 28 42 32 29 Z" fill="#FFFFFF"/><circle cx="12" cy="13" r="3" fill="#fff" opacity=".8"/></g><g class="wr"><path d="M32 26 C40 6 58 0 61 10 C64 20 50 26 32 27 Z" fill="url(#bfg3)" stroke="#FFFFFF" stroke-width="1"/><path d="M32 27 C44 30 56 38 52 46 C48 52 36 42 32 29 Z" fill="#FFFFFF"/><circle cx="52" cy="13" r="3" fill="#fff" opacity=".8"/></g><circle class="glow" cx="20" cy="10" r="1.8" fill="#FFFFFF"/><circle class="glow" cx="46" cy="40" r="1.4" fill="#FFFFFF" style="animation-delay:-1.2s"/><rect x="30.5" y="16" width="3" height="22" rx="1.5" fill="#7A2E5C"/><path d="M32 17 C30 11 27 8 25 7 M32 17 C34 11 37 8 39 7" stroke="#7A2E5C" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
 <svg class="bfly bf-hide-m" aria-hidden="true" viewBox="0 0 64 52" style="--x:36%;--y:84%;--w:60px;--d:13s;--dl:-6s;--mx:50px;--my:-60px;--f:.24s"><defs><linearGradient id="bfg4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#FF2E8E"/><stop offset="1" stop-color="#FF2E8E"/></linearGradient></defs><g class="wl"><path d="M32 26 C24 6 6 0 3 10 C0 20 14 26 32 27 Z" fill="url(#bfg4)" stroke="#FFFFFF" stroke-width="1"/><path d="M32 27 C20 30 8 38 12 46 C16 52 28 42 32 29 Z" fill="#FFD7E6"/><circle cx="12" cy="13" r="3" fill="#fff" opacity=".8"/></g><g class="wr"><path d="M32 26 C40 6 58 0 61 10 C64 20 50 26 32 27 Z" fill="url(#bfg4)" stroke="#FFFFFF" stroke-width="1"/><path d="M32 27 C44 30 56 38 52 46 C48 52 36 42 32 29 Z" fill="#FFD7E6"/><circle cx="52" cy="13" r="3" fill="#fff" opacity=".8"/></g><circle class="glow" cx="20" cy="10" r="1.8" fill="#FFFFFF"/><circle class="glow" cx="46" cy="40" r="1.4" fill="#FFFFFF" style="animation-delay:-1.2s"/><rect x="30.5" y="16" width="3" height="22" rx="1.5" fill="#7A2E5C"/><path d="M32 17 C30 11 27 8 25 7 M32 17 C34 11 37 8 39 7" stroke="#7A2E5C" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
-<div class="cover-inner" style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(14px, 2.4vw, 22px); padding: clamp(16px, 3vw, 30px) clamp(16px, 3.4vw, 40px) clamp(22px, 3.6vw, 40px); box-sizing: border-box; min-height: clamp(560px, 62vw, 760px)">
+<div aria-hidden="true" class="y2k-pink"></div>
+<div aria-hidden="true" class="y2k-denim"></div>
+<svg aria-hidden="true" class="y2k-heart" viewBox="0 0 100 92"><defs><radialGradient id="yh" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".18" stop-color="#FFB3D6"/><stop offset=".6" stop-color="#FF3D97"/><stop offset="1" stop-color="#C2185B"/></radialGradient></defs><path d="M50 88 C20 66 2 48 2 28 C2 12 14 2 28 2 C38 2 46 8 50 16 C54 8 62 2 72 2 C86 2 98 12 98 28 C98 48 80 66 50 88 Z" fill="url(#yh)" stroke="#FFFFFF" stroke-width="3"/><ellipse cx="30" cy="24" rx="12" ry="7" fill="#FFFFFF" opacity=".75" transform="rotate(-30 30 24)"/></svg>
+<span aria-hidden="true" class="y2k-sticker ys1">girl power!</span>
+<span aria-hidden="true" class="y2k-sticker ys2">✦ kawaii ✦</span>
+<span aria-hidden="true" class="y2k-sticker ys3">♡ y2k</span>
+<div class="cover-inner" style="position: relative; z-index: 2; display: flex; flex-direction: column; gap: clamp(14px, 2.4vw, 22px); padding: clamp(16px, 3vw, 30px) clamp(16px, 3.4vw, 40px) clamp(22px, 3.6vw, 40px); box-sizing: border-box; min-height: clamp(480px, 50vw, 640px)">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #7A2E5C">
-<span style="padding: 5px 10px; background: #FFFFFF; border-radius: 999px">vol.01 · {{issueLabel}}</span>
-<span style="padding: 5px 10px; background: #7A2E5C; color: #FFFFFF; border-radius: 999px">corea · china · japón</span>
+<span class="y2k-label">latest issue · vol.01 · {{issueLabel}}</span>
+<span class="y2k-label y2k-label-pink">corea · japón · china</span>
 </div>
 <div style="position: relative">
 <p aria-hidden="true" class="cover-kana" style="position: absolute; right: 0; top: 0; margin: 0; writing-mode: vertical-rl; font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.3em; color: #7A2E5C">セレナのちいさな場所</p>
 <p style="margin: 0 0 6px; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; color: #E04E8A">¡hola! qué bueno verte por acá ♡</p>
 <h1 class="hero-title" style="margin: 0; display: flex; flex-direction: column; gap: 4px">
-<span class="masthead kawaii-title" style="font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', cursive; font-weight: 400; font-style: italic; font-size: clamp(46px, 7.4vw, 104px); line-height: 1.05; letter-spacing: -0.01em; color: #7A2E5C">asia por sele <span style="color: #E04E8A">♡</span></span>
+<span class="y2k-title">asia por sele</span>
 <span style="font-family: 'Libre Caslon Display', Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(22px, 3vw, 38px); line-height: 1.15; color: #4A2A6B">Un universo de inspiración asiática.</span>
 </h1>
 <p style="margin: 10px 0 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: clamp(14px, 1.7vw, 18px); font-weight: 700; line-height: 1.5; color: #141414; max-width: 560px">Moda, belleza, cultura y entretenimiento. Explorá las tendencias de Corea, Japón y China y descubrí todo lo que Asia tiene para ofrecerte.</p>
 </div>
-<div class="cover-cta" style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; max-width: min(560px, 62%)">
+<div class="cover-cta" style="display: flex; flex-direction: column; gap: 14px; max-width: min(560px, 60%); margin-top: 4px">
 <p style="margin: 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 14px; font-weight: 800; color: #7A2E5C">✦ elegí un país y explorá</p>
-<div style="display: flex; flex-wrap: wrap; gap: 10px">
-<a href="#discover" onClick="{{goKr}}" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #FFC2D9; color: #7A2E5C">🇰🇷 corea</a>
-<a href="#discover" onClick="{{goJp}}" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #BFE3FF; color: #7A2E5C">🇯🇵 japón</a>
-<a href="#discover" onClick="{{goCn}}" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #FFD3C2; color: #7A2E5C">🇨🇳 china</a>
+<div class="hero-tiles">
+<a href="#discover" onClick="{{goKr}}" class="hero-tile" style="background: #FFC2D9"><span class="ht-glyph" style="font-family: 'Noto Serif KR', serif">한</span><span class="ht-name">corea</span><span class="ht-sub">k-pop · k-beauty</span></a>
+<a href="#discover" onClick="{{goJp}}" class="hero-tile" style="background: #BFE3FF"><span class="ht-glyph" style="font-family: 'Noto Serif JP', serif">日</span><span class="ht-name">japón</span><span class="ht-sub">anime · harajuku</span></a>
+<a href="#discover" onClick="{{goCn}}" class="hero-tile" style="background: #FFD3C2"><span class="ht-glyph" style="font-family: 'Noto Serif JP', serif">中</span><span class="ht-name">china</span><span class="ht-sub">hanfu · c-beauty</span></a>
 </div>
-<div><a href="#contacto" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #7A2E5C; color: #FFFFFF; box-shadow: 0 6px 0 #4A1A38">colaboraciones / contacto ♡</a></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px"><a href="#contacto" class="hero-collab">💌 colaboraciones / contacto <span aria-hidden="true">→</span></a><a href="#idols" class="y2k-bubble">what’s in her bag? ✦<br><span>¿qué usan tus idols? →</span></a></div>
 </div>
 </div>
 <div class="cover-chibi chibi" role="img" aria-label="Ilustración de Selena: chica chibi de pelo bordó largo, suéter blanco y jean ancho">
@@ -261,7 +341,20 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <img src="pelo-der.webp" alt="" aria-hidden="true" class="chibi-hr">
 <img src="ojos.webp" alt="" aria-hidden="true" class="chibi-eyes">
 </div>
-<span aria-hidden="true" class="cover-badge">new!<br><span style="font-size: 0.6em">vol.01</span></span>
+<span aria-hidden="true" class="y2k-burst"><span>¡nuevo!<br><small>vol.01</small></span></span>
+<div class="y2k-id" aria-label="Credencial decorativa de Selena">
+<p class="yid-top"><span>asia pass ♡</span><span>no. 2026·01</span></p>
+<div class="yid-body">
+<div class="yid-photo"><img src="personaje.webp" alt="Ilustración chibi de Selena"></div>
+<dl>
+<dt>name</dt><dd>selena</dd>
+<dt>from</dt><dd>buenos aires</dd>
+<dt>loves</dt><dd>corea · japón · china</dd>
+<dt>sign</dt><dd class="yid-sign">Sele ♡</dd>
+</dl>
+</div>
+<div class="yid-bar" aria-hidden="true"></div>
+</div>
 </header>
 
 <section id="se-viene" style="position: relative; z-index: 1; scroll-margin-top: 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; background: linear-gradient(160deg, #7A2E5C 0%, #5B2E86 100%); border: 1px solid #E7D9DE; border-radius: 0; padding: clamp(28px, 5vw, 48px) clamp(16px, 4vw, 40px); box-sizing: border-box">
