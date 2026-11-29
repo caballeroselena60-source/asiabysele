@@ -18,7 +18,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@500&family=Noto+Serif+KR:wght@500&text=%ED%95%9C%E6%97%A5%E4%B8%AD&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hachi+Maru+Pop&text=asiporel%20%E2%99%A1&display=swap" rel="stylesheet">
 <style>
+.kawaii-title{display:inline-block;transform:skewX(-8deg);font-synthesis:style}
+.hero-btn{transition:transform .15s}.hero-btn:hover{transform:translateY(-2px) rotate(-1deg)}
+.mapa{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 18px rgba(122,46,92,.18))}
+.mapa .mp path{stroke:#FFFFFF;stroke-width:3;stroke-linejoin:round;transition:fill .2s, transform .2s}
+.mapa .mp-cn path{fill:#FFC7B3}.mapa .mp-kr path{fill:#FFB3D3}.mapa .mp-jp path{fill:#BFE0FF}
+.mapa .mp{cursor:pointer;outline:none}
+.mapa .mp:hover path,.mapa .mp:focus-visible path{filter:brightness(1.06) saturate(1.4)}
+.mapa .mp-cn:hover path,.mapa .mp-cn:focus-visible path{fill:#FF9A7A}.mapa .mp-kr:hover path,.mapa .mp-kr:focus-visible path{fill:#FF7EB8}.mapa .mp-jp:hover path,.mapa .mp-jp:focus-visible path{fill:#7CC0FF}
+.mapa .mp-lab{transform-box:fill-box;transform-origin:center;animation:mpbob 3.2s ease-in-out infinite}
+.mapa .mp-kr .mp-lab{animation-delay:-1s}.mapa .mp-jp .mp-lab{animation-delay:-2s}
+.mapa .mp:hover .mp-lab,.mapa .mp:focus-visible .mp-lab{animation:none;transform:scale(1.12)}
+.mapa .mp:focus-visible rect{stroke:#141414}
+@keyframes mpbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (prefers-reduced-motion: reduce){.mapa .mp-lab{animation:none}}
+@media (max-width:720px){.cover-map{max-width:100% !important}}
 section[id]:not(#se-viene) { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 html,body{overflow-x:hidden}
@@ -222,21 +238,21 @@ a{color:#141414}a:hover{color:#7A2E5C}
 </div>
 <div style="position: relative">
 <p aria-hidden="true" class="cover-kana" style="position: absolute; right: 0; top: 0; margin: 0; writing-mode: vertical-rl; font-family: 'M PLUS Rounded 1c', sans-serif; font-size: 13px; font-weight: 800; letter-spacing: 0.3em; color: #7A2E5C">セレナのちいさな場所</p>
-<h1 style="margin: 0; display: flex; flex-direction: column; gap: 4px">
-<span style="font-family: 'Dancing Script', cursive; font-weight: 700; font-size: clamp(30px, 4.6vw, 60px); line-height: 1; color: #4A2A6B">¡hola! qué bueno verte por acá</span>
-<span class="masthead" style="font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 900; font-size: clamp(38px, 6.2vw, 86px); line-height: 0.98; letter-spacing: -0.035em; color: #7A2E5C; max-width: 13ch">tu rincón de moda asiática <span style="color: #E04E8A">♡</span></span>
+<p style="margin: 0 0 6px; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: clamp(24px, 3vw, 36px); line-height: 1.1; color: #E04E8A">¡hola! qué bueno verte por acá ♡</p>
+<h1 class="hero-title" style="margin: 0; display: flex; flex-direction: column; gap: 4px">
+<span class="masthead kawaii-title" style="font-family: 'Hachi Maru Pop', 'M PLUS Rounded 1c', cursive; font-weight: 400; font-style: italic; font-size: clamp(46px, 7.4vw, 104px); line-height: 1.05; letter-spacing: -0.01em; color: #7A2E5C">asia por sele <span style="color: #E04E8A">♡</span></span>
+<span style="font-family: 'Libre Caslon Display', Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(22px, 3vw, 38px); line-height: 1.15; color: #4A2A6B">Un universo de inspiración asiática.</span>
 </h1>
-<p style="margin: 8px 0 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: clamp(14px, 1.7vw, 18px); font-weight: 700; line-height: 1.5; color: #141414; max-width: 560px">acá encontrás qué usan tus idols, lo que es tendencia en corea, china y japón, quizzes para descubrir tu estilo y los eventos asiáticos en argentina. todo en un solo lugar ♡</p>
+<p style="margin: 10px 0 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: clamp(14px, 1.7vw, 18px); font-weight: 700; line-height: 1.5; color: #141414; max-width: 560px">Moda, belleza, cultura y entretenimiento. Explorá las tendencias de Corea, Japón y China y descubrí todo lo que Asia tiene para ofrecerte.</p>
 </div>
-<div class="cover-lines" style="display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: min(560px, 62%)">
-<a href="#discover" onClick="{{goKr}}" class="cl" style="background: #FFFFFF"><span class="cl-star" style="color: #E04E8A">★</span>tendencias de corea</a>
-<a href="#idols" class="cl" style="background: #FFE58A"><span class="cl-star" style="color: #7A2E5C">★</span>qué usan tus idols</a>
-<a href="#calendario" class="cl" style="background: #D9C9FF"><span class="cl-star" style="color: #7A2E5C">★</span>agenda de diciembre</a>
-<a href="#quiz" class="cl cl-sm" style="background: #141414; color: #FFFFFF"><span class="cl-star" style="color: #FFC2D9">✦</span>¿qué skincare va con tu piel? hacé el quiz</a>
+<div class="cover-cta" style="margin-top: auto; display: flex; flex-direction: column; gap: 12px; max-width: min(560px, 62%)">
+<p style="margin: 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 14px; font-weight: 800; color: #7A2E5C">✦ elegí un país y explorá</p>
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<a href="#discover" onClick="{{goKr}}" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #FFC2D9; color: #7A2E5C">🇰🇷 corea</a>
+<a href="#discover" onClick="{{goJp}}" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #BFE3FF; color: #7A2E5C">🇯🇵 japón</a>
+<a href="#discover" onClick="{{goCn}}" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #FFD3C2; color: #7A2E5C">🇨🇳 china</a>
 </div>
-<div style="margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; max-width: min(560px, 62%)" class="cover-cta">
-<a href="#discover" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; border-radius: 999px; background: #7A2E5C; color: #FFFFFF; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px">explorar ↓</a>
-<a href="#suscribite" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; border-radius: 999px; background: #FFFFFF; color: #7A2E5C; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px">suscribite ♡</a>
+<div><a href="#contacto" class="hero-btn" style="padding: 14px 20px; min-height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; text-decoration: none; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 800; font-size: 15px; border: 2px solid #7A2E5C; background: #7A2E5C; color: #FFFFFF; box-shadow: 0 6px 0 #4A1A38">colaboraciones / contacto ♡</a></div>
 </div>
 </div>
 <div class="cover-chibi chibi" role="img" aria-label="Ilustración de Selena: chica chibi de pelo bordó largo, suéter blanco y jean ancho">
@@ -279,25 +295,53 @@ a{color:#141414}a:hover{color:#7A2E5C}
 </button>
 </sc-for>
 </div>
-<div style="background: #FFFFFF; border: 1px solid #E7D9DE; padding: clamp(18px, 3vw, 28px); box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+<div id="pais" class="cu" style="scroll-margin-top: 80px; background: #FFFFFF; border: 1px solid #E7D9DE; box-sizing: border-box; display: flex; flex-direction: column">
+<div class="cu-cover" style="position: relative; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); background: {{cu.bg}}; overflow: hidden">
+<div style="position: relative; padding: clamp(20px, 4vw, 40px); display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; min-height: 280px; box-sizing: border-box">
+<span aria-hidden="true" style="position: absolute; right: 8px; top: -18px; font-family: {{cu.glyphFont}}; font-size: 180px; line-height: 1; color: rgba(255,255,255,0.7)">{{cu.glyph}}</span>
+<p style="position: relative; margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: #7A2E5C">{{cu.num}} · discover asia</p>
+<h3 style="position: relative; margin: 0; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(44px, 7vw, 76px); line-height: 0.95; color: #141414">{{cu.title}}</h3>
+<p style="position: relative; margin: 0; font-family: 'Dancing Script', cursive; font-weight: 700; font-size: clamp(24px, 3vw, 32px); color: #7A2E5C">{{cu.tagline}}</p>
+<div style="position: relative; display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{cu.facts}}" as="cf"><span style="padding: 5px 11px; border-radius: 999px; background: rgba(255,255,255,0.85); font-size: 12px; font-weight: 700">{{cf}}</span></sc-for>
+</div>
+</div>
+<figure style="margin: 0; position: relative; min-height: 260px">
+<img src="{{cu.img}}" alt="{{cu.imgAlt}}" loading="lazy" decoding="async" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; background: #F4E6EC">
+<figcaption style="position: absolute; left: 8px; right: 8px; bottom: 8px; padding: 5px 9px; border-radius: 10px; background: rgba(255,255,255,0.88); font-size: 11px; line-height: 1.35; color: #5C4A55">📷 foto: <a href="{{cu.imgPage}}" target="_blank" rel="noopener" style="color: #5C4A55">{{cu.imgAuthor}}</a> · <a href="{{cu.imgLicUrl}}" target="_blank" rel="noopener license" style="color: #5C4A55">{{cu.imgLic}}</a> · vía wikimedia commons</figcaption>
+</figure>
+</div>
+<nav aria-label="Secciones del país" class="cu-nav" style="position: sticky; top: 64px; z-index: 5; display: flex; gap: 6px; overflow-x: auto; padding: 10px clamp(12px, 3vw, 24px); background: rgba(255,255,255,0.96); border-bottom: 1px solid #E7D9DE">
+<sc-for list="{{cu.nav}}" as="cn2"><a href="{{cn2.href}}" style="flex: 0 0 auto; padding: 7px 13px; border-radius: 999px; background: #F3EDFF; color: #4A2A6B; font-size: 13px; font-weight: 800; text-decoration: none; white-space: nowrap">{{cn2.label}}</a></sc-for>
+</nav>
+<div style="padding: clamp(18px, 3.4vw, 36px); display: flex; flex-direction: column; gap: clamp(26px, 4vw, 40px)">
+<div id="cu-intro" style="scroll-margin-top: 130px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 18px; align-items: start">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: #E04E8A">introducción</p>
+<p style="margin: 0; font-family: 'Libre Caslon Display', Georgia, serif; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.25; color: #141414">{{cu.lead}}</p>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.7; color: #3D2E45">{{cu.intro}}</p>
+</div>
+<sc-for list="{{cu.blocks}}" as="cb">
+<div id="{{cb.id}}" style="scroll-margin-top: 130px; display: flex; flex-direction: column; gap: 14px; border-top: 2px solid #141414; padding-top: 16px">
 <div style="display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px">
-<p style="margin: 0; font-family: 'Libre Caslon Display', Georgia, serif; font-size: clamp(28px, 4.5vw, 40px); line-height: 1">{{cPanel.name}} <span style="font-family: Inter, sans-serif; font-size: 14px; color: #7A2E5C">· {{cPanel.sub}}</span></p>
-<a href="#tendencias" style="font-size: 13px; font-weight: 700; color: #7A2E5C">todas las tendencias →</a>
+<h4 style="margin: 0; display: flex; align-items: baseline; gap: 12px; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(26px, 3.4vw, 38px); line-height: 1.05; color: #141414"><span style="font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 14px; font-weight: 900; color: #E04E8A">{{cb.num}}</span>{{cb.title}}</h4>
+<sc-if value="{{cb.hasMore}}"><a href="{{cb.moreHref}}" onClick="{{cb.morePick}}" style="font-size: 13px; font-weight: 800; color: #7A2E5C">{{cb.moreLabel}}</a></sc-if>
 </div>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px">
-<sc-for list="{{cPanel.cols}}" as="cc2">
-<div style="display: flex; flex-direction: column; gap: 8px; border-top: 3px solid {{cc2.color}}; padding-top: 10px">
-<p style="margin: 0; font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase">{{cc2.label}}</p>
-<sc-for list="{{cc2.items}}" as="ci2">
-<p style="margin: 0; font-size: 14px; line-height: 1.5"><strong style="font-weight: 700">{{ci2.t}}</strong> {{ci2.d}}</p>
+<sc-if value="{{cb.hasNote}}"><p style="margin: -4px 0 0; font-size: 14px; color: #5C4A55">{{cb.note}}</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px">
+<sc-for list="{{cb.items}}" as="it">
+<div style="display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; border-radius: 18px; background: {{it.bg}}; box-sizing: border-box">
+<sc-if value="{{it.hasMeta}}"><span style="align-self: flex-start; padding: 3px 10px; border-radius: 999px; background: #FFFFFF; font-size: 11px; font-weight: 800; color: #7A2E5C">{{it.meta}}</span></sc-if>
+<p style="margin: 0; font-size: 15px; font-weight: 800; line-height: 1.3; color: #2B1B33">{{it.t}}</p>
+<sc-if value="{{it.hasD}}"><p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3D2E45">{{it.d}}</p></sc-if>
+<sc-if value="{{it.hasHref}}"><a href="{{it.href}}" onClick="{{it.pick}}" target="{{it.target}}" rel="noopener" style="margin-top: auto; font-size: 12px; font-weight: 700; color: #7A2E5C">{{it.linkLabel}}</a></sc-if>
+</div>
 </sc-for>
 </div>
-</sc-for>
 </div>
-<div style="display: flex; flex-wrap: wrap; gap: 10px">
-<sc-for list="{{cPanel.stats}}" as="cs2">
-<div style="flex: 1 1 220px; min-width: 0; background: #FBF5F0; padding: 14px; box-sizing: border-box"><p style="margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 900; font-size: 26px; color: #7A2E5C">{{cs2.n}}</p><p style="margin: 4px 0 0; font-size: 13px">{{cs2.l}}</p></div>
 </sc-for>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #6B5A7A">las secciones de moda, belleza, música, dramas y novedades se actualizan todos los sábados con fuentes linkeadas. diseñadores y cultura enlazan a wikipedia para que puedas leer más ✧</p>
 </div>
 </div>
 </section>
@@ -1794,11 +1838,11 @@ class Component extends DCLogic {
     const goKr = goCountry('kr');
     const goCn = goCountry('cn');
     const goJp = goCountry('jp');
-    const kickers = { kr: 'k-pop · k-beauty · k-dramas', cn: 'c-beauty · c-dramas · hanfu', jp: 'anime · j-beauty · harajuku' };
-    const order = ['kr', 'cn', 'jp'];
+    const kickers = { kr: '01 · south korea 🇰🇷', jp: '02 · japan 🇯🇵', cn: '03 · china 🇨🇳' };
+    const order = ['kr', 'jp', 'cn'];
     const countryTiles = order.map((k) => cList.find((c) => c.key === k)).filter(Boolean).map((c) => ({
       name: c.name, sub: c.sub || '', glyph: c.glyph || '', glyphFont: c.glyphFont || 'serif', bg: c.bg || '#FFC2D9', kicker: kickers[c.key] || '',
-      pick: goCountry(c.key), pressed: c.key === cKey ? 'true' : 'false', border: c.key === cKey ? '2px solid #141414' : '2px solid transparent', cta: c.key === cKey ? 'estás viendo ↓' : 'ver ' + c.name + ' →'
+      pick: goCountry(c.key), href: '#pais', pressed: c.key === cKey ? 'true' : 'false', border: c.key === cKey ? '2px solid #141414' : '2px solid transparent', cta: c.key === cKey ? 'estás viendo ↓' : 'ver ' + c.name + ' →'
     }));
     const cSel = cList.find((c) => c.key === cKey) || {};
     const first = (xs, n) => arr(xs).slice(0, n);
@@ -1877,6 +1921,130 @@ class Component extends DCLogic {
     const tab = (this.state && this.state.tab) || 'fashion';
     const countries = data.countries.map((c) => ({ ...c, items: c[tab] || c.fashion }));
     const tabs = [['fashion', 'moda ✧'], ['beauty', 'maquillaje ♡'], ['skincare', 'skincare ⋆.˚'], ['brands', 'marcas ✧˖°']].map(([k, label]) => ({ label, pick: () => this.setState({ tab: k }), bg: tab === k ? '#141414' : '#FFFFFF', fg: tab === k ? '#FFFFFF' : '#141414' }));
+
+    // ===== DISCOVER ASIA: universo de cada país =====
+    const wk = (t) => 'https://en.wikipedia.org/wiki/' + t;
+    const cuCovers = {
+      kr: cc('Female Hanbok From South Korea.jpg', 'IssamBarhoumi', 'CC BY-SA 4.0', BYSA4, 'chicas con hanbok en el palacio gyeongbokgung, seúl'),
+      jp: cc('Gion, Kyoto, Japan (48928782333).jpg', 'dconvertini', 'CC BY-SA 2.0', BYSA2, 'calle de gion, kioto'),
+      cn: cc('Los estudiantes de Jinggangshan celebran el festival de las flores.jpg', 'Allervous', 'CC BY-SA 4.0', BYSA4, 'estudiantes con hanfu en un festival de flores en china')
+    };
+    const cuInfo = {
+      kr: { num: '01', title: 'South Korea', tagline: 'la ola coreana ♡', bg: '#FFD6E6',
+        facts: ['capital: seúl', 'idioma: coreano', 'alfabeto: hangul'],
+        lead: 'corea del sur convirtió su cultura en un fenómeno mundial: le dicen hallyu, la «ola coreana».',
+        intro: 'del k-pop a los k-dramas y la k-beauty, seúl marca tendencia con una mezcla muy suya: palacios y hanbok por un lado, y una de las escenas de moda más rápidas del mundo por el otro. las tendencias nacen en barrios como seongsu y hongdae, se viralizan en apps de moda como musinsa y llegan a todo el mundo de la mano de los idols, que son embajadores de las grandes marcas.',
+        pop: 'k-pop', drama: 'k-dramas' },
+      jp: { num: '02', title: 'Japan', tagline: 'tradición y calle ✿', bg: '#D6ECFF',
+        facts: ['capital: tokio', 'idioma: japonés', 'escritura: hiragana, katakana y kanji'],
+        lead: 'japón combina siglos de tradición con subculturas que nacieron en la calle.',
+        intro: 'harajuku y shibuya dieron vida a estilos como el gyaru, el kawaii o el jirai kei, y sus diseñadores cambiaron la moda de vanguardia cuando desembarcaron en parís en los 80. es el país del anime y el manga, de la artesanía cuidada al detalle y de una j-beauty que apuesta por la piel sana, la limpieza suave y los productos de farmacia.',
+        pop: 'j-pop', drama: 'j-dramas' },
+      cn: { num: '03', title: 'China', tagline: 'el orgullo del guochao ✦', bg: '#FFE0D3',
+        facts: ['capital: pekín', 'idioma: chino mandarín', 'escritura: caracteres chinos (hanzi)'],
+        lead: 'la cuna de la seda vive hoy el boom del «guochao»: el orgullo por la moda y la belleza hechas en china.',
+        intro: 'las prendas tradicionales volvieron a la calle con diseño actual, las marcas locales de maquillaje compiten con las internacionales y las tendencias se viralizan en douyin, el tiktok chino. al mismo tiempo, los c-dramas históricos y la estética de las dinastías inspiran peinados, accesorios y looks en todo el mundo.',
+        pop: 'c-pop', drama: 'c-dramas' }
+    };
+    const cuDesigners = {
+      kr: [
+        { t: 'woo young-mi', d: 'diseñadora de la casa wooyoungmi, de las primeras marcas coreanas en desfilar en la semana de la moda de parís.', href: wk('Wooyoungmi') },
+        { t: 'minju kim', d: 'diseñadora coreana que ganó la primera temporada de «next in fashion» (netflix) con su estilo romántico y colorido.', href: wk('Minju_Kim') },
+        { t: 'gentle monster', d: 'la marca coreana de anteojos famosa por sus tiendas que parecen galerías de arte y sus colaboraciones con idols.', href: wk('Gentle_Monster') },
+        { t: 'musinsa', d: 'la app de moda más grande de corea y su marca de básicos musinsa standard: donde nacen muchas tendencias.', href: wk('Musinsa') }
+      ],
+      jp: [
+        { t: 'rei kawakubo', d: 'fundadora de comme des garçons. sus siluetas deconstruidas cambiaron la moda de vanguardia.', href: wk('Rei_Kawakubo') },
+        { t: 'yohji yamamoto', d: 'el maestro del negro y de las prendas oversize, una referencia de la moda japonesa en el mundo.', href: wk('Yohji_Yamamoto') },
+        { t: 'issey miyake', d: 'la casa conocida por sus plisados (pleats please) y su mirada tecnológica de la tela.', href: wk('Issey_Miyake') },
+        { t: 'chitose abe', d: 'creadora de sacai, famosa por combinar dos prendas en una (híbridos).', href: wk('Chitose_Abe') },
+        { t: 'junya watanabe', d: 'diseñador formado en comme des garçons, conocido por su patronaje experimental y el denim.', href: wk('Junya_Watanabe') }
+      ],
+      cn: [
+        { t: 'guo pei', d: 'diseñadora de alta costura; su vestido amarillo para rihanna en la met gala 2015 dio la vuelta al mundo.', href: wk('Guo_Pei') },
+        { t: 'masha ma', d: 'diseñadora china que desfila en parís con una moda minimalista y arquitectónica.', href: wk('Masha_Ma') },
+        { t: 'angel chen', d: 'diseñadora de shanghái que mezcla referencias tradicionales chinas con streetwear y mucho color.', href: wk('Angel_Chen') },
+        { t: 'shanghai tang', d: 'casa de lujo nacida en hong kong que moderniza el qipao y la estética china clásica.', href: wk('Shanghai_Tang') }
+      ]
+    };
+    const cuCulture = {
+      kr: [
+        { t: 'hanbok', d: 'el traje tradicional coreano: falda amplia y chaqueta corta en colores vivos. hoy se alquila para pasear por los palacios.', href: wk('Hanbok') },
+        { t: 'seollal', d: 'el año nuevo lunar coreano: se usa hanbok, se hace la reverencia a los mayores y se come tteokguk (sopa de pasta de arroz).', href: wk('Korean_New_Year') },
+        { t: 'chuseok', d: 'la fiesta de la cosecha, en otoño: las familias se reúnen y preparan songpyeon, unos dulces de arroz.', href: wk('Chuseok') },
+        { t: 'día del hangul', d: 'cada 9 de octubre corea celebra su alfabeto, creado en el siglo xv por el rey sejong.', href: wk('Hangul_Day') }
+      ],
+      jp: [
+        { t: 'kimono y yukata', d: 'el kimono es el traje tradicional; el yukata es su versión liviana de algodón para el verano y los festivales.', href: wk('Kimono') },
+        { t: 'hanami', d: 'la costumbre de juntarse a mirar los cerezos en flor (sakura) en primavera, con picnic bajo los árboles.', href: wk('Hanami') },
+        { t: 'matsuri', d: 'los festivales japoneses: puestos de comida, farolitos, desfiles y bailes como el bon odori.', href: wk('Japanese_festivals') },
+        { t: 'ceremonia del té', d: 'el ritual de preparar y servir matcha con calma y precisión, ligado al zen.', href: wk('Japanese_tea_ceremony') }
+      ],
+      cn: [
+        { t: 'año nuevo lunar', d: 'la fiesta más importante de china: rojo por todos lados, sobres con dinero, dragones, leones y fuegos artificiales.', href: wk('Lunar_New_Year') },
+        { t: 'festival del medio otoño', d: 'se celebra la luna llena compartiendo mooncakes (pasteles de luna) y faroles.', href: wk('Mid-Autumn_Festival') },
+        { t: 'qixi', d: 'el «san valentín chino», basado en la leyenda de la tejedora y el pastor separados por la vía láctea.', href: wk('Qixi_Festival') },
+        { t: 'caligrafía', d: 'escribir con pincel y tinta es un arte en china; los caracteres son también diseño.', href: wk('Chinese_calligraphy') }
+      ]
+    };
+    const cuHanfu = [
+      { t: 'hanfu', d: 'la ropa tradicional de la etnia han, con capas, mangas amplias y cruces en el pecho. los jóvenes la usan para salir y para fotos.', href: wk('Hanfu') },
+      { t: 'qipao', d: 'el vestido entallado de cuello mandarín que se popularizó en shanghái en los años 20 y 30.', href: wk('Qipao') }
+    ];
+    const cuRelated = {
+      kr: [ { t: '¿qué usa tu idol?', d: 'las marcas de moda y belleza de tus idols coreanos.', href: '#idols' }, { t: 'music zone · k-pop', d: 'grupos en tendencia, debuts y canciones top.', href: '#musica', pick: () => this.setState({ muC: 'kr' }) }, { t: 'drama zone · k-dramas', d: 'lo más visto y los estrenos.', href: '#dramas', pick: () => this.setState({ drC: 'kr' }) }, { t: 'dupes', d: 'alternativas k-beauty a productos famosos.', href: '#dupes' }, { t: 'centro cultural coreano', d: 'corea en buenos aires.', href: '#asia-en-argentina' } ],
+      jp: [ { t: 'anime zone', d: 'tendencias, estrenos y recomendaciones.', href: '#anime' }, { t: 'diccionario de estilos', d: 'gyaru, harajuku kawaii y jirai kei explicados.', href: '#diccionario' }, { t: 'drama zone · j-dramas', d: 'la temporada de japón.', href: '#dramas', pick: () => this.setState({ drC: 'jp' }) }, { t: 'music zone · j-pop', d: 'el ranking de japón.', href: '#musica', pick: () => this.setState({ muC: 'jp' }) }, { t: 'jardín japonés', d: 'japón en buenos aires.', href: '#asia-en-argentina' } ],
+      cn: [ { t: 'diccionario de estilos', d: 'el look douyin y el nuevo estilo chino.', href: '#diccionario' }, { t: 'drama zone · c-dramas', d: 'lo más visto y los estrenos.', href: '#dramas', pick: () => this.setState({ drC: 'cn' }) }, { t: 'music zone · c-pop', d: 'grupos y novedades de china.', href: '#musica', pick: () => this.setState({ muC: 'cn' }) }, { t: 'barrio chino', d: 'china en buenos aires.', href: '#asia-en-argentina' }, { t: 'comprar desde asia', d: 'cómo traer cosas sin sorpresas en la aduana.', href: '#comprar-desde-asia' } ]
+    };
+    const pastel = ['#FFF0F6', '#F3EDFF', '#EAF5FF', '#FFF7E0', '#EDFAF2', '#FFF1EA'];
+    const mkIt = (o, i, extra) => {
+      const href = (o && o.href) || (o && o.url) || '';
+      const ext = /^https:\/\//.test(href);
+      return { t: (o && (o.t || o.name)) || '', d: (o && (o.d || o.what)) || '', hasD: !!(o && (o.d || o.what)), meta: (extra && extra.meta) || (o && o.meta) || '', hasMeta: !!((extra && extra.meta) || (o && o.meta)),
+        href, hasHref: !!href, target: ext ? '_blank' : '_self', linkLabel: (extra && extra.linkLabel) || (ext ? 'leer más ↗' : 'ir →'), pick: (o && o.pick) || (() => {}), bg: pastel[i % pastel.length] };
+    };
+    const ck = cKey;
+    const ci = cuInfo[ck] || cuInfo.kr;
+    const cn = cSel || {};
+    const srcOf = (c) => (arr(c.sources)[0] || {});
+    const muC2 = (muData[ck] || {}), drC2 = (drData[ck] || {});
+    const fashionIt = arr(cn.fashion).map((x, i) => mkIt(x, i, { meta: 'moda' }));
+    const statIt = arr(cn.stats).map((x, i) => mkIt({ t: x.n, d: x.l }, i + 3, { meta: 'en números' }));
+    const beautyIt = arr(cn.beauty).map((x, i) => mkIt(x, i, { meta: 'maquillaje' })).concat(arr(cn.skincare).map((x, i) => mkIt(x, i + 2, { meta: 'skincare' })));
+    const musicIt = arr(muC2.groups).slice(0, 3).map((x, i) => mkIt({ t: x.name, d: x.what, url: x.url }, i, { meta: ci.pop + ' · ' + (x.badge || 'tendencia'), linkLabel: 'fuente: ' + (x.src || '') + ' ↗' }))
+      .concat(arr(muC2.songs).slice(0, 1).map((x) => mkIt({ t: x.name, d: x.what, url: x.url }, 3, { meta: '🎵 ' + (x.badge || 'top'), linkLabel: 'fuente: ' + (x.src || '') + ' ↗' })));
+    const dramaIt = arr(drC2.trends).slice(0, 3).map((x, i) => mkIt({ t: x.name, d: x.what, url: x.url }, i + 1, { meta: '🎬 ' + (x.where ? x.where + ' · ' : '') + (x.badge || ''), linkLabel: 'fuente: ' + (x.src || '') + ' ↗' }));
+    const animeIt = ck === 'jp' ? arr(animeData.trends).slice(0, 3).map((x, i) => mkIt({ t: x.name, d: x.what, url: x.url }, i + 2, { meta: '⛩ ' + (x.badge || 'anime'), linkLabel: 'fuente: ' + (x.src || '') + ' ↗' })) : [];
+    const brandIt = arr(cn.brands).map((x, i) => mkIt(x, i + 1, { meta: 'marcas' }));
+    const desIt = (cuDesigners[ck] || []).map((x, i) => mkIt(x, i, { meta: 'diseño', linkLabel: 'leer más en wikipedia ↗' }));
+    const cultIt = (cuCulture[ck] || []).map((x, i) => mkIt(x, i, { meta: 'tradición', linkLabel: 'leer más en wikipedia ↗' }));
+    const calKind = { kr: /k-pop|k-drama/, jp: /anime/, cn: /^$/ };
+    const newsRaw = [].concat(
+      arr(muC2.debuts).slice(0, 2).map((x) => ({ t: x.name, d: x.what, meta: x.date, url: x.url })),
+      arr(drC2.premieres).slice(0, 2).map((x) => ({ t: x.name, d: x.what + (x.where ? ' (' + x.where + ')' : ''), meta: x.date, url: x.url })),
+      ck === 'jp' ? arr(animeData.premieres).slice(0, 2).map((x) => ({ t: x.name, d: x.what, meta: x.date, url: x.url })) : [],
+      arr(data.calendar).filter((x) => calKind[ck].test(x.kind || '') || (ck === 'cn' && /chin/.test((x.name || '') + (x.what || '')))).slice(0, 2).map((x) => ({ t: x.name, d: x.what, meta: x.date, url: x.url }))
+    );
+    const seenNews = {};
+    const newsIt = newsRaw.filter((x) => x.t && !/^estoy buscando|^el ranking/.test(x.t)).filter((x) => { const k = x.t.toLowerCase().split(/[\s·(]/)[0]; if (seenNews[k]) return false; seenNews[k] = 1; return true; }).slice(0, 6).map((x, i) => mkIt(x, i, { linkLabel: 'fuente ↗' }));
+    const relIt = (cuRelated[ck] || []).map((x, i) => mkIt(x, i, { linkLabel: 'ir a la sección →' }));
+    const blk = (id, title, items, more) => ({ id, title, items, hasNote: !!(more && more.note), note: (more && more.note) || '', hasMore: !!(more && more.href), moreHref: (more && more.href) || '', moreLabel: (more && more.label) || '', morePick: (more && more.pick) || (() => {}) });
+    const pre = { kr: 'k', jp: 'j', cn: 'c' }[ck];
+    let blocks = [
+      blk('cu-moda', pre + '-fashion y tendencias', fashionIt.concat(statIt), { href: '#tendencias', label: 'ver tendencias por país →', note: 'lo que se está usando ahora, con datos de esta temporada.' }),
+      blk('cu-belleza', pre + '-beauty', beautyIt, { href: '#dupes', label: 'ver dupes →', note: 'maquillaje y skincare que son tendencia.' }),
+      blk('cu-musica', ci.pop, musicIt, { href: '#musica', label: 'ir a music zone →', pick: () => this.setState({ muC: ck }), note: 'grupos de los que más se habla y la canción top de la semana.' })
+    ];
+    if (ck === 'jp') blocks.push(blk('cu-anime', 'anime', animeIt, { href: '#anime', label: 'ir a anime zone →', note: 'lo más visto de la temporada.' }));
+    blocks.push(blk('cu-dramas', ci.drama, dramaIt, { href: '#dramas', label: 'ir a drama zone →', pick: () => this.setState({ drC: ck }), note: 'lo más visto y comentado esta temporada.' }));
+    if (ck === 'cn') blocks.push(blk('cu-hanfu', 'hanfu y moda tradicional', cuHanfu.map((x, i) => mkIt(x, i, { meta: 'tradición', linkLabel: 'leer más en wikipedia ↗' })).concat(arr(cn.fashion).filter((x) => /cara de caballo|tradicional|brocado/.test((x.t || '') + (x.d || ''))).map((x, i) => mkIt(x, i + 2, { meta: 'hoy' }))), { note: 'las prendas tradicionales chinas que volvieron a la calle.' }));
+    blocks.push(blk('cu-disenio', 'diseñadores y marcas', desIt.concat(brandIt), { note: 'nombres clave de la moda y las marcas del momento.' }));
+    blocks.push(blk('cu-cultura', 'cultura y tradiciones', cultIt, { note: 'fiestas, ropa y costumbres para entender el país.' }));
+    if (newsIt.length) blocks.push(blk('cu-novedades', 'últimas novedades', newsIt, { href: '#calendario', label: 'ver el calendario →', note: 'lo que se viene: debuts, estrenos y fechas.' }));
+    blocks.push(blk('cu-relacionados', 'artículos relacionados', relIt, { note: 'seguí explorando ' + (cn.name || '') + ' en la web.' }));
+    blocks = blocks.filter((b) => b.items.length).map((b, i) => ({ ...b, num: String(i + 2).padStart(2, '0') }));
+    const cuView = { ...ci, ...(cuCovers[ck] || noImg), glyph: cn.glyph || '', glyphFont: cn.glyphFont || 'serif', blocks,
+      nav: [{ label: 'intro', href: '#cu-intro' }].concat(blocks.map((b) => ({ label: b.title, href: '#' + b.id }))) };
     return {
       countries,
       idols: data.idols,
@@ -1900,7 +2068,7 @@ class Component extends DCLogic {
       askGroup: gSel.group || '',
       goKr, goCn, goJp,
       menuOpen, menuOpenStr: menuOpen ? 'true' : 'false', menuGroups, closeMenu, openMenu: () => this.setState({ menuOpen: true, searchOpen: false }),
-      countryTiles, cPanel, trendingCards, latestItems,
+      countryTiles, cPanel, cu: cuView, trendingCards, latestItems,
       heroPhoto: { src: hp.src || '', alt: hp.alt || '', credit: hp.credit || '' }, hasHeroPhoto, noHeroPhoto: !hasHeroPhoto, heroBg: '#F4E6EC', issueLabel,
       searchOpen, searchOpenStr: searchOpen ? 'true' : 'false', searchBtnBg: searchOpen ? '#141414' : '#FFFFFF', searchBtnFg: searchOpen ? '#FFFFFF' : '#141414',
       toggleSound: () => { const off = !((this.state || {}).soundOff); this.setState({ soundOff: off }); try { localStorage.setItem('sele_sound', off ? 'off' : 'on'); } catch (err) {} if (off) { if (this._music) this._music.stop(); } else { if (this._kawaii) setTimeout(() => this._kawaii('btn'), 30); if (this._music) this._music.start(); } },
