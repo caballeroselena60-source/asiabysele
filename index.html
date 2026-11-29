@@ -350,16 +350,18 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <a href="#numeros" class="idx-link"><span class="idx-n">04</span>en números</a>
 <a href="#asia-en-argentina" class="idx-link"><span class="idx-n">05</span>asia en argentina</a>
 <a href="#calendario" class="idx-link"><span class="idx-n">06</span>calendario</a>
-<a href="#comprar-desde-asia" class="idx-link"><span class="idx-n">07</span>comprar desde asia</a>
-<a href="#dupes" class="idx-link"><span class="idx-n">08</span>dupes</a>
-<a href="#quiz" class="idx-link"><span class="idx-n">09</span>quiz zone</a>
-<a href="#vota" class="idx-link"><span class="idx-n">10</span>votá el próximo reel</a>
-<a href="#tiendas" class="idx-link"><span class="idx-n">11</span>tiendas en arg</a>
-<a href="#lookbook" class="idx-link"><span class="idx-n">12</span>mis reels</a>
-<a href="#media-kit" class="idx-link"><span class="idx-n">13</span>media kit</a>
-<a href="#contacto" class="idx-link"><span class="idx-n">14</span>colaboraciones</a>
-<a href="#suscribite" class="idx-link"><span class="idx-n">15</span>suscribite</a>
-<a href="#sobre-mi" class="idx-link"><span class="idx-n">16</span>sobre mí</a>
+<a href="#anime" class="idx-link"><span class="idx-n">07</span>anime zone</a>
+<a href="#dramas" class="idx-link"><span class="idx-n">08</span>drama zone</a>
+<a href="#comprar-desde-asia" class="idx-link"><span class="idx-n">09</span>comprar desde asia</a>
+<a href="#dupes" class="idx-link"><span class="idx-n">10</span>dupes</a>
+<a href="#quiz" class="idx-link"><span class="idx-n">11</span>quiz zone</a>
+<a href="#vota" class="idx-link"><span class="idx-n">12</span>votá el próximo reel</a>
+<a href="#tiendas" class="idx-link"><span class="idx-n">13</span>tiendas en arg</a>
+<a href="#lookbook" class="idx-link"><span class="idx-n">14</span>mis reels</a>
+<a href="#media-kit" class="idx-link"><span class="idx-n">15</span>media kit</a>
+<a href="#contacto" class="idx-link"><span class="idx-n">16</span>colaboraciones</a>
+<a href="#suscribite" class="idx-link"><span class="idx-n">17</span>suscribite</a>
+<a href="#sobre-mi" class="idx-link"><span class="idx-n">18</span>sobre mí</a>
 </div>
 </nav>
 
@@ -625,6 +627,71 @@ a{color:#141414}a:hover{color:#7A2E5C}
 <a href="https://ig.me/m/selenn.ca" style="padding: 12px 18px; min-height: 44px; box-sizing: border-box; border-radius: 999px; border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px">mandame dm</a>
 </div>
 </div>
+</section>
+
+<section id="anime" style="position: relative; z-index: 1; scroll-margin-top: 80px; display: flex; flex-direction: column; gap: 22px; background: rgba(255,255,255,0.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid #E7D9DE; border-radius: 0; padding: clamp(28px, 5vw, 48px) clamp(16px, 4vw, 40px); box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: #141414; color: #FFE58A; font-size: 13px; font-weight: 700; letter-spacing: 0.04em">{{animeUpdated}}</span>
+<p style="margin: 0; font-family: 'Dancing Script', cursive; font-size: 28px; font-weight: 700; color: #5B3FA8; line-height: 1">otaku corner</p>
+<h2 style="margin: -4px 0 0; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(32px, 7vw, 46px); line-height: 1.05; color: #141414">anime zone ⛩</h2>
+<p style="margin: 0; font-size: 16px; color: #5C4A55">lo que más se está viendo, los estrenos que se vienen y mis recomendaciones para empezar. se actualiza todos los sábados.</p>
+</div>
+<div role="tablist" aria-label="Secciones de anime" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{animeTabs}}" as="at">
+<button type="button" role="tab" aria-selected="{{at.sel}}" onClick="{{at.pick}}" style="padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 2px solid {{at.border}}; background: {{at.bg}}; color: {{at.fg}}; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">{{at.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; color: #5C4A55">{{animeIntro}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px">
+<sc-for list="{{animeItems}}" as="an">
+<article class="tilt" style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 22px; background: #FFFFFF; border: 2px solid #FFFFFF; box-shadow: 0 8px 20px rgba(91,63,168,0.12); box-sizing: border-box">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="padding: 5px 12px; border-radius: 999px; background: {{an.bg}}; color: #2B1B33; font-size: 12px; font-weight: 800">{{an.badge}}</span>
+<span aria-hidden="true" style="font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 900; font-size: 22px; color: #E9DFFA">{{an.num}}</span>
+</div>
+<p style="margin: 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 900; font-size: 18px; line-height: 1.25; color: #7A2E5C">{{an.name}}</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3D2E45">{{an.what}}</p>
+<sc-if value="{{an.hasWhere}}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #5B3FA8">📺 {{an.where}}</p></sc-if>
+<sc-if value="{{an.hasSrc}}"><a href="{{an.url}}" target="_blank" rel="noopener" style="margin-top: auto; font-size: 12px; color: #6B5A7A">fuente: {{an.src}} ↗</a></sc-if>
+</article>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #6B5A7A">las fechas de estreno son las de japón; en latinoamérica suelen salir el mismo día o unos días después. mirá anime siempre en plataformas oficiales ♡ ¿querés que recomiende uno en particular? <a href="https://ig.me/m/selenn.ca" target="_blank" rel="noopener" onClick="{{animeDm}}" style="color: #7A2E5C; font-weight: 800">pedímelo por dm ✧</a></p>
+</section>
+
+<section id="dramas" style="position: relative; z-index: 1; scroll-margin-top: 80px; display: flex; flex-direction: column; gap: 22px; background: rgba(255,255,255,0.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid #E7D9DE; border-radius: 0; padding: clamp(28px, 5vw, 48px) clamp(16px, 4vw, 40px); box-sizing: border-box">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="align-self: flex-start; padding: 7px 14px; border-radius: 999px; background: #141414; color: #FFE58A; font-size: 13px; font-weight: 700; letter-spacing: 0.04em">{{drUpdated}}</span>
+<p style="margin: 0; font-family: 'Dancing Script', cursive; font-size: 28px; font-weight: 700; color: #5B3FA8; line-height: 1">maratón mode</p>
+<h2 style="margin: -4px 0 0; font-family: 'Libre Caslon Display', Georgia, serif; font-weight: 400; font-size: clamp(32px, 7vw, 46px); line-height: 1.05; color: #141414">drama zone 🎬</h2>
+<p style="margin: 0; font-size: 16px; color: #5C4A55">k-dramas, c-dramas y j-dramas: lo que más se habla esta semana, los estrenos que se vienen y mis recomendaciones. se actualiza todos los sábados.</p>
+</div>
+<div role="group" aria-label="Elegí el país" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{drCountries}}" as="dc">
+<button type="button" aria-pressed="{{dc.sel}}" onClick="{{dc.pick}}" style="padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 2px solid #141414; background: {{dc.bg}}; color: {{dc.fg}}; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">{{dc.label}}</button>
+</sc-for>
+</div>
+<div role="tablist" aria-label="Secciones de dramas" style="display: flex; flex-wrap: wrap; gap: 8px">
+<sc-for list="{{drTabs}}" as="dt">
+<button type="button" role="tab" aria-selected="{{dt.sel}}" onClick="{{dt.pick}}" style="padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 2px solid {{dt.border}}; background: {{dt.bg}}; color: {{dt.fg}}; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">{{dt.label}}</button>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 14px; color: #5C4A55">{{drIntro}}</p>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 14px">
+<sc-for list="{{drItems}}" as="dr">
+<article class="tilt" style="position: relative; display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 22px; background: #FFFFFF; border: 2px solid #FFFFFF; box-shadow: 0 8px 20px rgba(91,63,168,0.12); box-sizing: border-box">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="padding: 5px 12px; border-radius: 999px; background: {{dr.bg}}; color: #2B1B33; font-size: 12px; font-weight: 800">{{dr.badge}}</span>
+<span aria-hidden="true" style="font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 900; font-size: 22px; color: #E9DFFA">{{dr.num}}</span>
+</div>
+<p style="margin: 0; font-family: 'M PLUS Rounded 1c', Inter, sans-serif; font-weight: 900; font-size: 18px; line-height: 1.25; color: #7A2E5C">{{dr.name}}</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #3D2E45">{{dr.what}}</p>
+<sc-if value="{{dr.hasWhere}}"><p style="margin: 0; font-size: 13px; font-weight: 700; color: #5B3FA8">📺 {{dr.where}}</p></sc-if>
+<sc-if value="{{dr.hasSrc}}"><a href="{{dr.url}}" target="_blank" rel="noopener" style="margin-top: auto; font-size: 12px; color: #6B5A7A">fuente: {{dr.src}} ↗</a></sc-if>
+</article>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #6B5A7A">las fechas son las del país de origen; la plataforma puede cambiar según la región. mirá siempre en plataformas oficiales ♡ ¿buscás uno en particular? <a href="https://ig.me/m/selenn.ca" target="_blank" rel="noopener" onClick="{{drDm}}" style="color: #7A2E5C; font-weight: 800">pedímelo por dm ✧</a></p>
 </section>
 
 <section id="comprar-desde-asia" style="position: relative; z-index: 1; scroll-margin-top: 80px; position: relative; display: flex; flex-direction: column; gap: 22px; background: rgba(255,255,255,0.58); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border: 1px solid #E7D9DE; border-radius: 0; padding: clamp(28px, 5vw, 48px) clamp(16px, 4vw, 40px); box-sizing: border-box; box-shadow: none">
@@ -1054,6 +1121,117 @@ class Component extends DCLogic {
   }
   // DATA END
 
+  // Dramas: datos iniciales si datos.js todavía no trae "dramas" (la tarea de los sábados lo completa)
+  dramasDefault() {
+    const gd = { src: 'Soompi (Good Data)', url: 'https://www.soompi.com/article/1891851wpp/100-days-of-deception-the-remarried-empress-and-good-partner-2-top-buzzworthy-drama-and-actor-rankings' };
+    const br = { src: 'The Blossom Review', url: 'https://theblossomreview.com/new-japanese-dramas-out-in-autumn-2026/' };
+    return {
+      updated: '29/11/2026',
+      kr: {
+        trends: [
+          { name: '100 days of deception', what: 'con kim you jung y park jinyoung. lleva dos semanas seguidas como el drama más comentado de corea.', badge: '#1 más comentado', where: 'tvN', ...gd },
+          { name: 'the remarried empress', what: 'la emperatriz del webtoon famoso que negocia su salida del matrimonio. con shin min-a, ju ji-hoon y lee jong-suk. 2° más comentado.', badge: 'fantasía · romance', where: 'disney+', ...gd },
+          { name: 'good partner (temporada 2)', what: 'vuelven las abogadas de divorcios con jang nara y kim hye-yoon. 3° más comentado.', badge: 'legal', where: 'SBS', ...gd },
+          { name: 'sword & silence', what: 'drama de época con política, orgullo y familia. 4° más comentado.', badge: 'histórico', where: 'KBS2', ...gd },
+          { name: 'love in disguise', what: 'comedia romántica con seol in-ah. 5° más comentado esta semana.', badge: 'romcom', where: 'tvN', ...gd },
+          { name: 'the blue road', what: 'un detective coreano (son suk-ku) y uno japonés investigan juntos un caso entre dos países. debutó 6°.', badge: 'policial', where: 'netflix', ...gd }
+        ],
+        premieres: [
+          { date: '5 dic 2026', name: 'gift', what: 'deportes y fantasía.', where: 'tvN', src: 'Legit', url: 'https://www.legit.ng/entertainment/tv-shows/1739211-the-k-drama-releases-december-2026-watch-them/' },
+          { date: '5 dic 2026', name: 'sacred jewel', what: 'histórico con acción y romance.', where: 'JTBC / prime video', src: 'Legit', url: 'https://www.legit.ng/entertainment/tv-shows/1739211-the-k-drama-releases-december-2026-watch-them/' },
+          { date: '11 dic 2026', name: 'tantara', what: 'song hye-kyo y gong yoo en un drama de época sobre la industria del espectáculo coreana después de la guerra.', where: 'netflix', src: "What's on Netflix", url: 'https://www.whats-on-netflix.com/news/k-dramas/tantara-netflix-period-k-drama-everything-we-know-so-far-preview/' },
+          { date: 'próximamente', name: 'signal (temporada 2)', what: 'vuelve el thriller del walkie-talkie que conecta dos épocas, con lee je-hoon y kim hye-soo.', where: 'tvN', src: 'K-Drama Worlds', url: 'https://kdramaworlds.com/monthly-watchlist/november-2026-k-dramas-the-complete-watchlist/' }
+        ],
+        recs: [
+          { name: 'true beauty', what: 'una chica se vuelve «la más linda del colegio» gracias al maquillaje. ideal si amás el k-beauty.', badge: 'maquillaje · romcom' },
+          { name: 'crash landing on you', what: 'una heredera surcoreana aterriza en corea del norte en parapente. el clásico para empezar.', badge: 'romance' },
+          { name: 'twenty-five twenty-one', what: 'esgrima, amistad y primer amor en la corea de fines de los 90. outfits noventosos hermosos.', badge: 'coming of age' },
+          { name: 'business proposal', what: 'va a una cita a ciegas haciéndose pasar por su amiga… y el chico es su jefe. comedia liviana.', badge: 'romcom' },
+          { name: 'extraordinary attorney woo', what: 'una abogada brillante y autista que ama las ballenas. tierno y emotivo.', badge: 'legal · feel good' },
+          { name: 'goblin', what: 'un ser inmortal busca a su «novia» para poder descansar. fantasía y una banda sonora icónica.', badge: 'fantasía' }
+        ]
+      },
+      cn: {
+        trends: [
+          { name: 'river of no return', what: 'el príncipe heredero zhu zhanji sobrevive a una explosión y tiene que volver a pekín en plena conspiración. thriller de la dinastía ming.', badge: 'en emisión', where: 'CCTV', src: 'NewHanfu', url: 'https://www.newhanfu.com/cdrama' },
+          { name: 'when i meet the moon', what: 'el tercer romance del universo de «hidden love» y «the first frost», con lin yi y lu yu xiao.', badge: 'romance', where: 'iQIYI (iq.com)', src: 'C-Drama Notes', url: 'https://cdramanotes.com/upcoming/' },
+          { name: 'the silent storm', what: 'policial sobre fraude fiscal con jing boran y zhang songwen.', badge: 'policial', where: 'CCTV-8 / youku', src: 'C-Drama Notes', url: 'https://cdramanotes.com/upcoming/' },
+          { name: 'where the mask ends', what: 'un marido desconfiado y una esposa que siempre le gana la partida. terminó el 3/11 y ya está en el top 10 del año de mydramalist.', badge: 'histórico · romance', where: '', src: 'MyDramaList', url: 'https://news.mydramalist.com/article/10-most-popular-c-dramas-of-2026-so-far-ranked' },
+          { name: 'pursuit of jade', what: 'romance histórico con zhang linghe y tian xiwei, el c-drama revelación de 2026.', badge: 'hit del año', where: '', src: 'Parade', url: 'https://parade.com/tv/best-chinese-dramas' },
+          { name: 'how dare you!?', what: 'una oficinista se mete dentro de una novela y se cruza con otro «transmigrado» que es un rey escondido. con wang chu ran y ryan cheng.', badge: 'comedia · fantasía', where: 'iQIYI', src: 'MyDramaList', url: 'https://news.mydramalist.com/article/10-most-popular-c-dramas-of-2026-so-far-ranked' }
+        ],
+        premieres: [
+          { date: '3 dic 2026 (a confirmar)', name: 'live in this moment', what: 'romance con tang yan y yu fei hong.', where: 'tencent / wetv', src: 'Drama Wanderlust', url: 'https://dramawanderlust.com/new-cdramas-december-2026/' },
+          { date: '9 dic 2026 (a confirmar)', name: 'yunchu’s vengeance', what: 'romance histórico de venganza y reencarnación con yu shuxin y zhang yunlong.', where: 'iQIYI', src: 'Drama Wanderlust', url: 'https://dramawanderlust.com/new-cdramas-december-2026/' },
+          { date: 'diciembre (a confirmar)', name: 'lai zhan', what: 'con ju jingyi y zhang yunlong. fecha todavía no anunciada.', where: 'tencent video', src: 'C-Drama Notes', url: 'https://cdramanotes.com/upcoming/' }
+        ],
+        recs: [
+          { name: 'story of yanxi palace', what: 'intrigas en el palacio imperial con un vestuario y una paleta de colores que son pura estética china.', badge: 'estética · histórico' },
+          { name: 'hidden love', what: 'ella se enamora del amigo de su hermano desde chica. el romance moderno más visto de los últimos años.', badge: 'romance' },
+          { name: 'love o2o', what: 'dos estudiantes se conocen jugando online. uno de los c-dramas más vistos de la historia.', badge: 'romcom · gamers' },
+          { name: 'go go squid', what: 'una estudiante de computación y el capitán de un equipo de e-sports. tierno y fácil de ver.', badge: 'romance' },
+          { name: 'the untamed', what: 'fantasía wuxia con hermandad, misterio y cultivadores. un clásico con fandom gigante.', badge: 'fantasía · wuxia' },
+          { name: 'the first frost', what: 'reencuentro de compañeros del secundario años después. del mismo universo que «hidden love».', badge: 'romance' }
+        ]
+      },
+      jp: {
+        trends: [
+          { name: 'merry berry love', what: 'un diseñador coreano (ji chang-wook) empieza de nuevo en una isla japonesa y conoce a una productora de frutillas (imada mio).', badge: 'romcom', where: 'NTV / disney+', ...br },
+          { name: 'kidnap game', what: 'secuestros simultáneos en varias ciudades de asia se vuelven un juego de supervivencia. con sakaguchi kentaro y lee joon-gi.', badge: 'thriller', where: 'fuji tv / disney+', ...br },
+          { name: 'extraordinary attorney minami', what: 'la versión japonesa de «woo»: una abogada autista brillante, con ashida mana.', badge: 'legal', where: 'fuji tv / netflix', ...br },
+          { name: 'did someone happen to mention me?', what: 'un actor de teatro famoso vuelve de londres y descubre que japón se olvidó de él. con yakusho koji.', badge: 'comedia dramática', where: 'netflix', ...br },
+          { name: 'hakone ekiden: our story', what: 'un equipo de tv intenta transmitir la maratón universitaria de relevos más famosa de japón.', badge: 'deportes', where: 'NTV / netflix', ...br },
+          { name: 'politica lupin', what: 'un ladrón fantasma roba fondos políticos ilegales en un país ficticio. con ishihara satomi.', badge: 'policial', where: 'fuji tv', ...br }
+        ],
+        premieres: [
+          { date: 'enero 2027', name: 'from neet to peak', what: 'un chico encerrado en su casa hace ocho años decide conquistar a la idol más famosa de japón (suzu hirose).', where: 'netflix', src: 'Netflix', url: 'https://about.netflix.com/news/from-neet-to-peak-announcement' },
+          { date: 'invierno 2027', name: 'unmet (temporada 2)', what: 'vuelve el drama médico de la neuróloga que pierde la memoria cada día.', where: '', src: 'DramaWiki', url: 'https://wiki.d-addicts.com/Japanese_Drama_Season_-_Winter_2027' }
+        ],
+        recs: [
+          { name: 'the makanai: cooking for the maiko house', what: 'dos amigas en una casa de maikos de kioto: una aprende a ser maiko y la otra cocina. estética japonesa pura.', badge: 'estética · comida' },
+          { name: 'hana yori dango', what: 'una chica común contra los cuatro chicos más ricos del colegio. el clásico que inspiró boys over flowers.', badge: 'clásico · romance' },
+          { name: 'first love', what: 'un amor de los 90 contado en dos épocas, inspirado en las canciones de hikaru utada.', badge: 'romance' },
+          { name: 'midnight diner: tokyo stories', what: 'un restaurante que abre de medianoche a la mañana y las historias de quienes lo visitan.', badge: 'feel good' },
+          { name: 'alice in borderland', what: 'jóvenes atrapados en un tokio vacío donde tienen que ganar juegos para sobrevivir.', badge: 'thriller · sci-fi' },
+          { name: 'nigehaji', what: 'un matrimonio «de trabajo» que de a poco se vuelve de verdad. comedia romántica muy querida en japón.', badge: 'romcom' }
+        ]
+      }
+    };
+  }
+
+  // Anime: datos iniciales si datos.js todavía no trae "anime" (la tarea de los sábados lo completa)
+  animeDefault() {
+    return {
+      updated: '29/11/2026',
+      trends: [
+        { name: 'ranma ½ (temporada 3)', what: 'la comedia de artes marciales del chico que se convierte en chica con agua fría. lleva cinco semanas seguidas en el puesto 1 del ranking de anitrendz.', badge: '#1 en tendencias', src: 'AniTrendz', url: 'https://anitrendz.net/news/2026/11/29/fall-2026-anime-trending-chart-recap-week-7/' },
+        { name: 'the apothecary diaries (temporada 3)', what: 'maomao, una catadora de venenos, resuelve misterios en la corte imperial china. 2° en anitrendz y la película llega en diciembre.', badge: 'misterio · corte imperial', src: 'AniTrendz', url: 'https://anitrendz.net/news/2026/11/29/fall-2026-anime-trending-chart-recap-week-7/' },
+        { name: 'magic knight rayearth (2026)', what: 'vuelve el clásico de clamp con una nueva adaptación: tres chicas transportadas a un mundo mágico. 3° en anitrendz.', badge: 'clásico renovado', src: 'AniTrendz', url: 'https://anitrendz.net/news/2026/11/29/fall-2026-anime-trending-chart-recap-week-7/' },
+        { name: 'even the student council has its holes!', what: 'comedia escolar que ganó la votación semanal de anime corner por tercera vez en la temporada.', badge: '#1 votado en anime corner', src: 'Anime Corner', url: 'https://animecorner.me/fall-2026-anime-rankings-week-8/' },
+        { name: 'steel ball run: jojo’s bizarre adventure', what: 'la parte 7 de jojo: una carrera a caballo a través de estados unidos. 2° en la votación de anime corner.', badge: 'acción', src: 'Anime Corner', url: 'https://animecorner.me/fall-2026-anime-rankings-week-8/' },
+        { name: 'firefly wedding', what: 'romance de época que ya ganó una semana en anime corner y quedó 3° esta semana.', badge: 'romance', src: 'Anime Corner', url: 'https://animecorner.me/fall-2026-anime-rankings-week-8/' }
+      ],
+      premieres: [
+        { date: '6 ene 2027', name: 'bride of the barrier master', what: 'romance sobrenatural nuevo, de studio troyca.', where: 'netflix', src: 'anime.digital', url: 'https://www.anime.digital/anime/seasons/2027/winter' },
+        { date: '9-10 ene 2027', name: 'mashle (temporada 3)', what: 'vuelve el chico que resuelve todo a puro músculo en una escuela de magia.', where: '', src: 'The Anime Radar', url: 'https://animeradar.substack.com/p/the-anime-radar-winter-2027-studio' },
+        { date: '10 ene 2027', name: 'shangri-la frontier (temporada 3)', what: 'el gamer experto en juegos rotos sigue en el mmo más grande.', where: 'crunchyroll', src: 'Nerdsnack', url: 'https://nerdsnack.com/winter-2027-anime-season-guide/' },
+        { date: '18-19 ene 2027', name: 'sakamoto days (temporada 2)', what: 'el ex asesino a sueldo convertido en papá y dueño de un almacén vuelve a la acción.', where: 'netflix', src: 'Nerdsnack', url: 'https://nerdsnack.com/winter-2027-anime-season-guide/' },
+        { date: 'enero 2027', name: 'one punch man (temporada 3, parte 2)', what: 'sigue la temporada 3 de saitama, el héroe que gana todo de una piña.', where: '', src: 'Nerdsnack', url: 'https://nerdsnack.com/winter-2027-anime-season-guide/' },
+        { date: 'enero 2027', name: 'spice and wolf: merchant meets the wise wolf (temporada 2)', what: 'segunda temporada de la remake del viaje del mercader lawrence y la loba holo.', where: '', src: 'Komacal', url: 'https://komacal.com/en/schedule/winter-2027' }
+      ],
+      recs: [
+        { name: 'nana', what: 'dos chicas que se llaman igual comparten departamento en tokio: una punk que quiere triunfar con su banda y otra romántica. ideal si te gusta la moda: el estilo punk de nana es icónico.', badge: 'moda · drama' },
+        { name: 'paradise kiss', what: 'una estudiante termina siendo modelo de un grupo de estudiantes de diseño de moda. pura estética y desfiles.', badge: 'moda · romance' },
+        { name: 'princess jellyfish', what: 'chicas otaku que viven juntas en tokio y un fashionista que entra a su mundo y lo da vuelta. comedia con mucha ropa.', badge: 'moda · comedia' },
+        { name: 'frieren', what: 'una elfa maga recorre el mundo después de que termina la aventura del héroe. tranqui, hermosa y emotiva.', badge: 'fantasía' },
+        { name: 'spy × family', what: 'un espía, una asesina y una nena que lee mentes forman una familia falsa. comedia para ver con quien sea.', badge: 'comedia · acción' },
+        { name: 'kaguya-sama: love is war', what: 'dos genios del consejo estudiantil se gustan pero ninguno quiere declararse primero. comedia romántica top.', badge: 'romcom' },
+        { name: 'haikyu!!', what: 'un equipo de vóley de secundaria que quiere llegar a lo más alto. te hace fan del vóley aunque nunca lo hayas visto.', badge: 'deportes' },
+        { name: 'your name', what: 'dos adolescentes que intercambian cuerpos sin conocerse. una película para llorar y mirar mil veces.', badge: 'película' }
+      ]
+    };
+  }
+
   field(k) {
     return (e) => this.setState({ [k]: e && e.target ? e.target.value : e });
   }
@@ -1401,6 +1579,51 @@ class Component extends DCLogic {
     const propGmail = gmail('propuesta: ' + propOpts[propIdx], propText);
     const propDm = () => copyDm('hola sele! ✨ te escribo por una propuesta. me interesa: ' + propOpts[propIdx] + '. mi marca o negocio es: ');
     const mkData = (raw && raw.mediaKit) || {};
+
+    // ---- anime zone ----
+    const animeData = (raw && raw.anime && raw.anime.trends) ? raw.anime : this.animeDefault();
+    const animeTabKey = ['tendencias', 'estrenos', 'recomendaciones'].indexOf(st.animeTab) >= 0 ? st.animeTab : 'tendencias';
+    const animeTabsDef = [
+      { k: 'tendencias', label: '🔥 tendencias' },
+      { k: 'estrenos', label: '🆕 estrenos' },
+      { k: 'recomendaciones', label: '💜 recomendaciones' }
+    ];
+    const animeTabs = animeTabsDef.map((t) => ({ label: t.label, sel: t.k === animeTabKey ? 'true' : 'false', pick: () => this.setState({ animeTab: t.k }), bg: t.k === animeTabKey ? '#7A2E5C' : '#FFFFFF', fg: t.k === animeTabKey ? '#FFFFFF' : '#4A2A6B', border: t.k === animeTabKey ? '#7A2E5C' : '#E9DFFA' }));
+    const animeBgs = ['#FFC2D9', '#D9C9FF', '#BFE3FF', '#FFE58A', '#C8F0D8', '#FFB8A1'];
+    const animeList = animeTabKey === 'estrenos' ? (animeData.premieres || []) : animeTabKey === 'recomendaciones' ? (animeData.recs || []) : (animeData.trends || []);
+    const animeItems = animeList.map((a, i) => ({
+      name: a.name || '', what: a.what || '',
+      badge: animeTabKey === 'estrenos' ? (a.date || 'próximamente') : (a.badge || ''),
+      num: String(i + 1).padStart(2, '0'),
+      where: a.where || '', hasWhere: !!a.where,
+      src: a.src || '', url: a.url && /^https:\/\//.test(a.url) ? a.url : '', hasSrc: !!(a.src && a.url && /^https:\/\//.test(a.url)),
+      bg: animeBgs[i % animeBgs.length]
+    }));
+    const animeIntro = animeTabKey === 'estrenos' ? 'los estrenos que se vienen en la próxima temporada (invierno de japón = enero).' : animeTabKey === 'recomendaciones' ? 'mis favoritos para empezar o para maratonear, con algunos ideales si te gusta la moda ✧' : 'lo más visto y votado de la temporada según los rankings semanales de fans.';
+    const animeUpdated = 'actualizado: ' + (animeData.updated || '');
+
+    // ---- drama zone ----
+    const drData = (raw && raw.dramas && raw.dramas.kr) ? raw.dramas : this.dramasDefault();
+    const drCountryKey = ['kr', 'cn', 'jp'].indexOf(st.drC) >= 0 ? st.drC : 'kr';
+    const drCountries = [{ k: 'kr', label: '🇰🇷 k-drama', c: '#FFC2D9' }, { k: 'cn', label: '🇨🇳 c-drama', c: '#FFB8A1' }, { k: 'jp', label: '🇯🇵 j-drama', c: '#BFE3FF' }]
+      .map((c) => ({ label: c.label, sel: c.k === drCountryKey ? 'true' : 'false', pick: () => this.setState({ drC: c.k }), bg: c.k === drCountryKey ? c.c : '#FFFFFF', fg: '#141414' }));
+    const drTabKey = ['tendencias', 'estrenos', 'recomendaciones'].indexOf(st.drTab) >= 0 ? st.drTab : 'tendencias';
+    const drTabs = animeTabsDef.map((t) => ({ label: t.label, sel: t.k === drTabKey ? 'true' : 'false', pick: () => this.setState({ drTab: t.k }), bg: t.k === drTabKey ? '#7A2E5C' : '#FFFFFF', fg: t.k === drTabKey ? '#FFFFFF' : '#4A2A6B', border: t.k === drTabKey ? '#7A2E5C' : '#E9DFFA' }));
+    const drC = drData[drCountryKey] || {};
+    const drList = drTabKey === 'estrenos' ? (drC.premieres || []) : drTabKey === 'recomendaciones' ? (drC.recs || []) : (drC.trends || []);
+    const drItems = drList.map((a, i) => ({
+      name: a.name || '', what: a.what || '',
+      badge: drTabKey === 'estrenos' ? (a.date || 'próximamente') : (a.badge || ''),
+      num: String(i + 1).padStart(2, '0'),
+      where: a.where || '', hasWhere: !!a.where,
+      src: a.src || '', url: a.url && /^https:\/\//.test(a.url) ? a.url : '', hasSrc: !!(a.src && a.url && /^https:\/\//.test(a.url)),
+      bg: animeBgs[i % animeBgs.length]
+    }));
+    const drNames = { kr: 'corea', cn: 'china', jp: 'japón' };
+    const drIntro = drTabKey === 'estrenos' ? 'los estrenos de ' + drNames[drCountryKey] + ' que se vienen en las próximas semanas.' : drTabKey === 'recomendaciones' ? 'mis favoritos para empezar o maratonear ✧' : 'lo que más se está viendo y comentando en ' + drNames[drCountryKey] + ' esta temporada.';
+    const drUpdated = 'actualizado: ' + (drData.updated || '');
+    const drDm = () => copyDm('hola sele! ✨ ¿me recomendás un drama parecido a: ');
+    const animeDm = () => copyDm('hola sele! ✨ ¿me recomendás un anime parecido a: ');
     const toastText = String(st.toast || '');
     const askBg = askMode ? '#C2185B' : '#FFFFFF';
     const askFg = askMode ? '#FFFFFF' : '#141414';
@@ -1447,9 +1670,11 @@ class Component extends DCLogic {
     const mItem = (label, href, extra) => ({ label, href, go: () => this.setState({ menuOpen: false, searchOpen: false, ...(extra || {}) }) });
     const menuGroups = [
       { title: 'portada', items: [mItem('01 · Home', '#inicio'), mItem('02 · Algo se viene ✧', '#se-viene'), mItem('03 · Discover Asia', '#discover'), mItem('04 · Corea', '#discover', { country: 'kr' }), mItem('05 · China', '#discover', { country: 'cn' }), mItem('06 · Japón', '#discover', { country: 'jp' }), mItem('07 · Trending Now', '#trending'), mItem('08 · Latest Updates', '#latest'), mItem('09 · En esta edición', '#carpetas')] },
-      { title: 'moda, idols y cultura', items: [mItem('10 · Diccionario de estilos', '#diccionario'), mItem('11 · ¿Qué usa tu idol?', '#idols'), mItem('12 · Tendencias por país', '#tendencias'), mItem('13 · En números', '#numeros'), mItem('14 · Asia en Argentina', '#asia-en-argentina'), mItem('15 · Calendario de eventos', '#calendario'), mItem('16 · Comprar desde Asia', '#comprar-desde-asia'), mItem('17 · Dupes', '#dupes')] },
-      { title: 'participá', items: [mItem('18 · Quiz zone', '#quiz'), mItem('19 · Votá el próximo reel', '#vota'), mItem('20 · Tiendas en Argentina', '#tiendas'), mItem('21 · Mis reels de la semana', '#lookbook')] },
-      { title: 'selena', items: [mItem('22 · Media kit', '#media-kit'), mItem('23 · Colaboraciones y contacto', '#contacto'), mItem('24 · Suscribite', '#suscribite'), mItem('25 · Sobre mí', '#sobre-mi'), mItem('26 · Aviso legal y privacidad', '#legal')] }
+      { title: 'moda, idols y cultura', items: [mItem('10 · Diccionario de estilos', '#diccionario'), mItem('11 · ¿Qué usa tu idol?', '#idols'), mItem('12 · Tendencias por país', '#tendencias'), mItem('13 · En números', '#numeros'), mItem('14 · Asia en Argentina', '#asia-en-argentina'), mItem('15 · Calendario de eventos', '#calendario')] },
+      { title: 'anime y dramas ✦', items: [mItem('16 · Anime zone ⛩', '#anime'), mItem('17 · Drama zone 🎬 (k · c · j)', '#dramas')] },
+      { title: 'shopping', items: [mItem('18 · Comprar desde Asia', '#comprar-desde-asia'), mItem('19 · Dupes', '#dupes')] },
+      { title: 'participá', items: [mItem('20 · Quiz zone', '#quiz'), mItem('21 · Votá el próximo reel', '#vota'), mItem('22 · Tiendas en Argentina', '#tiendas'), mItem('23 · Mis reels de la semana', '#lookbook')] },
+      { title: 'selena', items: [mItem('24 · Media kit', '#media-kit'), mItem('25 · Colaboraciones y contacto', '#contacto'), mItem('26 · Suscribite', '#suscribite'), mItem('27 · Sobre mí', '#sobre-mi'), mItem('28 · Aviso legal y privacidad', '#legal')] }
     ];
     // ===== BUSCADOR =====
     const searchOpen = !!hs.searchOpen;
@@ -1476,6 +1701,8 @@ class Component extends DCLogic {
     sec('Suscribite', 'tendencias por mail', '#suscribite', 'suscribir newsletter mail');
     sec('About Selena', 'quién soy', '#sobre-mi', 'selena sobre mi about quien');
     sec('Contacto', 'escribime', '#contacto', 'contacto mail escribir');
+    sec('Drama zone', 'k-dramas, c-dramas y j-dramas', '#dramas', 'drama dramas kdrama k-drama cdrama c-drama jdrama j-drama doramas series coreanas chinas japonesas netflix');
+    sec('Anime zone', 'tendencias, estrenos y recomendaciones', '#anime', 'anime otaku estrenos crunchyroll netflix manga tendencias recomendaciones');
     sec('Aviso legal y privacidad', 'datos y fuentes', '#legal', 'legal privacidad datos');
     groupList.forEach((g, gi) => {
       idx.push({ kind: 'grupo', title: g.group, sub: 'qué usan', href: '#idols', keys: g.group, go: () => this.setState({ gi, mi: 0, searchOpen: false }) });
@@ -1505,6 +1732,8 @@ class Component extends DCLogic {
       tiendaGmail, tiendaDm, negocioGmail, negocioDm, otroTemaDm, esperaDm, propChips, propGmail, propDm,
       mkFollowers: mkData.followers || '1.900', mkDate: mkData.date || '28/11/2026', mkReels: String(mkData.reelsWeek != null ? mkData.reelsWeek : 0),
       hasToast: !!toastText, toastText,
+      animeTabs, animeItems, animeIntro, animeUpdated, animeDm,
+      drCountries, drTabs, drItems, drIntro, drUpdated, drDm,
       askBg,
       askFg,
       askHref,
