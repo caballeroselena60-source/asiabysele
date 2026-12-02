@@ -24,7 +24,7 @@
   document.addEventListener('visibilitychange', function () { html.classList.toggle('is-hidden', document.hidden); });
   if ('IntersectionObserver' in window) {
     var mirar = function () {
-      var cover = document.querySelector('.cover');
+      var cover = document.querySelector('#inicio') || document.querySelector('.cover');
       if (!cover) { setTimeout(mirar, 500); return; }
       new IntersectionObserver(function (es) { html.classList.toggle('cover-off', !es[0].isIntersecting); }).observe(cover);
     };
