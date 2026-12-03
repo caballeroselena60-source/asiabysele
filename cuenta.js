@@ -199,7 +199,7 @@
       if (!d.terminos) return msj(f, 'error', 'para crear la cuenta tenés que aceptar los términos y condiciones.');
       var b = f.querySelector('.cu-btn'); ocupado(b, true, 'creando…'); msj(f, 'info', '');
       cliente().then(function (sb) {
-        return sb.auth.signUp({ email: d.email, password: d.clave, options: { data: { nombre: d.nombre, apellido: d.apellido, terminos: true, newsletter: !!d.news }, emailRedirectTo: location.origin + location.pathname + '?cuenta=confirmada' } });
+        return sb.auth.signUp({ email: d.email, password: d.clave, options: { data: { nombre: d.nombre, apellido: d.apellido, terminos: true, newsletter: !!d.news }, emailRedirectTo: location.origin + '/?cuenta=confirmada' } });
       }).then(function (r) {
         if (r.error) throw r.error;
         // supabase no avisa si el mail ya existía (por privacidad): en ese caso no hay identidades nuevas
@@ -223,7 +223,7 @@
       var email = valor(f, 'rc-email').toLowerCase();
       if (marcar(f, 'rc-email', !MAIL.test(email))) return msj(f, 'error', 'escribí un mail válido.');
       var b = f.querySelector('.cu-btn'); ocupado(b, true, 'enviando…');
-      cliente().then(function (sb) { return sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname + '?cuenta=recuperar' }); })
+      cliente().then(function (sb) { return sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/?cuenta=recuperar' }); })
         .then(function (r) { if (r.error) throw r.error; ocupado(b, false, 'mandarme el link'); msj(f, 'ok', 'si hay una cuenta con ese mail, en unos minutos te llega el link para cambiar la contraseña. revisá spam o promociones.'); })
         .catch(function (err) { ocupado(b, false, 'mandarme el link'); msj(f, 'error', errorEnCriollo(err)); });
     });
@@ -310,7 +310,7 @@
       sb.from('quiz_resultados').select('quiz,correctas,total,creado_at').order('creado_at', { ascending: false }).limit(12).then(function (r) {
         res.innerHTML = ''; res.appendChild(el('h3', { text: 'mis resultados del quizz' }));
         var filas = r.data || [];
-        if (!filas.length) { res.appendChild(el('p', { 'class': 'cu-nota' }, ['todavía no jugaste. ', el('a', { href: '#quizz', text: 'probá un quizz →' })])); return; }
+        if (!filas.length) { res.appendChild(el('p', { 'class': 'cu-nota' }, ['todavía no jugaste. ', el('a', { href: '/quizz', text: 'probá un quizz →' })])); return; }
         var nombres = window.__seleQuizNombres || {};
         res.appendChild(el('ul', { 'class': 'cu-res' }, filas.map(function (x) {
           var f = new Date(x.creado_at);
@@ -331,7 +331,7 @@
       el('div', { 'class': 'cu-prefs', role: 'group', 'aria-label': 'qué querés recibir' }, PREFS.map(function (p) { var c = check('su-' + p[0], [p[1]]); c.querySelector('input').checked = true; return c; })),
       check('su-consent', ['acepto recibir mails de asia by sele sobre los temas que marqué. uso tu mail solo para esto: no lo vendo ni lo comparto. ', el('a', { href: '#legal', text: 'privacidad' })], true),
       el('button', { type: 'submit', 'class': 'cu-btn', text: 'suscribirme ♡' }),
-      el('p', { 'class': 'cu-nota' }, ['¿querés guardar tus resultados del quizz y cambiar tus preferencias cuando quieras? ', el('a', { href: '#registro', text: 'creá tu cuenta gratis' }), '.'])]);
+      el('p', { 'class': 'cu-nota' }, ['¿querés guardar tus resultados del quizz y cambiar tus preferencias cuando quieras? ', el('a', { href: '/registro', text: 'creá tu cuenta gratis' }), '.'])]);
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var email = valor(f, 'su-email').toLowerCase();

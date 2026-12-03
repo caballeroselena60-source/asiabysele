@@ -21,7 +21,9 @@
     quizz: { nom: 'quizz', ids: ['quizz', 'quiz'] },
     cuenta: { nom: 'mi cuenta', ids: ['cuenta'] },
     suscripcion: { nom: 'suscripción', ids: ['suscripcion'] },
-    legal: { nom: 'legal', ids: ['legal'] }
+    legal: { nom: 'legal', ids: ['legal'] },
+    articulo: { nom: 'artículo', ids: ['articulo'] },
+    idols: { nom: 'what your idol wears', ids: ['idol-wears'] }
   };
   // atajos: nombres de vista y anclas viejas que apuntan a una vista
   var ALIAS = { inicio: 'inicio', portal: 'inicio', home: 'inicio', 'asia-en-argentina': 'argentina', argentina: 'argentina', eventos: 'eventos', tienda: 'tienda', comunidad: 'comunidad', quizz: 'quizz', 'cap-argentina': 'argentina', 'cap-sele': 'comunidad', cuenta: 'cuenta', perfil: 'cuenta', ingresar: 'cuenta', registro: 'cuenta', suscripcion: 'suscripcion' };
@@ -36,10 +38,10 @@
     'html[data-vista]:not([data-vista="inicio"]).portal-cerrado header[aria-label="Encabezado"]{opacity:1 !important;transform:none !important;pointer-events:auto !important}' +
     // en la portada no se muestran las secciones sueltas: solo las islas y el pie
     'html[data-vista="inicio"] #root [data-vista-extra]{display:none !important}' +
-    '.vista-cambio #root section,.vista-cambio #root .capitulo,.vista-cambio #root footer,.vista-cambio #quizz,.vista-cambio .portal{transition:opacity .2s ease,transform .2s ease}' +
-    'html.vista-sale #root section,html.vista-sale #root .capitulo,html.vista-sale #root footer,html.vista-sale #quizz{opacity:0;transform:translateY(10px)}' +
+    '.vista-cambio #root section,.vista-cambio #root .capitulo,.vista-cambio #root footer,.vista-cambio #quizz,.vista-cambio #articulo,.vista-cambio #cuenta,.vista-cambio #suscripcion,.vista-cambio #idol-wears,.vista-cambio .portal{transition:opacity .18s ease,transform .18s ease}' +
+    'html.vista-sale #root section,html.vista-sale #root .capitulo,html.vista-sale #root footer,html.vista-sale #quizz,html.vista-sale #articulo,html.vista-sale #cuenta,html.vista-sale #suscripcion,html.vista-sale #idol-wears{opacity:0;transform:translateY(10px)}' +
     'html.vista-sale .portal{opacity:0}' +
-    'html.vista-entra #root section,html.vista-entra #root .capitulo,html.vista-entra #quizz{animation:vistaEntra .5s cubic-bezier(.2,.8,.2,1) both}' +
+    'html.vista-entra #root section,html.vista-entra #root .capitulo,html.vista-entra #quizz,html.vista-entra #articulo,html.vista-entra #cuenta,html.vista-entra #suscripcion,html.vista-entra #idol-wears{animation:vistaEntra .42s cubic-bezier(.2,.8,.2,1) both}' +
     'html.vista-entra .portal{animation:vistaFade .5s ease both}' +
     '@keyframes vistaFade{from{opacity:0}to{opacity:1}}' +
     '@keyframes vistaEntra{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}' +
@@ -79,7 +81,22 @@
     '#quizz .qz-btn{min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #4A2C5F;background:#4A2C5F;color:#FFFFFF;font:600 14px Poppins,system-ui,sans-serif;cursor:pointer}' +
     '#quizz .qz-btn.sec{background:#FFFFFF;color:#4A2C5F}' +
     '#quizz .qz-res{margin:0;font-size:clamp(22px,3vw,30px);font-weight:700;color:#4A2C5F}' +
-    '#quizz .qz-fu{margin:0;font-size:12px;line-height:1.6;color:#5C4A55}#quizz .qz-fu a{color:#7A2E5C}';
+    '#quizz .qz-fu{margin:0;font-size:12px;line-height:1.6;color:#5C4A55}#quizz .qz-fu a{color:#7A2E5C}' +
+    '.pc-bloque .art{cursor:pointer}.pc-bloque .art:focus-visible{outline:2px solid #7A2E5C;outline-offset:2px}' +
+    '#articulo{position:relative;z-index:1;width:min(820px,100%);margin:0 auto;margin-left:auto !important;margin-right:auto !important;box-sizing:border-box;padding:calc(var(--alto-menu,72px) + 28px) clamp(12px,3vw,24px) 130px;font-family:Poppins,system-ui,sans-serif;color:#2E2238}' +
+    '#articulo .ar-caja{display:flex;flex-direction:column;gap:16px;background:rgba(255,255,255,.8);border:1px solid #E7D9DE;padding:clamp(24px,5vw,48px) clamp(16px,4vw,40px);box-sizing:border-box}' +
+    '#articulo .ar-caja::before{content:"";display:block;height:4px;margin:calc(-1 * clamp(24px,5vw,48px)) calc(-1 * clamp(16px,4vw,40px)) 8px;background:linear-gradient(90deg,#F4C3D3,#E3D2F5,#C9DDF5)}' +
+    '#articulo .ar-migas{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:#5C4A55}#articulo .ar-migas a{color:#7A2E5C;text-decoration:none;font-weight:600}#articulo .ar-migas a:hover{text-decoration:underline}' +
+    '#articulo .ar-meta{margin:0;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#7A2E5C}' +
+    '#articulo h1{margin:0;font-size:clamp(28px,5vw,44px);line-height:1.12;font-weight:700;color:#4A2C5F}' +
+    '#articulo .ar-txt{margin:0;font-size:17px;line-height:1.7;color:#2E2238}' +
+    '#articulo .ar-foto{margin:0;display:flex;flex-direction:column;gap:6px}#articulo .ar-foto img{width:100%;max-height:420px;object-fit:cover;border-radius:16px}#articulo .ar-foto figcaption{font-size:12px;color:#5C4A55}' +
+    '#articulo .ar-fuente{align-self:flex-start;color:#7A2E5C;font-weight:600}' +
+    '#articulo .ar-mas-t{margin:12px 0 0;font-size:15px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#4A2C5F}' +
+    '#articulo .ar-mas{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}' +
+    '#articulo .ar-mas a{display:block;padding:12px 14px;border-radius:12px;background:#FAF6FF;border:1px solid #EFE7F7;color:#2E2238;text-decoration:none;font-size:14px;font-weight:600}#articulo .ar-mas a:hover{border-color:#7A2E5C}' +
+    '#articulo .ar-acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}' +
+    '#articulo .ar-btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid #4A2C5F;background:#4A2C5F;color:#FFFFFF;font:600 14px Poppins,system-ui,sans-serif;text-decoration:none}#articulo .ar-btn.sec{background:#FFFFFF;color:#4A2C5F}';
   var st = document.createElement('style'); st.id = 'vistas-css'; st.textContent = css; document.head.appendChild(st);
 
   /* ---------- QUIZZ: cuestionarios (datos verificables, con fuente) ---------- */
@@ -254,7 +271,7 @@
       return el('div', { 'class': 'qz-grupo', role: 'group', 'aria-labelledby': 'qzg-' + g.k }, [
         el('h3', { id: 'qzg-' + g.k, 'class': 'qz-gt' }, [el('span', { 'aria-hidden': 'true', text: g.ico + ' ' }), document.createTextNode(g.nom)]),
         el('div', { 'class': 'qz-temas' }, QUIZZES.filter(function (q) { return q.g === g.k; }).map(function (q) {
-          return el('button', { type: 'button', 'class': 'qz-tema', 'data-qz': q.k, 'aria-pressed': 'false', on: { click: function () { empezar(q.k); } } }, [
+          return el('button', { type: 'button', 'class': 'qz-tema', 'data-qz': q.k, 'aria-pressed': 'false', on: { click: function () { if (window.__seleNavegar) window.__seleNavegar('/quizz/' + q.k); else empezar(q.k); } } }, [
             el('span', { 'class': 'qz-ico', 'aria-hidden': 'true', text: q.ico }), el('span', { 'class': 'qz-tn', text: q.nom }), el('span', { 'class': 'qz-ts', text: q.sub + ' · ' + q.qs.length + ' preguntas' })]);
         }))]);
     }));
@@ -267,11 +284,11 @@
     raiz.parentNode.insertBefore(cont, raiz);
   }
   function quiz() { for (var i = 0; i < QUIZZES.length; i++) if (QUIZZES[i].k === qz.tema) return QUIZZES[i]; return null; }
-  function empezar(k) {
+  function empezar(k, sinScroll) {
     qz = { tema: k, i: 0, bien: 0, resp: false };
     Array.prototype.forEach.call(cont.querySelectorAll('.qz-tema'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-qz') === k ? 'true' : 'false'); });
     pintar();
-    juego.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    if (!sinScroll) juego.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   }
   function pintar() {
     var q = quiz(); if (!q) return;
@@ -282,13 +299,13 @@
       juego.appendChild(el('p', { 'class': 'qz-res', text: qz.bien + ' de ' + n + ' · ' + msj }));
       juego.appendChild(el('div', { 'class': 'qz-acc' }, [
         el('button', { type: 'button', 'class': 'qz-btn', text: 'jugar de nuevo', on: { click: function () { empezar(q.k); } } }),
-        el('button', { type: 'button', 'class': 'qz-btn sec', text: 'elegir otro tema', on: { click: function () { juego.hidden = true; cont.querySelector('.qz-temas').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' }); } } })]));
+        el('button', { type: 'button', 'class': 'qz-btn sec', text: 'elegir otro tema', on: { click: function () { if (window.__seleNavegar) window.__seleNavegar('/quizz'); else juego.hidden = true; } } })]));
       var nota = el('p', { 'class': 'qz-guardado', 'aria-live': 'polite' });
       juego.appendChild(nota);
       if (window.__seleCuenta && window.__seleCuenta.guardarQuiz) {
         window.__seleCuenta.guardarQuiz(q.k, qz.bien, n).then(function (r) {
           if (r === 'ok') nota.textContent = '✓ guardado en tu perfil';
-          else if (r === 'sin-sesion') { nota.appendChild(el('a', { href: '#ingresar', text: 'iniciá sesión' })); nota.appendChild(document.createTextNode(' para guardar tus resultados en tu perfil.')); }
+          else if (r === 'sin-sesion') { nota.appendChild(el('a', { href: '/ingresar', text: 'iniciá sesión' })); nota.appendChild(document.createTextNode(' para guardar tus resultados en tu perfil.')); }
         });
       }
       fuentes(q); return;
@@ -323,7 +340,7 @@
   }
 
   /* ---------- botón para volver a las islas ---------- */
-  var volver = el('a', { href: '#inicio', 'class': 'vista-volver', 'aria-label': 'volver a las islas de inicio' }, [
+  var volver = el('a', { href: '/', 'class': 'vista-volver', 'aria-label': 'volver a las islas de inicio' }, [
     el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: 'islas' }), el('span', { 'class': 'vv-sep', 'aria-hidden': 'true', text: '·' }), el('span', { 'class': 'vv-nom' })]);
   function ubicarVolver() {
     var h = document.querySelector('header[aria-label="Encabezado"]');
@@ -331,8 +348,13 @@
     html.style.setProperty('--alto-menu', Math.round(b) + 'px');
   }
 
-  /* ---------- el ruteo ---------- */
-  var actual = null, pendiente = 0;
+  /* ---------- el ruteo: cada sección, categoría, artículo y quizz tiene su propia dirección ---------- */
+  var RUTA = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', eventos: '/eventos', tienda: '/tienda', comunidad: '/comunidad', quizz: '/quizz', cuenta: '/cuenta', suscripcion: '/suscripcion', legal: '/legal', idols: '/idol-wears' };
+  var DE_RUTA = { 'asia-en-argentina': 'argentina', argentina: 'argentina', registro: 'cuenta', ingresar: 'cuenta', perfil: 'cuenta', calendario: 'eventos', tiendas: 'tienda' };
+  Object.keys(RUTA).forEach(function (v) { if (v !== 'inicio') DE_RUTA[RUTA[v].slice(1)] = v; });
+  var PAIS = { corea: 'kr', japon: 'jp', china: 'cn' }, PAIS_DE = { kr: 'corea', jp: 'japon', cn: 'china' };
+  var actual = null, clave = null, pendiente = 0;
+  function slug(t) { return String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'articulo'; }
   function vistaDe(id) {
     if (!id) return { v: 'inicio', el: null };
     if (ALIAS[id] && !document.getElementById(id) || id === 'inicio') return { v: ALIAS[id], el: null };
@@ -344,77 +366,228 @@
     }
     return null;
   }
+  // un id viejo (#corea, #kr-moda, #suscribite…) → su dirección nueva
+  function idARuta(id) {
+    id = String(id || '').replace(/^#/, '');
+    if (!id || id === 'inicio' || id === 'portal' || id === 'home') return '/';
+    if (id === 'registro' || id === 'ingresar') return '/' + id;
+    var m = /^(kr|jp|cn)-(.+)$/.exec(id), e = document.getElementById(id);
+    if (m && e && (e.classList.contains('pc-bloque') || e.classList.contains('pc-intro'))) return '/' + PAIS_DE[m[1]] + (m[2] === 'intro' ? '' : '/' + m[2]);
+    if (m && e) { var b = e.closest('.pc-bloque'); if (b) return idARuta(b.id); }
+    var d = vistaDe(id);
+    if (!d || !RUTA[d.v]) return null;
+    return RUTA[d.v] + (d.el ? '#' + id : '');
+  }
+  function leerRuta() {
+    var segs = location.pathname.split('/').filter(Boolean).map(function (s) { try { return decodeURIComponent(s); } catch (e) { return s; } });
+    var h = location.hash.slice(1), token = /access_token=|type=recovery|error_description=/.test(h);
+    if (!segs.length) {
+      if (h && !token) { var nueva = idARuta(h); if (nueva && nueva !== '/') { try { history.replaceState(null, '', nueva); } catch (e) {} return leerRuta(); } }
+      return { v: 'inicio', sub: '' };
+    }
+    var v = DE_RUTA[segs[0]];
+    if (!v) return { v: 'inicio', sub: '', invalida: true };
+    var r = { v: v, sub: segs[0], ancla: token ? '' : h };
+    if (PAIS[segs[0]] && segs[1]) { r.cat = PAIS[segs[0]] + '-' + segs[1]; if (segs[2]) r.art = segs[2]; }
+    if (v === 'quizz' && segs[1]) r.quiz = segs[1];
+    if (v === 'idols') r.iw = segs.slice(1).join('/');
+    return r;
+  }
   function marcarMenu(v) {
-    var mapa = { inicio: '#inicio', eventos: '#calendario', tienda: '#tiendas', comunidad: '#cap-sele', quizz: '#quizz', cuenta: '#cuenta' };
+    var mapa = { inicio: '/', eventos: '/eventos', tienda: '/tienda', comunidad: '/comunidad', quizz: '/quizz', cuenta: '/cuenta' };
     Array.prototype.forEach.call(document.querySelectorAll('.nv-links a, .nv-links .nv-btn'), function (a) {
-      var on = a.classList.contains('nv-btn') ? /^(corea|japon|china|argentina)$/.test(v) : a.getAttribute('href') === mapa[v];
+      var href = a.getAttribute('href') || '', h = href.charAt(0) === '#' ? idARuta(href) : href;
+      var on = a.classList.contains('nv-btn') ? /^(corea|japon|china|argentina|articulo|idols)$/.test(v) : h === mapa[v];
       a.classList.toggle('vista-activa', !!on);
       if (on && !a.classList.contains('nv-btn')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
   }
-  function irA(dest, sinAnim) {
-    var portal = document.getElementById('portal');
-    var cambia = dest.v !== actual;
-    var aplicar = function () {
-      actual = dest.v;
-      html.setAttribute('data-vista', dest.v);
-      volver.querySelector('.vv-nom').textContent = VISTAS[dest.v].nom;
-      marcarMenu(dest.v); ubicarVolver();
-      if (dest.v === 'quizz') armarQuizz();
-      try { window.dispatchEvent(new CustomEvent('sele:vista', { detail: { v: dest.v, id: dest.id || '' } })); } catch (e) {}
-      // arriba de todo de la vista nueva (en la portada: con el arco ya abierto)
-      if (cambia) {
-        if (dest.v === 'inicio') window.scrollTo(0, portal && html.classList.contains('portal-on') && !sinAnim ? portal.offsetTop + portal.offsetHeight - innerHeight : 0);
-        else window.scrollTo(0, 0);
-        try { window.dispatchEvent(new Event('scroll')); } catch (e) {}
+  // categorías dentro de cada país: la página del país muestra portada, intro y el menú de categorías;
+  // cada categoría muestra solo su bloque
+  var estiloCat = document.createElement('style'); estiloCat.id = 'vista-cat'; document.head.appendChild(estiloCat);
+  function filtrarCategoria(r) {
+    var css2 = '';
+    if (PAIS[r.sub] && !r.art) {
+      var sec = '#' + r.sub;
+      css2 += sec + ' .pc-nav{position:static !important;display:flex;flex-wrap:wrap;gap:8px;overflow:visible !important}' +
+        sec + ' .pc-nav a{padding:10px 16px !important;border-radius:999px;background:#FFFFFF;border:1px solid #DCCBF2}';
+      if (r.cat && document.getElementById(r.cat)) {
+        css2 += sec + ' .pc-bloque:not(#' + r.cat + '),' + sec + ' .pc-intro,' + sec + ' .pc-pie{display:none !important}' +
+          sec + ' .pc-portada{min-height:0 !important}' +
+          sec + ' .pc-nav a[href="#' + r.cat + '"]{background:#4A2C5F !important;color:#FFFFFF !important;border-color:#4A2C5F}';
+      } else {
+        css2 += sec + ' .pc-bloque,' + sec + ' .pc-pie{display:none !important}' +
+          sec + ' .pc-nav a[href$="-intro"]{background:#4A2C5F !important;color:#FFFFFF !important;border-color:#4A2C5F}';
       }
-      if (dest.el) requestAnimationFrame(function () { dest.el.scrollIntoView({ behavior: reduce || cambia ? 'auto' : 'smooth', block: 'start' }); });
+    }
+    estiloCat.textContent = css2;
+  }
+
+  /* ---------- páginas de artículo ---------- */
+  var artSec = null;
+  function tarjetasDe(bloque) {
+    var vistos = {};
+    return Array.prototype.map.call(bloque.querySelectorAll('.art'), function (a) {
+      var h = a.querySelector('h4'), base = slug(h ? h.textContent : ''), s = base;
+      vistos[base] = (vistos[base] || 0) + 1; if (vistos[base] > 1) s = base + '-' + vistos[base];
+      return { el: a, slug: s };
+    });
+  }
+  function textoDe(n) { return n ? n.textContent.trim() : ''; }
+  function renderArticulo(r) {
+    if (!artSec) { artSec = el('section', { id: 'articulo', 'aria-live': 'polite' }); var raiz = document.getElementById('root'); raiz.parentNode.insertBefore(artSec, raiz); }
+    artSec.innerHTML = '';
+    var bloque = document.getElementById(r.cat), paisNom = VISTAS[r.v] ? VISTAS[r.v].nom : r.sub;
+    var catNom = bloque ? textoDe(bloque.querySelector('h3')).replace(/^\d+\s*/, '') : r.cat;
+    var lista = bloque ? tarjetasDe(bloque) : [], esta = null;
+    lista.forEach(function (t) { if (t.slug === r.art) esta = t; });
+    var rutaCat = '/' + r.sub + '/' + r.cat.split('-').slice(1).join('-');
+    var caja = el('article', { 'class': 'ar-caja' });
+    caja.appendChild(el('nav', { 'class': 'ar-migas', 'aria-label': 'estás en' }, [
+      el('a', { href: '/', text: 'inicio' }), el('span', { 'aria-hidden': 'true', text: '›' }),
+      el('a', { href: '/' + r.sub, text: paisNom }), el('span', { 'aria-hidden': 'true', text: '›' }),
+      el('a', { href: rutaCat, text: catNom })]));
+    if (!esta) {
+      caja.appendChild(el('h1', { text: 'este artículo ya no está' }));
+      caja.appendChild(el('p', { 'class': 'ar-txt', text: 'el contenido se actualiza todas las semanas y este artículo ya cambió. mirá lo último de esta categoría:' }));
+    } else {
+      var a = esta.el, meta = textoDe(a.querySelector('.art-meta')), foto = a.querySelector('.art-foto');
+      if (meta) caja.appendChild(el('p', { 'class': 'ar-meta', text: meta }));
+      caja.appendChild(el('h1', { text: textoDe(a.querySelector('h4')) }));
+      if (foto) { var f = foto.cloneNode(true); f.className = 'ar-foto'; caja.appendChild(f); }
+      var d = textoDe(a.querySelector('.art-txt p'));
+      if (d) caja.appendChild(el('p', { 'class': 'ar-txt', text: d }));
+      Array.prototype.forEach.call(a.querySelectorAll('.art-link'), function (l) {
+        var c = l.cloneNode(true); c.removeAttribute('onclick'); c.className = 'ar-fuente'; caja.appendChild(c);
+      });
+      document.title = textoDe(a.querySelector('h4')) + ' · ' + paisNom + ' · Asia by Sele';
+    }
+    var otros = lista.filter(function (t) { return t !== esta; });
+    if (otros.length) {
+      caja.appendChild(el('h2', { 'class': 'ar-mas-t', text: 'más de ' + catNom }));
+      caja.appendChild(el('ul', { 'class': 'ar-mas' }, otros.map(function (t) {
+        return el('li', {}, [el('a', { href: rutaCat + '/' + t.slug, text: textoDe(t.el.querySelector('h4')) })]);
+      })));
+    }
+    caja.appendChild(el('div', { 'class': 'ar-acc' }, [
+      el('a', { href: rutaCat, 'class': 'qz-btn ar-btn', text: '← volver a ' + catNom }),
+      el('a', { href: '/', 'class': 'qz-btn sec ar-btn', text: 'volver a las islas' })]));
+    artSec.appendChild(caja);
+  }
+
+  /* ---------- aplicar una ruta ---------- */
+  var TITULO = document.title;
+  function irA(r, sinAnim) {
+    var vista = r.art ? 'articulo' : r.v;
+    var nuevaClave = [vista, r.cat || '', r.art || '', r.quiz || '', r.iw || ''].join('|');
+    var cambia = nuevaClave !== clave;
+    // dentro del catálogo de idols (grupo → integrante) no hay fundido ni salto arriba
+    var dentroIdols = vista === 'idols' && actual === 'idols';
+    var aplicar = function () {
+      var cambioVista = vista !== actual;
+      actual = vista; clave = nuevaClave;
+      html.setAttribute('data-vista', vista);
+      filtrarCategoria(r);
+      if (vista === 'articulo') renderArticulo(r);
+      else document.title = vista === 'inicio' ? TITULO : VISTAS[vista].nom.charAt(0).toUpperCase() + VISTAS[vista].nom.slice(1) + ' · Asia by Sele';
+      volver.querySelector('.vv-nom').textContent = vista === 'articulo' ? 'artículo' : VISTAS[vista].nom;
+      marcarMenu(vista); ubicarVolver();
+      if (vista === 'quizz') { armarQuizz(); if (r.quiz && QUIZZES.some(function (q) { return q.k === r.quiz; })) { if (qz.tema !== r.quiz) empezar(r.quiz, true); } else if (juego) { juego.hidden = true; qz.tema = null; Array.prototype.forEach.call(cont.querySelectorAll('.qz-tema'), function (b) { b.setAttribute('aria-pressed', 'false'); }); } }
+      try { window.dispatchEvent(new CustomEvent('sele:vista', { detail: { v: vista, id: r.sub || '' } })); } catch (e) {}
+      var portal = document.getElementById('portal');
+      var destino = r.ancla ? document.getElementById(r.ancla) : (vista === 'quizz' && r.quiz && juego && !juego.hidden ? juego : null);
+      if (destino) requestAnimationFrame(function () { sivOrig.call(destino, { behavior: cambia ? 'auto' : 'smooth', block: destino === juego ? 'center' : 'start' }); });
+      else if (cambia && !dentroIdols) {
+        if (vista === 'inicio') window.scrollTo(0, portal && html.classList.contains('portal-on') && !sinAnim && cambioVista ? portal.offsetTop + portal.offsetHeight - innerHeight : 0);
+        else window.scrollTo(0, 0);
+      }
+      try { window.dispatchEvent(new Event('scroll')); } catch (e) {}
     };
-    if (!cambia || sinAnim || reduce) { aplicar(); return; }
+    if (!cambia || sinAnim || reduce || dentroIdols) { aplicar(); return; }
     clearTimeout(pendiente);
     html.classList.add('vista-cambio', 'vista-sale');
     pendiente = setTimeout(function () {
       aplicar();
       html.classList.remove('vista-sale'); html.classList.add('vista-entra');
       pendiente = setTimeout(function () { html.classList.remove('vista-entra', 'vista-cambio'); }, 520);
-    }, 200);
+    }, 180);
+  }
+  function navegar(ruta, opts) {
+    opts = opts || {};
+    try {
+      var actualUrl = location.pathname + location.hash;
+      if (ruta !== actualUrl) history[opts.reemplazar ? 'replaceState' : 'pushState'](null, '', ruta);
+    } catch (e) { location.href = ruta; return; }
+    var r = leerRuta();
+    if (r.invalida) { try { history.replaceState(null, '', '/'); } catch (e) {} }
+    irA(r, opts.sinAnim);
   }
   // pública: la usan el menú, los links internos y las islas 3D. devuelve true si la manejó.
   window.__seleIr = function (id, opts) {
-    var dest = vistaDe(String(id || '').replace(/^#/, ''));
-    if (!dest) return false;
-    dest.id = String(id || '').replace(/^#/, '');
-    irA(dest, opts && opts.sinAnim);
-    try { if (location.hash !== '#' + id) history.pushState({ v: id }, '', '#' + id); } catch (e) {}
+    var ruta = idARuta(id);
+    if (!ruta) return false;
+    navegar(ruta, opts);
     return true;
   };
-  // compatibilidad: si algún script viejo intenta hacer scroll a una sección de otra vista, la abre
+  window.__seleNavegar = navegar;
+  // compatibilidad: si algún script intenta hacer scroll a una sección de otra vista, la abre
   var sivOrig = Element.prototype.scrollIntoView;
   Element.prototype.scrollIntoView = function () {
     try {
       if (this.id && this.offsetParent === null && this.getClientRects().length === 0) {
-        var d = vistaDe(this.id);
-        if (d && d.v !== actual) { window.__seleIr(this.id); return; }
+        var ruta = idARuta(this.id);
+        if (ruta && ruta.split('#')[0] !== location.pathname) { window.__seleIr(this.id); return; }
       }
     } catch (e) {}
     return sivOrig.apply(this, arguments);
   };
-  window.addEventListener('popstate', function () { var d = vistaDe(location.hash.slice(1)); if (d) { d.id = location.hash.slice(1); irA(d); } });
-  // por si algún link no pasa por el manejador del sitio
+  window.addEventListener('popstate', function () { irA(leerRuta()); });
+  // links: los "#seccion" viejos y las direcciones nuevas "/corea" abren su página sin recargar
   document.addEventListener('click', function (e) {
-    var a = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
-    if (!a || e.defaultPrevented || a.closest('.mundo-islas')) return;
-    if (window.__seleIr(a.getAttribute('href').slice(1))) e.preventDefault();
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a) {
+      if (a.closest('.mundo-islas') || (a.target && a.target !== '_self')) return;
+      var href = a.getAttribute('href');
+      if (href.charAt(0) === '#') { if (window.__seleIr(href.slice(1))) e.preventDefault(); return; }
+      if (href.charAt(0) === '/' && href.charAt(1) !== '/') {
+        var seg = href.split(/[/?#]/)[1] || '';
+        if (seg === '' || DE_RUTA[seg]) { e.preventDefault(); navegar(href); }
+      }
+      return;
+    }
+    // tocar una tarjeta de artículo abre su página
+    var card = e.target && e.target.closest ? e.target.closest('.pc-bloque .art') : null;
+    if (card && !e.target.closest('button, input, label')) abrirTarjeta(card);
   });
+  function abrirTarjeta(card) {
+    var b = card.closest('.pc-bloque'); if (!b) return;
+    var m = /^(kr|jp|cn)-(.+)$/.exec(b.id); if (!m) return;
+    var t = tarjetasDe(b).filter(function (x) { return x.el === card; })[0]; if (!t) return;
+    navegar('/' + PAIS_DE[m[1]] + '/' + m[2] + '/' + t.slug);
+  }
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Enter' || e.key === ' ') && e.target && e.target.classList && e.target.classList.contains('art') && e.target.closest('.pc-bloque')) { e.preventDefault(); abrirTarjeta(e.target); }
+  });
+  // las tarjetas se pueden abrir con teclado (el sitio las redibuja, así que se marcan cada vez)
+  function marcarTarjetas() {
+    Array.prototype.forEach.call(document.querySelectorAll('.pc-bloque .art:not([tabindex])'), function (a) {
+      a.setAttribute('tabindex', '0'); a.setAttribute('role', 'link');
+      var h = a.querySelector('h4'); if (h) a.setAttribute('aria-label', 'abrir artículo: ' + h.textContent.trim());
+    });
+  }
   window.addEventListener('resize', ubicarVolver);
 
   function arrancar() {
     if (!document.getElementById('corea')) { if ((arrancar.n = (arrancar.n || 0) + 1) < 200) return setTimeout(arrancar, 50); }
     document.body.appendChild(volver);
     armarQuizz();
-    var d = vistaDe(location.hash.slice(1)) || { v: 'inicio', el: null };
-    d.id = location.hash.slice(1);
-    irA(d, true);
+    marcarTarjetas();
+    var raiz = document.getElementById('root');
+    if (raiz && 'MutationObserver' in window) new MutationObserver(function () { marcarTarjetas(); if (actual === 'articulo' || actual === 'corea' || actual === 'japon' || actual === 'china') { /* el filtro es css: sobrevive al redibujo */ } }).observe(raiz, { childList: true, subtree: true });
+    var r = leerRuta();
+    if (r.invalida) { try { history.replaceState(null, '', '/'); } catch (e) {} r = { v: 'inicio', sub: '' }; }
+    irA(r, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
