@@ -302,7 +302,7 @@
     return m;
   }
   function agua() {
-    var m = new Malla(3), S = 46, st = 1.6, col = hex('#CEC6EC');
+    var m = new Malla(3), S = 46, st = 1.6, col = hex('#AFC0EC');
     for (var x = -S; x < S; x += st) for (var z = -S; z < S; z += st) {
       m.v.push(x, 0, z, 0, 1, 0, col[0], col[1], col[2], 0, x + st, 0, z, 0, 1, 0, col[0], col[1], col[2], 0, x + st, 0, z + st, 0, 1, 0, col[0], col[1], col[2], 0,
         x, 0, z, 0, 1, 0, col[0], col[1], col[2], 0, x + st, 0, z + st, 0, 1, 0, col[0], col[1], col[2], 0, x, 0, z + st, 0, 1, 0, col[0], col[1], col[2], 0);
@@ -338,8 +338,8 @@
     'varying vec3 vN;varying vec4 vC;varying vec3 vP;' +
     'void main(){vec4 w=uM*vec4(p,1.0);vec3 nn=mat3(uM)*n;' +
     'if(uW>0.5){float a=w.x*0.55+uT*0.9,b=w.z*0.7+uT*0.7,d=(w.x+w.z)*1.3+uT*1.6;' +
-    'w.y+=sin(a)*0.05+cos(b)*0.04+sin(d)*0.015;' +
-    'nn=normalize(vec3(-(cos(a)*0.0275+cos(d)*0.0195),1.0,-(-sin(b)*0.028+cos(d)*0.0195)));}' +
+    'w.y+=sin(a)*0.08+cos(b)*0.06+sin(d)*0.025;' +
+    'nn=normalize(vec3(-(cos(a)*0.044+cos(d)*0.0325),1.0,-(-sin(b)*0.042+cos(d)*0.0325)));}' +
     'vN=nn;vC=c;vP=w.xyz;gl_Position=uPV*w;}';
   var FS = 'precision mediump float;varying vec3 vN;varying vec4 vC;varying vec3 vP;uniform vec3 uCam;uniform vec3 uG;uniform float uWf;uniform vec2 uF;uniform vec3 uI[5];uniform float uTf;' +
     'void main(){vec3 N=normalize(vN);vec3 L=normalize(vec3(-0.35,0.9,0.45));float d=max(dot(N,L),0.0);' +
@@ -347,9 +347,12 @@
     'vec3 col=vC.rgb*(amb*0.66+vec3(1.0,0.95,0.9)*d*0.5);' +
     'float dist=length(vP-uCam);' +
     'if(uWf>0.5){vec3 V=normalize(uCam-vP);float fr=pow(1.0-max(dot(N,V),0.0),3.0);col=mix(col,vec3(0.98,0.95,1.0),fr*0.75);' +
-    'col+=pow(max(dot(reflect(-L,N),V),0.0),70.0)*0.4;' +
-    'float gl2=0.0;for(int i=0;i<5;i++){float dd=max(length(vP.xz-uI[i].xy)-uI[i].z,0.0);gl2+=exp(-dd*1.6)*(0.55+0.45*sin(dd*7.0-uTf*1.8))*smoothstep(3.0,0.0,dd);}' +
-    'col=mix(col,vec3(1.0,0.98,1.0),clamp(gl2,0.0,1.0)*0.28);}' +
+    'col+=pow(max(dot(reflect(-L,N),V),0.0),40.0)*0.55;' +
+    'float ca=sin(vP.x*0.9+uTf*0.8+sin(vP.z*0.7+uTf*0.5)*1.5)*sin(vP.z*1.1-uTf*0.6+sin(vP.x*0.6-uTf*0.4)*1.5);' +
+    'col+=vec3(0.95,0.97,1.0)*smoothstep(0.82,1.0,ca)*0.09;' +
+    'col=mix(col,col*0.94,smoothstep(-0.5,-1.0,ca)*0.4);' +
+    'float gl2=0.0,fo=0.0;for(int i=0;i<5;i++){float dd=max(length(vP.xz-uI[i].xy)-uI[i].z,0.0);gl2+=exp(-dd*1.2)*(0.5+0.5*sin(dd*6.0-uTf*2.2))*smoothstep(3.5,0.0,dd);fo+=smoothstep(0.32,0.0,dd)*(0.7+0.3*sin(uTf*2.5+vP.x*3.0));}' +
+    'col=mix(col,vec3(1.0,0.99,1.0),clamp(gl2,0.0,1.0)*0.38);col=mix(col,vec3(1.0),clamp(fo,0.0,1.0)*0.75);}' +
     'col+=vC.rgb*vC.a*0.9+uG;' +
     'float a=1.0-smoothstep(uF.x,uF.y,dist);gl_FragColor=vec4(col*a,a);}';
   function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
