@@ -383,7 +383,19 @@
     armar(); pintar();
     if (/[?&]cuenta=confirmada/.test(location.search)) { modo = 'ingresar'; ir('cuenta'); cliente().then(function () { if (!sesion) msj(cajaCuenta, 'ok', 'tu mail quedó confirmado ✓ ya podés iniciar sesión.'); }); }
     if (/[?&]cuenta=recuperar/.test(location.search) || /type=recovery/.test(location.hash)) { recuperando = true; ir('cuenta'); }
-    try { if (/[?&]cuenta=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+    // baja del newsletter con el link del mail: /?baja=<token>
+    var mb = /[?&]baja=([0-9a-f-]{36})/i.exec(location.search);
+    if (mb) {
+      ir('suscripcion');
+      var cajaS = document.querySelector('#suscripcion .cu-caja');
+      cliente().then(function (sb) { return sb.rpc('baja_newsletter', { p_token: mb[1] }); }).then(function (r) {
+        if (!cajaS) return;
+        if (r.error) msj(cajaS, 'error', 'no pudimos procesar la baja. escribinos a asiabysele@gmail.com y lo hacemos a mano.');
+        else msj(cajaS, 'ok', r.data ? 'listo, te diste de baja: no vas a recibir más mails de asia by sele. si fue sin querer, te podés volver a suscribir con este formulario.' : 'este mail ya estaba dado de baja. no vas a recibir más mails.');
+        try { cajaS.scrollIntoView({ block: 'start' }); } catch (e) {}
+      }).catch(function () { if (cajaS) msj(cajaS, 'error', 'no pudimos conectarnos. probá de nuevo en un rato.'); });
+    }
+    try { if (/[?&](cuenta|baja)=/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();
