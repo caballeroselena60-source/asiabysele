@@ -1,5 +1,5 @@
 // Copia guardada de asiabysele.com.ar para que abra rápido y no se caiga si falla la conexión.
-var V = 'asb-v7';
+var V = 'asb-v8';
 var BASE = ['./', './index.html', './datos.js', './extra.js', './personaje.webp', './pelo-izq.webp', './pelo-der.webp', './ojos.webp', './fondo.webp', './selena.jpg', './petalos.js', './islas3d.js', './vistas.js', './cuenta.js', './404.html', './idols.js'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
@@ -20,7 +20,7 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(new Promise(function (ok) {
       var listo = false;
       var t = setTimeout(function () { caches.match(r).then(function (m) { if (m && !listo) { listo = true; ok(m); } }); }, 3000);
-      fetch(r).then(function (res) { clearTimeout(t); guardar(r, res); if (!listo) { listo = true; ok(res); } })
+      fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(function (res) { clearTimeout(t); guardar(r, res); if (!listo) { listo = true; ok(res); } })
         .catch(function () { clearTimeout(t); caches.match(r).then(function (m) { if (!listo) { listo = true; ok(m || caches.match('./index.html')); } }); });
     }));
     return;
