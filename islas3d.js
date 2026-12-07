@@ -646,14 +646,14 @@
   } catch (e) { if (window.console) console.warn('mundo 3d:', e); fijo(); return; }
 
   /* ---------- estado, distribución y cámara ---------- */
-  var W = 1, H = 1, dpr = 1, PV, eye, D = 24, tgt = [0, 0, 0], EL = 0.64, FOV = 0.6, P = {}, sc = 1, scC = 1;
+  var calidad = 1, W = 1, H = 1, dpr = 1, PV, eye, D = 24, tgt = [0, 0, 0], EL = 0.64, FOV = 0.6, P = {}, sc = 1, scC = 1;
   var est = {}; KEYS.forEach(function (k, i) { est[k] = { lift: 0, ph: i * 1.7 }; });
   var hov = null, hovTag = false, az = 0, azDrag = 0, mx = 0, my = 0, smx = 0, smy = 0, t0 = performance.now(), last = t0, vuelo = null, tapped = null;
 
   function layout() {
     var r = root.getBoundingClientRect();
     W = Math.max(1, r.width); H = Math.max(1, r.height);
-    dpr = Math.min(window.devicePixelRatio || 1, W < 760 ? 1.6 : 2);
+    dpr = Math.max(0.6, Math.min(window.devicePixelRatio || 1, W < 760 ? 1.15 : 1) * calidad);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     var asp = W / H, t = Math.min(1, Math.max(0, (asp - 0.62) / (1.45 - 0.62)));
     var lx = 2.75 + (6.1 - 2.75) * t, lzb = 6.3 + (3.7 - 6.3) * t, lzf = 5.6 + (3.9 - 5.6) * t;
@@ -711,6 +711,7 @@
     gl.drawArrays(gl.TRIANGLES, 0, o.n);
   }
   var posIsla = {};
+  var cuadro = 0;
   function render(now) {
     var t = (now - t0) / 1000, dt = Math.min(0.05, (now - last) / 1000); last = now;
     smx += (mx - smx) * Math.min(1, dt * 3); smy += (my - smy) * Math.min(1, dt * 3);
@@ -728,8 +729,8 @@
     var Mc = modelo(0, Math.sin(t * 0.8) * 0.03, 0, 0, scC), Mi = modelo(0, 0, 0, 0, 1);
     gl.enable(gl.DEPTH_TEST);
     if (progS) {
-      prepararSombras(W < 760 ? 1024 : 2048);
-      if (progS) {
+      prepararSombras(W < 760 ? 512 : 1024);
+      if (progS && (cuadro++ % 3 === 0 || hov || vuelo)) {
         gl.bindFramebuffer(gl.FRAMEBUFFER, smFB); gl.viewport(0, 0, smTam, smTam);
         gl.clearColor(1, 1, 1, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.disable(gl.BLEND);
         gl.useProgram(progS); atributos(true); gl.uniformMatrix4fv(locS.uLPV, false, LPV);
@@ -863,7 +864,25 @@
 
   /* ---------- bucle: solo corre cuando se ve ---------- */
   var raf = 0, visible = true;
-  function loop(now) { raf = 0; if (!visible || document.hidden) return; render(now); raf = requestAnimationFrame(loop); }
+  var ultimo = 0, lentos = 0, medidos = 0;
+  function loop(now) {
+    raf = 0; if (!visible || document.hidden) return;
+    var activo = hov || vuelo || down;
+    if (activo || now - ultimo >= 31) {
+      var antes = performance.now();
+      render(now);
+      var costo = performance.now() - antes;
+      if (ultimo && !vuelo) {
+        medidos++; if (costo > 22 || now - ultimo > (activo ? 45 : 70)) lentos++;
+        if (medidos >= 20) {
+          if (lentos > 8 && calidad > 0.6) { calidad = Math.max(0.6, calidad * 0.8); layout(); }
+          medidos = 0; lentos = 0;
+        }
+      }
+      ultimo = now;
+    }
+    raf = requestAnimationFrame(loop);
+  }
   function arrancarLoop() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
   if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; arrancarLoop(); }).observe(root);
   document.addEventListener('visibilitychange', arrancarLoop);
@@ -878,12 +897,13 @@
     var css = document.createElement('style'); css.id = 'mundo-foco-css';
     css.textContent = '.mundo-foco{position:absolute;left:0;right:0;pointer-events:none;opacity:0;transition:opacity 1.2s ease}' +
       '.mundo-3d .mundo-foco{opacity:1}' +
-      '.mundo-foco.f1{top:0;height:46%;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}' +
+      '.mundo-foco.f1{top:0;height:34%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}' +
       '.mundo-foco.f2{top:0;height:26%;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}' +
-      '.mundo-foco.f3{bottom:0;height:30%;-webkit-backdrop-filter:blur(2.5px);backdrop-filter:blur(2.5px);-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}' +
+      '.mundo-foco.f3{bottom:0;height:22%;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);-webkit-mask-image:linear-gradient(to top,#000 35%,transparent);mask-image:linear-gradient(to top,#000 35%,transparent)}' +
       '.mundo-foco.f4{bottom:0;height:15%;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);-webkit-mask-image:linear-gradient(to top,#000 30%,transparent);mask-image:linear-gradient(to top,#000 30%,transparent)}' +
       '.mundo-foco.luz{inset:0;background:radial-gradient(ellipse 70% 60% at 18% 8%,rgba(255,206,150,.42),rgba(255,190,140,.12) 45%,transparent 70%),radial-gradient(ellipse at 50% 55%,transparent 55%,rgba(74,44,95,.16) 100%);mix-blend-mode:soft-light}' +
-      '@media (max-width:760px){.mundo-foco.f2,.mundo-foco.f4{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}}';
+      '.mundo-foco.f2,.mundo-foco.f4{display:none}' +
+      '@media (max-width:760px),(pointer:coarse){.mundo-foco.f1,.mundo-foco.f3{-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(rgba(240,231,252,.18),transparent)}.mundo-foco.f3{background:linear-gradient(to top,rgba(240,231,252,.18),transparent)}}';
     document.head.appendChild(css);
   }
   ['f1', 'f2', 'f3', 'f4', 'luz'].forEach(function (c) { var d = document.createElement('div'); d.className = 'mundo-foco ' + c; d.setAttribute('aria-hidden', 'true'); stage.appendChild(d); });

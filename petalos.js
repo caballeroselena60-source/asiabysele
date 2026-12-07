@@ -16,7 +16,7 @@
       vr: (Math.random() - 0.5) * 1.6, sw: 14 + Math.random() * 26, col: cols[(Math.random() * cols.length) | 0], a: 0.55 + Math.random() * 0.4 };
   }
   function medir() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 1.25); W = innerWidth; H = innerHeight;
     c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     var n = W < 760 ? 14 : 24;
     while (P.length < n) P.push(nuevo(false));
@@ -46,6 +46,8 @@
   }, { passive: true });
   function frame(now) {
     raf = 0; if (document.hidden) return;
+    // 30 cuadros por segundo alcanzan para pétalos (la mitad de trabajo)
+    if (now - last < 31 && Math.abs(impulso) < 40) { raf = requestAnimationFrame(frame); return; }
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     impulso *= Math.pow(0.04, dt);           // el empujón del scroll se va apagando
     viento += ((Math.sin(now / 4200) * 18) - viento) * dt * 0.5;
