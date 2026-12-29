@@ -38,3 +38,25 @@
     window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js').catch(function () {}); });
   }
 } catch (e) {} })();
+
+(function () { try {
+  // 5) rediseño "the digital fashion exhibition" + members club (dic 2026).
+  //    ?clasico vuelve al diseño anterior en este navegador; ?exhibicion lo vuelve a activar.
+  var q = location.search, clasico = false;
+  try {
+    if (/[?&]clasico\b/.test(q)) localStorage.setItem('asb-clasico', '1');
+    if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
+    clasico = localStorage.getItem('asb-clasico') === '1';
+  } catch (e) {}
+  var v = '?v=20261229';
+  function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
+  // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
+  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';
+  document.head.appendChild(l);
+  if (!clasico) {
+    var h = document.documentElement; h.classList.add('exh');
+    setTimeout(function () { h.classList.add('exh-lista'); }, 2500); // por si exhibicion.js no llega a cargar
+    js('/exhibicion.js');
+  }
+  js('/membresia.js'); // las cuentas y el club funcionan con cualquiera de los dos diseños
+} catch (e) {} })();
