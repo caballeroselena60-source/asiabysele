@@ -1,5 +1,5 @@
 /* vistas.js · navegación directa de Asia by Sele
-   Cada destino (islas, países, eventos, tienda, comunidad, quizz) se abre como una vista propia,
+   Cada destino (portada, países, eventos, tienda, comunidad, quizz) se abre como una vista propia,
    con transición suave, sin tener que bajar por toda la página. Nada se borra: las secciones
    que no son de la vista activa solo se ocultan. También arma la sección QUIZZ. */
 (function () {
@@ -33,27 +33,28 @@
     club: { nom: 'members club', ids: ['club-contenido'] },
     admin: { nom: 'panel', ids: ['panel-admin'] }
   };
+  // vistas sumadas desde extra.js (window.__seleVistasExtra = { clave: { nom, ruta, ids } }): así las secciones nuevas no tocan este archivo
+  var EXTRA = window.__seleVistasExtra || {};
+  Object.keys(EXTRA).forEach(function (k) { if (!VISTAS[k] && EXTRA[k] && EXTRA[k].ids) VISTAS[k] = { nom: EXTRA[k].nom || k, ids: EXTRA[k].ids }; });
   // atajos: nombres de vista y anclas viejas que apuntan a una vista
-  var ALIAS = { inicio: 'inicio', portal: 'inicio', home: 'inicio', 'asia-en-argentina': 'argentina', argentina: 'argentina', eventos: 'eventos', tienda: 'tienda', comunidad: 'comunidad', quizz: 'quizz', 'cap-argentina': 'argentina', 'cap-sele': 'comunidad', cuenta: 'cuenta', perfil: 'cuenta', ingresar: 'cuenta', registro: 'cuenta', suscripcion: 'suscripcion' };
+  var ALIAS = { inicio: 'inicio', home: 'inicio', 'asia-en-argentina': 'argentina', argentina: 'argentina', eventos: 'eventos', tienda: 'tienda', comunidad: 'comunidad', quizz: 'quizz', 'cap-argentina': 'argentina', 'cap-sele': 'comunidad', cuenta: 'cuenta', perfil: 'cuenta', ingresar: 'cuenta', registro: 'cuenta', suscripcion: 'suscripcion' };
   var dueno = {};
   Object.keys(VISTAS).forEach(function (v) { VISTAS[v].ids.forEach(function (id) { dueno[id] = v; }); });
 
   /* ---------- estilos de las vistas (se inyectan acá para no tocar el resto del diseño) ---------- */
   var css = '';
   Object.keys(dueno).forEach(function (id) { css += 'html[data-vista]:not([data-vista="' + dueno[id] + '"]) #' + id + '{display:none !important}'; });
-  css += 'html[data-vista]:not([data-vista="inicio"]) .portal,html[data-vista]:not([data-vista="inicio"]) #inicio{display:none !important}' +
-    // fuera de la portada el encabezado siempre se ve
-    'html[data-vista]:not([data-vista="inicio"]).portal-cerrado header[aria-label="Encabezado"]{opacity:1 !important;transform:none !important;pointer-events:auto !important}' +
-    // en la portada no se muestran las secciones sueltas: solo las islas y el pie
+  css += 'html[data-vista]:not([data-vista="inicio"]) #inicio{display:none !important}' +
+    // en la portada no se muestran las secciones sueltas: solo la portada editorial y el pie
     'html[data-vista="inicio"] #root [data-vista-extra]{display:none !important}' +
-    '.vista-cambio #root section,.vista-cambio #root .capitulo,.vista-cambio #root footer,.vista-cambio #quizz,.vista-cambio #articulo,.vista-cambio #cuenta,.vista-cambio #suscripcion,.vista-cambio #idol-wears,.vista-cambio .portal{transition:opacity .18s ease,transform .18s ease}' +
-    'html.vista-sale #root section,html.vista-sale #root .capitulo,html.vista-sale #root footer,html.vista-sale #quizz,html.vista-sale #articulo,html.vista-sale #cuenta,html.vista-sale #suscripcion,html.vista-sale #idol-wears{opacity:0;transform:translateY(10px)}' +
-    'html.vista-sale .portal{opacity:0}' +
-    'html.vista-entra #root section,html.vista-entra #root .capitulo,html.vista-entra #quizz,html.vista-entra #articulo,html.vista-entra #cuenta,html.vista-entra #suscripcion,html.vista-entra #idol-wears{animation:vistaEntra .42s cubic-bezier(.2,.8,.2,1) both}' +
-    'html.vista-entra .portal{animation:vistaFade .5s ease both}' +
+    '.vista-cambio #root section,.vista-cambio #root .capitulo,.vista-cambio #root footer,.vista-cambio #quizz,.vista-cambio #articulo,.vista-cambio #cuenta,.vista-cambio #suscripcion,.vista-cambio #idol-wears,.vista-cambio .exh-vista,.vista-cambio #inicio{transition:opacity .18s ease,transform .18s ease}' +
+    'html.vista-sale #root section,html.vista-sale #root .capitulo,html.vista-sale #root footer,html.vista-sale #quizz,html.vista-sale #articulo,html.vista-sale #cuenta,html.vista-sale #suscripcion,html.vista-sale #idol-wears,html.vista-sale .exh-vista{opacity:0;transform:translateY(10px)}' +
+    'html.vista-sale #inicio{opacity:0}' +
+    'html.vista-entra #root section,html.vista-entra #root .capitulo,html.vista-entra #quizz,html.vista-entra #articulo,html.vista-entra #cuenta,html.vista-entra #suscripcion,html.vista-entra #idol-wears,html.vista-entra .exh-vista{animation:vistaEntra .42s cubic-bezier(.2,.8,.2,1) both}' +
+    'html.vista-entra #inicio{animation:vistaFade .5s ease both}' +
     '@keyframes vistaFade{from{opacity:0}to{opacity:1}}' +
     '@keyframes vistaEntra{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}' +
-    // botón para volver a las islas
+    // botón para volver al inicio
     '.vista-volver{position:fixed;left:18px;bottom:76px;z-index:58;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #DCCBF2;background:rgba(255,255,255,.92);color:#4A2C5F;font:600 13px Poppins,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(74,44,95,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s ease,transform .3s ease}' +
     '.vista-volver:hover,.vista-volver:focus-visible{background:#4A2C5F;color:#FFFFFF;outline:none}' +
     'html[data-vista]:not([data-vista="inicio"]) .vista-volver{opacity:1;transform:none;pointer-events:auto}' +
@@ -347,7 +348,7 @@
     juego.appendChild(p);
   }
 
-  /* ---------- botón para volver a las islas ---------- */
+  /* ---------- botón para volver al inicio ---------- */
   var volver = el('a', { href: '/', 'class': 'vista-volver', 'aria-label': 'volver al inicio' }, [
     el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: 'inicio' }), el('span', { 'class': 'vv-sep', 'aria-hidden': 'true', text: '·' }), el('span', { 'class': 'vv-nom' })]);
   function ubicarVolver() {
@@ -359,6 +360,7 @@
   /* ---------- el ruteo: cada sección, categoría, artículo y quizz tiene su propia dirección ---------- */
   var RUTA = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', eventos: '/eventos', tienda: '/tienda', comunidad: '/comunidad', quizz: '/quizz', cuenta: '/cuenta', suscripcion: '/suscripcion', legal: '/legal', idols: '/idol-wears', archivo: '/fashion-archive', beauty: '/beauty', entretenimiento: '/entertainment', experiencias: '/experiences', membresia: '/members-club', club: '/club', admin: '/admin' };
   var DE_RUTA = { 'asia-en-argentina': 'argentina', argentina: 'argentina', registro: 'cuenta', ingresar: 'cuenta', perfil: 'cuenta', calendario: 'eventos', tiendas: 'tienda', membresias: 'membresia', membresia: 'membresia', planes: 'membresia', archivo: 'archivo', entretenimiento: 'entretenimiento', experiencias: 'experiencias' };
+  Object.keys(EXTRA).forEach(function (k) { if (EXTRA[k] && /^\/[a-z0-9-]+$/.test(EXTRA[k].ruta || '') && !RUTA[k]) RUTA[k] = EXTRA[k].ruta; });
   Object.keys(RUTA).forEach(function (v) { if (v !== 'inicio') DE_RUTA[RUTA[v].slice(1)] = v; });
   var PAIS = { corea: 'kr', japon: 'jp', china: 'cn' }, PAIS_DE = { kr: 'corea', jp: 'japon', cn: 'china' };
   var actual = null, clave = null, pendiente = 0;
@@ -370,14 +372,14 @@
     if (!e) return ALIAS[id] ? { v: ALIAS[id], el: null } : null;
     for (var n = e; n && n !== document.body; n = n.parentElement) {
       if (n.id && dueno[n.id]) return { v: dueno[n.id], el: (n === e && VISTAS[dueno[n.id]].ids[0] === n.id) ? null : e };
-      if (n.id === 'inicio' || (n.classList && n.classList.contains('portal'))) return { v: 'inicio', el: null };
+      if (n.id === 'inicio') return { v: 'inicio', el: null };
     }
     return null;
   }
   // un id viejo (#corea, #kr-moda, #suscribite…) → su dirección nueva
   function idARuta(id) {
     id = String(id || '').replace(/^#/, '');
-    if (!id || id === 'inicio' || id === 'portal' || id === 'home') return '/';
+    if (!id || id === 'inicio' || id === 'home') return '/';
     if (id === 'registro' || id === 'ingresar') return '/' + id;
     var m = /^(kr|jp|cn)-(.+)$/.exec(id), e = document.getElementById(id);
     if (m && e && (e.classList.contains('pc-bloque') || e.classList.contains('pc-intro'))) return '/' + PAIS_DE[m[1]] + (m[2] === 'intro' ? '' : '/' + m[2]);
@@ -405,7 +407,7 @@
   function marcarMenu(v) {
     var pais = v === 'articulo' ? (location.pathname.split('/')[1] || '') : '';
     var mio = RUTA[v] || (pais ? '/' + pais : '');
-    var enMas = /^(eventos|tienda|quizz|idols|membresia|club)$/.test(v);
+    var enMas = /^(comunidad|eventos|tienda|quizz|idols)$/.test(v) || !!EXTRA[v];
     Array.prototype.forEach.call(document.querySelectorAll('.nv-links a, .nv-links .nv-btn'), function (a) {
       var href = a.getAttribute('href') || '', h = href.charAt(0) === '#' ? idARuta(href) : href;
       var on = a.classList.contains('nv-btn') ? (a.hasAttribute('data-mas') ? enMas : /^(corea|japon|china|argentina|articulo|idols)$/.test(v)) : (!a.closest('.nv-menu') && h === mio);
@@ -482,7 +484,7 @@
     }
     caja.appendChild(el('div', { 'class': 'ar-acc' }, [
       el('a', { href: rutaCat, 'class': 'qz-btn ar-btn', text: '← volver a ' + catNom }),
-      el('a', { href: '/', 'class': 'qz-btn sec ar-btn', text: 'volver a las islas' })]));
+      el('a', { href: '/', 'class': 'qz-btn sec ar-btn', text: 'volver al inicio' })]));
     artSec.appendChild(caja);
   }
 
@@ -495,7 +497,6 @@
     // dentro del catálogo de idols (grupo → integrante) no hay fundido ni salto arriba
     var dentroIdols = vista === 'idols' && actual === 'idols';
     var aplicar = function () {
-      var cambioVista = vista !== actual;
       actual = vista; clave = nuevaClave;
       html.setAttribute('data-vista', vista);
       filtrarCategoria(r);
@@ -505,13 +506,9 @@
       marcarMenu(vista); ubicarVolver();
       if (vista === 'quizz') { armarQuizz(); if (r.quiz && QUIZZES.some(function (q) { return q.k === r.quiz; })) { if (qz.tema !== r.quiz) empezar(r.quiz, true); } else if (juego) { juego.hidden = true; qz.tema = null; Array.prototype.forEach.call(cont.querySelectorAll('.qz-tema'), function (b) { b.setAttribute('aria-pressed', 'false'); }); } }
       try { window.dispatchEvent(new CustomEvent('sele:vista', { detail: { v: vista, id: r.sub || '' } })); } catch (e) {}
-      var portal = document.getElementById('portal');
       var destino = r.ancla ? document.getElementById(r.ancla) : (vista === 'quizz' && r.quiz && juego && !juego.hidden ? juego : null);
       if (destino) requestAnimationFrame(function () { sivOrig.call(destino, { behavior: cambia ? 'auto' : 'smooth', block: destino === juego ? 'center' : 'start' }); });
-      else if (cambia && !dentroIdols) {
-        if (vista === 'inicio') window.scrollTo(0, portal && html.classList.contains('portal-on') && !sinAnim && cambioVista ? portal.offsetTop + portal.offsetHeight - innerHeight : 0);
-        else window.scrollTo(0, 0);
-      }
+      else if (cambia && !dentroIdols) window.scrollTo(0, 0);
       try { window.dispatchEvent(new Event('scroll')); } catch (e) {}
     };
     if (!cambia || sinAnim || reduce || dentroIdols) { aplicar(); return; }
@@ -533,7 +530,7 @@
     if (r.invalida) { try { history.replaceState(null, '', '/'); } catch (e) {} }
     irA(r, opts.sinAnim);
   }
-  // pública: la usan el menú, los links internos y las islas 3D. devuelve true si la manejó.
+  // pública: la usan el menú y los links internos. devuelve true si la manejó.
   window.__seleIr = function (id, opts) {
     var ruta = idARuta(id);
     if (!ruta) return false;
@@ -558,7 +555,7 @@
     if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
     if (a) {
-      if (a.closest('.mundo-islas') || (a.target && a.target !== '_self')) return;
+      if (a.target && a.target !== '_self') return;
       var href = a.getAttribute('href');
       if (href.charAt(0) === '#') { if (window.__seleIr(href.slice(1))) e.preventDefault(); return; }
       if (href.charAt(0) === '/' && href.charAt(1) !== '/') {
