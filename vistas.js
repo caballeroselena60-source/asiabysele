@@ -23,7 +23,15 @@
     suscripcion: { nom: 'suscripción', ids: ['suscripcion'] },
     legal: { nom: 'legal', ids: ['legal'] },
     articulo: { nom: 'artículo', ids: ['articulo'] },
-    idols: { nom: 'what your idol wears', ids: ['idol-wears'] }
+    idols: { nom: 'what your idol wears', ids: ['idol-wears'] },
+    // rediseño 2026 (exhibicion.js y membresia.js arman estas secciones)
+    archivo: { nom: 'fashion archive', ids: ['fashion-archive'] },
+    beauty: { nom: 'beauty lab', ids: ['beauty-lab'] },
+    entretenimiento: { nom: 'entertainment', ids: ['entertainment'] },
+    experiencias: { nom: 'experiences', ids: ['experiences'] },
+    membresia: { nom: 'members club', ids: ['members-club'] },
+    club: { nom: 'members club', ids: ['club-contenido'] },
+    admin: { nom: 'panel', ids: ['panel-admin'] }
   };
   // atajos: nombres de vista y anclas viejas que apuntan a una vista
   var ALIAS = { inicio: 'inicio', portal: 'inicio', home: 'inicio', 'asia-en-argentina': 'argentina', argentina: 'argentina', eventos: 'eventos', tienda: 'tienda', comunidad: 'comunidad', quizz: 'quizz', 'cap-argentina': 'argentina', 'cap-sele': 'comunidad', cuenta: 'cuenta', perfil: 'cuenta', ingresar: 'cuenta', registro: 'cuenta', suscripcion: 'suscripcion' };
@@ -340,8 +348,8 @@
   }
 
   /* ---------- botón para volver a las islas ---------- */
-  var volver = el('a', { href: '/', 'class': 'vista-volver', 'aria-label': 'volver a las islas de inicio' }, [
-    el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: 'islas' }), el('span', { 'class': 'vv-sep', 'aria-hidden': 'true', text: '·' }), el('span', { 'class': 'vv-nom' })]);
+  var volver = el('a', { href: '/', 'class': 'vista-volver', 'aria-label': 'volver al inicio' }, [
+    el('span', { 'aria-hidden': 'true', text: '←' }), el('span', { text: 'inicio' }), el('span', { 'class': 'vv-sep', 'aria-hidden': 'true', text: '·' }), el('span', { 'class': 'vv-nom' })]);
   function ubicarVolver() {
     var h = document.querySelector('header[aria-label="Encabezado"]');
     var b = h ? h.getBoundingClientRect().bottom : 64;
@@ -349,8 +357,8 @@
   }
 
   /* ---------- el ruteo: cada sección, categoría, artículo y quizz tiene su propia dirección ---------- */
-  var RUTA = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', eventos: '/eventos', tienda: '/tienda', comunidad: '/comunidad', quizz: '/quizz', cuenta: '/cuenta', suscripcion: '/suscripcion', legal: '/legal', idols: '/idol-wears' };
-  var DE_RUTA = { 'asia-en-argentina': 'argentina', argentina: 'argentina', registro: 'cuenta', ingresar: 'cuenta', perfil: 'cuenta', calendario: 'eventos', tiendas: 'tienda' };
+  var RUTA = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', eventos: '/eventos', tienda: '/tienda', comunidad: '/comunidad', quizz: '/quizz', cuenta: '/cuenta', suscripcion: '/suscripcion', legal: '/legal', idols: '/idol-wears', archivo: '/fashion-archive', beauty: '/beauty', entretenimiento: '/entertainment', experiencias: '/experiences', membresia: '/members-club', club: '/club', admin: '/admin' };
+  var DE_RUTA = { 'asia-en-argentina': 'argentina', argentina: 'argentina', registro: 'cuenta', ingresar: 'cuenta', perfil: 'cuenta', calendario: 'eventos', tiendas: 'tienda', membresias: 'membresia', membresia: 'membresia', planes: 'membresia', archivo: 'archivo', entretenimiento: 'entretenimiento', experiencias: 'experiencias' };
   Object.keys(RUTA).forEach(function (v) { if (v !== 'inicio') DE_RUTA[RUTA[v].slice(1)] = v; });
   var PAIS = { corea: 'kr', japon: 'jp', china: 'cn' }, PAIS_DE = { kr: 'corea', jp: 'japon', cn: 'china' };
   var actual = null, clave = null, pendiente = 0;
@@ -391,13 +399,16 @@
     if (PAIS[segs[0]] && segs[1]) { r.cat = PAIS[segs[0]] + '-' + segs[1]; if (segs[2]) r.art = segs[2]; }
     if (v === 'quizz' && segs[1]) r.quiz = segs[1];
     if (v === 'idols') r.iw = segs.slice(1).join('/');
+    if (v === 'club') r.quiz = segs[1] || '';
     return r;
   }
   function marcarMenu(v) {
-    var mapa = { inicio: '/', eventos: '/eventos', tienda: '/tienda', comunidad: '/comunidad', quizz: '/quizz', cuenta: '/cuenta' };
+    var pais = v === 'articulo' ? (location.pathname.split('/')[1] || '') : '';
+    var mio = RUTA[v] || (pais ? '/' + pais : '');
+    var enMas = /^(eventos|tienda|quizz|idols|membresia|club)$/.test(v);
     Array.prototype.forEach.call(document.querySelectorAll('.nv-links a, .nv-links .nv-btn'), function (a) {
       var href = a.getAttribute('href') || '', h = href.charAt(0) === '#' ? idARuta(href) : href;
-      var on = a.classList.contains('nv-btn') ? /^(corea|japon|china|argentina|articulo|idols)$/.test(v) : h === mapa[v];
+      var on = a.classList.contains('nv-btn') ? (a.hasAttribute('data-mas') ? enMas : /^(corea|japon|china|argentina|articulo|idols)$/.test(v)) : (!a.closest('.nv-menu') && h === mio);
       a.classList.toggle('vista-activa', !!on);
       if (on && !a.classList.contains('nv-btn')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
