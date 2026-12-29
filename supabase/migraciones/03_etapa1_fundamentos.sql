@@ -1,5 +1,5 @@
 -- 03 · etapa 1 · fundamentos del panel, agenda, votaciones y seguridad
--- PROPUESTA: NO ESTÁ APLICADA. Necesita la autorización expresa de Selena.
+-- APLICADA el 29/12/2026 con autorización de Selena (migración etapa1_fundamentos).
 -- No borra tablas, columnas, filas ni archivos. No toca precios, membresías, pagos ni Mercado Pago.
 -- Para deshacerla: 03_etapa1_fundamentos_deshacer.sql
 begin;

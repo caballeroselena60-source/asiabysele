@@ -25,7 +25,7 @@ Los planes pagos dicen «Próximamente». El botón de compra aparece solo si en
 ## Base de datos
 
 - `supabase/migraciones/`: lo que ya está activo.
-- `supabase/propuestas/`: lo que todavía no se aplicó y su archivo para deshacerlo.
+- `supabase/propuestas/`: lo que todavía no se aplicó y su archivo para deshacerlo (hoy no hay nada pendiente).
 - `supabase/functions/`: las funciones de Mercado Pago tal como están activas.
 
 El acceso lo decide la base (RLS). La ficha de cada contenido es pública. El texto y los archivos solo se entregan si el nivel alcanza.
