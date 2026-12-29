@@ -76,7 +76,7 @@
     Promise.all([planes(), config(), cliente().then(function (sb) { return sb.rpc('cupos_fundadores'); }).then(function (r) { return r.data || []; }).catch(function () { return []; }), miMembresia().catch(function () { return null; })]).then(function (res) {
       var ps = res[0], cfg = res[1], cupos = {}, mia = res[3];
       res[2].forEach(function (c) { cupos[c.plan] = c; });
-      var promo = cfg.promo_fundadores && cfg.promo_fundadores.activa;
+      var promo = cfg.promo_fundadores && cfg.promo_fundadores.activa, abierta = ventaAbierta(cfg);
       grilla.innerHTML = '';
       ps.forEach(function (p) {
         var c = cupos[p.id], quedan = c ? Math.max(0, c.cupos - c.confirmados) : 0;
@@ -86,19 +86,27 @@
         var btn;
         if (p.id === 'visitor') btn = el('a', { href: sesion() ? '/cuenta' : '/registro', 'class': 'exh-btn sec', text: sesion() ? 'ya tenés tu cuenta' : 'crear cuenta gratis' });
         else if (activo) btn = el('span', { 'class': 'exh-btn sec', 'aria-disabled': 'true', text: 'es tu plan actual' });
+        else if (!abierta) btn = el('p', { 'class': 'mc-pronto', text: 'próximamente' });
         else btn = el('button', { type: 'button', 'class': 'exh-btn', text: 'unirme a ' + p.nombre.toLowerCase(), on: { click: function () { suscribir(p, btn, avisos); } } });
         grilla.appendChild(el('article', { 'class': 'mc-plan' + (p.id === 'insider' ? ' destacado' : '') }, [
           el('p', { 'class': 'exh-k', text: p.lema || '' }), el('h3', { text: p.nombre }),
           el('p', { 'class': 'mc-precio' }, [p.id === 'visitor' ? 'gratis' : pesos(precio), p.id === 'visitor' ? null : el('small', { text: periodo === 'anual' ? '/ año' : '/ mes' })]),
           fundador ? el('p', { 'class': 'mc-tachado' }, [el('s', { text: pesos(p.precio_mensual) }), 'precio fundador para los primeros ' + c.cupos]) : null,
-          fundador ? el('p', { 'class': 'mc-cupos', text: 'quedan ' + quedan + ' de ' + c.cupos + ' lugares fundadores' }) : null,
+          fundador && abierta ? el('p', { 'class': 'mc-cupos', text: 'quedan ' + quedan + ' de ' + c.cupos + ' lugares fundadores' }) : null,
           p.id !== 'visitor' && periodo === 'anual' && p.precio_mensual ? el('p', { 'class': 'mc-tachado', text: 'equivale a ' + pesos(Math.round(p.precio_anual / 12)) + ' por mes' }) : null,
+          el('p', { 'class': 'mc-incluye', text: p.id === 'visitor' ? 'incluye' : abierta ? 'incluye' : 'va a incluir' }),
           el('ul', null, (p.beneficios || []).map(function (b) { return el('li', { text: b }); })), btn]));
       });
       if (promo) avisos.appendChild(el('p', { 'class': 'mc-letra', text: 'el precio fundador es para los primeros lugares del plan mensual y se mantiene mientras sigas suscripta/o sin cortes. el contador muestra solo membresías con el pago confirmado.' }));
+      if (!abierta) {
+        avisos.appendChild(el('p', { 'class': 'mc-aviso', text: 'insider e icon todavía no están a la venta. hoy no se cobra nada: abren cuando su contenido esté listo. mientras tanto, la cuenta visitor es gratis.' }));
+        return;
+      }
       avisos.appendChild(el('p', { 'class': 'mc-letra', text: 'precios finales en pesos argentinos. la suscripción se renueva sola cada ' + (periodo === 'anual' ? 'año' : 'mes') + ' por mercado pago y la cancelás cuando quieras desde mi cuenta (botón de baja): seguís teniendo acceso hasta el final del período pago. el club está en lanzamiento: el contenido exclusivo se publica de a poco, y cada pieza dice para qué plan es.' }));
     }).catch(function () { grilla.innerHTML = ''; aviso(avisos, 'error', 'no pudimos cargar los planes. revisá tu conexión y recargá la página.'); });
   }
+  // la venta queda cerrada hasta que en la base exista config.venta = {"activa": true}. sin ese dato, no hay botón de compra
+  function ventaAbierta(cfg) { return !!(cfg && cfg.venta && cfg.venta.activa === true); }
   function suscribir(p, btn, caja) {
     if (!sesion()) { aviso(caja, 'error', 'primero iniciá sesión o creá tu cuenta gratis (con el mail confirmado). después volvé acá para elegir el plan.'); setTimeout(function () { if (window.__seleNavegar) window.__seleNavegar('/registro'); }, 2200); return; }
     btn.disabled = true; var txt = btn.textContent; btn.textContent = 'preparando el pago…';
@@ -154,7 +162,7 @@
           el('div', null, [el('dt', { text: nombres[plan] || plan }), el('dd', { text: 'tu plan' + (vigente && m.fundador ? ' · precio fundador' : '') })]),
           el('div', null, [el('dt', { text: m ? (ESTADO[m.estado] || m.estado).split(' (')[0] : 'gratis' }), el('dd', { text: m ? (ESTADO[m.estado] || '') : 'cuenta gratuita, sin pagos' })]),
           m && m.renovacion_at ? el('div', null, [el('dt', { text: fecha(m.renovacion_at) }), el('dd', { text: m.estado === 'cancelada' ? 'acceso hasta' : 'próxima renovación' })]) : null]));
-        var acc = el('div', { 'class': 'cu-fila' }, [el('a', { href: '/members-club', 'class': 'cu-btn', text: vigente && plan !== 'icon' ? 'mejorar mi plan' : vigente ? 'ver planes' : 'ver planes del club' })]);
+        var acc = el('div', { 'class': 'cu-fila' }, [el('a', { href: '/members-club', 'class': 'cu-btn', text: 'ver planes del club' })]);
         if (m && /^(activa|pendiente|pago_rechazado)$/.test(m.estado) && m.plan !== 'visitor') {
           var cancelar = el('button', { type: 'button', 'class': 'cu-link', text: 'cancelar mi suscripción', on: { click: function () {
             if (cancelar.dataset.ok !== '1') { cancelar.dataset.ok = '1'; cancelar.textContent = 'tocá de nuevo para confirmar la baja'; return; }
@@ -404,7 +412,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261229d'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261230a'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }

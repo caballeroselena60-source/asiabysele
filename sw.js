@@ -1,6 +1,6 @@
 // Copia guardada de asiabysele.com.ar para que abra rápido y no se caiga si falla la conexión.
-var V = 'asb-v10';
-var BASE = ['./', './index.html', './datos.js', './extra.js', './selena.jpg', './vistas.js', './cuenta.js', './404.html', './idols.js', './exhibicion.js', './exhibicion.css', './membresia.js', './etapa2.js'];
+var V = 'asb-v11';
+var BASE = ['./', './index.html', './datos.js', './extra.js', './selena.jpg', './vistas.js', './cuenta.js', './404.html', './idols.js', './exhibicion.js', './exhibicion.css', './membresia.js', './etapa2.js', './entrada.js'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(V).then(function (c) { return Promise.all(BASE.map(function (u) { return c.add(u).catch(function () {}); })); }));

@@ -12,11 +12,11 @@ html.exh #root{transition:opacity .3s ease}
 /* ---------- base ---------- */
 html.exh body{background:var(--exh-marfil) !important;color:var(--exh-carbon);font-size:17px;line-height:1.6;color-scheme:light}
 html.exh body *:not([style*="Noto"]){font-family:var(--exh-sans) !important}
-html.exh :is(h1,h2,h3,h4,.nv-logo,.exh-serif,.ft-logo,.ft-logo i,.portada-otros a,[style*="Fraunces"],[style*="Libre Caslon"]):not([style*="Noto"]),html.exh :is(h1,h2,h3,h4) *:not([style*="Noto"]),html.exh :is(.exh-cifras dt,.mc-precio,.exh-num,.exh-vacio,.cifra,.pc-lead,.portada-26,.nv-it strong,.qz-res,.qz-p){font-family:var(--exh-serif) !important;font-weight:400 !important}
+html.exh :is(h1,h2,h3,h4,.nv-logo,.exh-serif,.ft-logo,.ft-logo i,.portada-otros a,[style*="Fraunces"],[style*="Libre Caslon"]):not([style*="Noto"]),html.exh :is(h1,h2,h3,h4) *:not([style*="Noto"]),html.exh :is(.exh-cifras dt,.mc-precio,.exh-num,.exh-vacio,.cifra,.pc-lead,.portada-26,.pc-tag,.nv-it strong,.qz-res,.qz-p){font-family:var(--exh-serif) !important;font-weight:400 !important}
 html.exh :is(h1,h2){letter-spacing:-.035em !important;line-height:.9 !important;text-wrap:balance}
 html.exh :is(h3,h4){letter-spacing:-.012em !important;line-height:1.06 !important}
 html.exh section[id] h2{color:var(--exh-borgona) !important}
-html.exh section.portada-club h2{color:var(--exh-marfil) !important}
+html.exh .portada .portada-club h2{color:var(--exh-marfil) !important}
 html.exh :is(h1,h2,h3) :is(i,em){font-style:italic}
 html.exh :is(p,h1,h2,h3,h4,li,dt,dd,summary,legend,label,figcaption,td,th,.exh-oracion)::first-letter{text-transform:uppercase}
 html.exh [style*="Dancing Script"],html.exh [style*="M PLUS Rounded"]{font-family:var(--exh-sans) !important;font-size:15px !important;font-weight:500 !important;line-height:1.4 !important;color:var(--exh-borgona) !important}
@@ -30,7 +30,7 @@ html.exh.portal-cerrado header[aria-label="Encabezado"]{opacity:1 !important;tra
 /* las secciones de siempre, sin cajas: título grande, líneas finas y aire */
 html.exh section[id]:not(#legal):not(#inicio):not(.pais-cap):not(.portada):not(.portada-ultimo){background:transparent !important;border:0 !important;border-radius:0 !important;box-shadow:none !important}
 html.exh #root section[id]:not(.pais-cap){padding-left:0 !important;padding-right:0 !important}
-html.exh #root section[id] h2{color:var(--exh-borgona) !important;font-size:clamp(46px,6.6vw,112px) !important;margin:0 0 .16em !important;max-width:15ch}
+html.exh #root section[id] h2:not(.pc-titulo){color:var(--exh-borgona) !important;font-size:clamp(46px,6.6vw,112px) !important;margin:0 0 .16em !important;max-width:15ch}
 html.exh section[id] :is(article,.tilt,.art){border-radius:0 !important;box-shadow:none !important}
 html.exh #root section[id] :is(article,.tilt):not(.art){border:0 !important;border-top:1px solid var(--exh-carbon) !important;background:transparent !important;padding-left:0 !important;padding-right:0 !important}
 html.exh #root section[id] .tilt,html.exh #root section[id] .tilt:hover{transform:none !important}
@@ -81,7 +81,7 @@ html.exh .vista-volver{border-radius:0 !important;background:var(--exh-marfil) !
 html.exh .vista-volver:hover,html.exh .vista-volver:focus-visible{color:var(--exh-borgona-2) !important}
 
 /* el camino "inicio · sección" queda arriba de cada página, sin flotar sobre el texto; el botón redondo repetido se quita (están el logo, Home y este camino) */
-html.exh .vista-volver{position:absolute !important;left:var(--exh-m) !important;top:calc(var(--alto-nav,120px) + 4px);bottom:auto !important;height:40px !important;border-bottom:0 !important;background:transparent !important;font-size:14px !important;color:var(--exh-taupe) !important;transition:none !important}
+html.exh .vista-volver{position:absolute !important;left:var(--exh-m) !important;top:calc(var(--alto-nav,120px) + 4px);bottom:auto !important;height:40px !important;border-bottom:0 !important;background:transparent !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;font-size:14px !important;color:var(--exh-taupe) !important;transition:none !important}
 html.exh #root a[aria-label="Volver al inicio"]{display:none !important}
 html.exh .cap-n{display:none}
 html.exh #root [style*="font-weight: 7"],html.exh #root [style*="font-weight: 8"]{font-weight:500 !important}
@@ -384,3 +384,16 @@ html.exh #root footer nav a:hover{color:var(--exh-borgona-2) !important}
 .pn-check li:not(.ok) span:first-child{color:var(--exh-borgona-2)}
 .pn-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mc-form [hidden],.pn-form [hidden]{display:none}
+
+/* ---------- páginas que vienen de index.html: mismo margen que el resto y lugar para el camino de arriba ---------- */
+html.exh #root div[style*="max-width: 1180px"]{max-width:none !important}
+html.exh #root>div:first-child{padding-left:var(--exh-m) !important;padding-right:var(--exh-m) !important}
+html.exh:not([data-vista="inicio"]) #root>div:first-child{padding-top:calc(var(--alto-menu,120px) + 20px) !important}
+html.exh #root .capitulo{padding-left:0;padding-right:0}
+html.exh #quiz button{font-weight:500 !important}
+.mc-plan .mc-pronto{margin:0;padding:13px 0;border-top:1px solid var(--exh-carbon);font:500 15px var(--exh-sans);color:var(--exh-borgona)}
+.mc-incluye{margin:0 0 -10px;font:500 14px var(--exh-sans);color:var(--exh-taupe)}
+@media (max-width:800px){
+  .portada-26{left:-4%}
+  html.exh .pc-portada{align-items:stretch;text-align:left}
+}

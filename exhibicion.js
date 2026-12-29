@@ -251,14 +251,14 @@
       .replace(/^(\s*[¿¡«"]+)([a-záéíóúñ])/, function (m, a, b) { return a + b.toUpperCase(); });
   }
   // sin adornos: se quitan emojis, banderas, estrellitas y corazones sueltos. el corazón queda solo en los botones de guardar
-  var reAdorno = /[\u{1F000}-\u{1FAFF}\u2600-\u2660\u2662-\u2664\u2666-\u26FF\u2726-\u273F\u2740-\u274B\u2728\u22C6\u02DA\u02D6\u2B50\u2764\uFE0F\u200D\u25B6]|(^|[^\d])°/gu;
+  var reAdorno = /[\u{1F000}-\u{1FAFF}\u2600-\u2660\u2662-\u2664\u2666-\u26FF\u2708-\u270D\u2726-\u273F\u2740-\u274B\u2728\u22C6\u02DA\u02D6\u2B50\u2764\uFE0F\u200D\u25B6]|(^|[^\d])°/gu;
   function limpio(t, boton) {
     if (!boton) t = t.replace(/\s*[♡♥]/g, '');
     if (!reAdorno.test(t)) return t;
     reAdorno.lastIndex = 0;
     return t.replace(/\.˚/g, '').replace(reAdorno, '$1').replace(/ {2,}/g, ' ').replace(/\s+$/, function (m) { return m.charAt(0); });
   }
-  var BOTON = 'button,label,.chip,.exh-btn,.cu-btn,.qz-btn,.qz-tema,.vista-volver,.exh-ir';
+  var BOTON = 'button,label,.chip,.exh-btn,.cu-btn,.qz-btn,.qz-tema,.vista-volver,.exh-ir,.pc-nav a,.pc-mas,.art-link,.mc-incluye,.mc-pronto,.mc-aviso,a[style*="inline-flex"],a[style*="inline-block"],span[style*="padding"]';
   function pieza(nodo) {
     var p = nodo.parentElement, b = p.closest(BOTON), t = oracion(limpio(nodo.data, !!p.closest('button')));
     // la primera letra de cada botón y de cada campo va en mayúscula (salvo nombres que se escriben en minúscula)

@@ -2,17 +2,43 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Asia by Sele</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Página no encontrada · Asia by Sele</title>
 <meta name="robots" content="noindex">
 <script>
-/* GitHub Pages muestra esta página cuando alguien entra directo a una dirección como
-   asiabysele.com.ar/corea o actualiza el navegador ahí. Guardamos la dirección y volvemos
-   al inicio, que abre esa misma sección. */
-try { sessionStorage.setItem('asb-ruta', location.pathname + location.search + location.hash); } catch (e) {}
-location.replace('/');
+/* generado por herramientas/rutas.js. GitHub Pages muestra esta página cuando una dirección no tiene archivo propio.
+   si es de una sección que existe (una nota del club, un artículo, un idol) se guarda y se abre desde el inicio. */
+(function () {
+  var DE = ["tiendas-asiaticas","eventos","tienda","comunidad","quizz","idol-wears","fashion-archive","beauty","entertainment","experiences","members-club","radar","style-generator","the-asian-edit","digital-museum","atelier","legal","suscripcion","cuenta","registro","ingresar","perfil","club","admin","corea","japon","china","asia-en-argentina","argentina","calendario","tiendas","membresias","membresia","planes","archivo","entretenimiento","experiencias"];
+  var s = location.pathname.split('/').filter(Boolean)[0];
+  if (DE.indexOf(s) < 0) return;
+  document.documentElement.className = 'va';
+  try { sessionStorage.setItem('asb-ruta', location.pathname + location.search + location.hash); } catch (e) {}
+  location.replace('/');
+})();
 </script>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Libre+Caslon+Condensed:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F0E8;color:#252323;font:17px/1.6 Figtree,system-ui,sans-serif}
+.va body{visibility:hidden}
+header,main{padding:20px clamp(18px,4.4vw,72px)}
+header{border-bottom:1px solid rgba(37,35,35,.22);text-align:center}
+header a,h1{font-family:'Libre Caslon Condensed',Georgia,serif;font-weight:400;color:#75002D;text-decoration:none}
+header a{font-size:32px;line-height:1}
+main{padding-top:clamp(40px,8vw,120px);padding-bottom:80px}
+h1{margin:0;font-size:clamp(60px,12vw,200px);line-height:.86;letter-spacing:-.035em}
+p{max-width:50ch;margin:28px 0}
+ul{list-style:none;margin:0;padding:0;max-width:520px;border-top:1px solid #252323}
+li a{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid rgba(37,35,35,.22);color:inherit;text-decoration:none}
+li a:hover{color:#A50050}a:focus-visible{outline:2px solid #A50050;outline-offset:4px}
+</style>
 </head>
-<body style="font-family:Poppins,system-ui,sans-serif;background:#F0E7FC;color:#4A2C5F;text-align:center;padding:60px 20px">
-<p>abriendo asia by sele… si no carga, <a href="/" style="color:#7A2E5C">tocá acá</a>.</p>
+<body>
+<header><a href="/">Asia by <i>Sele</i></a></header>
+<main>
+<h1>Página no<br><i>encontrada</i></h1>
+<p>La dirección no existe o cambió. Podés seguir por acá:</p>
+<ul><li><a href="/">Home <span aria-hidden="true">→</span></a></li><li><a href="/corea">South Korea <span aria-hidden="true">→</span></a></li><li><a href="/japon">Japan <span aria-hidden="true">→</span></a></li><li><a href="/china">China <span aria-hidden="true">→</span></a></li><li><a href="/fashion-archive">Fashion Archive <span aria-hidden="true">→</span></a></li></ul>
+</main>
 </body>
 </html>

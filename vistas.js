@@ -433,10 +433,10 @@
       if (r.cat && document.getElementById(r.cat)) {
         css2 += sec + ' .pc-bloque:not(#' + r.cat + '),' + sec + ' .pc-intro,' + sec + ' .pc-pie{display:none !important}' +
           sec + ' .pc-portada{min-height:0 !important}' +
-          sec + ' .pc-nav a[href="#' + r.cat + '"]{background:#4A2C5F !important;color:#FFFFFF !important;border-color:#4A2C5F}';
+          sec + ' .pc-nav a[href="#' + r.cat + '"]{color:#75002D !important}';
       } else {
         css2 += sec + ' .pc-bloque,' + sec + ' .pc-pie{display:none !important}' +
-          sec + ' .pc-nav a[href$="-intro"]{background:#4A2C5F !important;color:#FFFFFF !important;border-color:#4A2C5F}';
+          sec + ' .pc-nav a[href$="-intro"]{color:#75002D !important}';
       }
     }
     estiloCat.textContent = css2;
@@ -533,7 +533,7 @@
       if (ruta !== actualUrl) history[opts.reemplazar ? 'replaceState' : 'pushState'](null, '', ruta);
     } catch (e) { location.href = ruta; return; }
     var r = leerRuta();
-    if (r.invalida) { try { history.replaceState(null, '', '/'); } catch (e) {} }
+    if (r.invalida) { location.href = ruta; return; } // no es una sección: la responde la página 404
     irA(r, opts.sinAnim);
   }
   // pública: la usan el menú y los links internos. devuelve true si la manejó.
