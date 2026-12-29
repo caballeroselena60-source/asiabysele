@@ -15,15 +15,28 @@
   var SECCIONES = [['editorial', 'editorial'], ['archivo', 'fashion archive'], ['beauty', 'beauty'], ['entretenimiento', 'entertainment'], ['experiencias', 'experiences'], ['corea', 'corea del sur'], ['japon', 'japón'], ['china', 'china'], ['argentina', 'argentina'], ['comunidad', 'comunidad']];
   var PAISES = [['', 'sin país'], ['kr', 'corea del sur'], ['jp', 'japón'], ['cn', 'china'], ['ar', 'argentina']];
   var NIVELES = [['public', 'todo el mundo'], ['visitor', 'visitor (cuenta gratis)'], ['insider', 'insider'], ['icon', 'icon']];
+  var TIPOS_NUEVOS = [['informe', 'monthly report · informe'], ['experiencia', 'experiencia'], ['edicion_icon', 'edición icon']]; // necesitan la actualización 03 de la base
+  var ESTADOS = [['borrador', 'borrador'], ['revision', 'en revisión'], ['programado', 'programado'], ['publicado', 'publicado'], ['archivado', 'archivado']];
+  // cada espacio muestra solo lo que usa. "ficha" son los datos cortos que se ven arriba del texto
+  var USA = {
+    articulo: { galeria: 1 }, nota_breve: {}, novedad: {}, fashion_archive: { galeria: 1, ficha: ['prenda o pieza', 'época o temporada', 'colección o archivo'] },
+    designer_spotlight: { galeria: 1, ficha: ['nombre', 'ciudad', 'desde', 'sitio oficial'] }, beauty_finder: { ficha: ['producto', 'marca', 'para qué se usa, según la marca', 'dónde se consigue'] },
+    shopping_guide: { galeria: 1, ficha: ['dónde comprar', 'envío a argentina', 'precio de referencia y fecha'] }, edicion: { galeria: 1, descargas: 1, ficha: ['número', 'tema'] },
+    idol_closet: { galeria: 1, ficha: ['idol', 'ocasión y fecha', 'prenda', 'marca confirmada por'] }, moodboard: { galeria: 1, descargas: 1, ficha: ['paleta', 'materiales'] },
+    beauty_library: { ficha: ['ingrediente o producto', 'marca', 'modo de uso, según la marca'] }, guia: { galeria: 1, descargas: 1 }, exposicion: { galeria: 1, ficha: ['curaduría', 'desde', 'hasta'] },
+    coleccion: { galeria: 1, descargas: 1, ficha: ['cantidad de piezas'] }, informe: { descargas: 1, ficha: ['período'] }, experiencia: { galeria: 1, ficha: ['duración'] }, edicion_icon: { galeria: 1, descargas: 1, ficha: ['número'] }
+  };
+  var LICENCIAS = ['dominio público', 'CC0 1.0', 'CC BY 4.0', 'CC BY-SA 4.0', 'autorización por escrito de quien la hizo', 'foto propia', 'kit de prensa oficial, uso editorial'];
   var MB = 1048576, IMG = /^image\/(jpeg|png|webp|avif)$/;
 
   function nombre(lista, v) { var x = lista.filter(function (o) { return o[0] === v; })[0]; return x ? x[1] : v || ''; }
   function aSlug(t, max) { return String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, max || 90).replace(/^-+|-+$/g, ''); }
   function https(u) { return /^https:\/\/\S+$/.test(u || ''); }
   function sel(n, ops, v) { return el('select', { name: n }, ops.map(function (o) { return el('option', { value: o[0], text: o[1], selected: o[0] === (v || '') || null }); })); }
-  function campo(txt, nodo, ayuda) { return el('label', null, [txt, nodo, ayuda ? el('span', { 'class': 'pn-ayuda', text: ayuda }) : null]); }
-  function grupo(titulo, kids) { return el('fieldset', { 'class': 'pn-grupo' }, [el('legend', { text: titulo })].concat(kids)); }
-  function tilde(n, on, txt) { return el('label', { 'class': 'pn-tilde' }, [el('input', { type: 'checkbox', name: n, checked: on || null }), el('span', { text: txt })]); }
+  function may(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function campo(txt, nodo, ayuda) { return el('label', null, [may(txt), nodo, ayuda ? el('span', { 'class': 'pn-ayuda', text: may(ayuda) }) : null]); }
+  function grupo(titulo, kids) { return el('fieldset', { 'class': 'pn-grupo' }, [el('legend', { text: may(titulo) })].concat(kids)); }
+  function tilde(n, on, txt) { return el('label', { 'class': 'pn-tilde' }, [el('input', { type: 'checkbox', name: n, checked: on || null }), el('span', { text: may(txt) })]); }
   function error(m) {
     m = m || '';
     if (/duplicate|unique/i.test(m)) return 'ya existe un contenido con esa dirección. cambiá la dirección y volvé a guardar.';
@@ -34,9 +47,14 @@
 
   function iniciar(caja, sb, util) {
     U = util; el = U.el; aviso = U.aviso;
+    // si la base ya tiene los estados (actualización 03), el editor suma revisión, programación, historial y ficha. si no, funciona como antes
+    var nuevo = false, lugar = el('div'); caja.appendChild(lugar);
+    sb.from('contenidos').select('estado').limit(1).then(function (r) { nuevo = !r.error; caja = lugar; montar(); }, function () { caja = lugar; montar(); });
+    function montar() {
+    var tipos = nuevo ? TIPOS.concat(TIPOS_NUEVOS) : TIPOS;
     var filtros = { tipo: '', estado: '' }, todos = [];
     var lista = el('div'), form = el('form', { 'class': 'mc-form pn-form', novalidate: true });
-    var fTipo = sel('ftipo', [['', 'todos los espacios']].concat(TIPOS), ''), fEstado = sel('festado', [['', 'todos los estados'], ['publicado', 'publicados'], ['borrador', 'borradores']], '');
+    var fTipo = sel('ftipo', [['', 'todos los espacios']].concat(tipos), ''), fEstado = sel('festado', [['', 'todos los estados']].concat(nuevo ? ESTADOS : [ESTADOS[3], ESTADOS[0]]), '');
     fTipo.addEventListener('change', function () { filtros.tipo = fTipo.value; pintarLista(); });
     fEstado.addEventListener('change', function () { filtros.estado = fEstado.value; pintarLista(); });
     fTipo.setAttribute('aria-label', 'filtrar por espacio'); fEstado.setAttribute('aria-label', 'filtrar por estado');
@@ -53,18 +71,19 @@
     window.addEventListener('beforeunload', function (e) { if (sucio) { e.preventDefault(); e.returnValue = ''; } });
 
     function cargar() {
-      return sb.from('contenidos').select('id,slug,titulo,tipo,seccion,nivel_acceso,publicado,estado_visual,revision_editorial,actualizado_at').order('actualizado_at', { ascending: false }).then(function (r) {
+      return sb.from('contenidos').select('id,slug,titulo,tipo,seccion,nivel_acceso,publicado,publicado_at,estado_visual,revision_editorial,actualizado_at' + (nuevo ? ',estado' : '')).order('actualizado_at', { ascending: false }).then(function (r) {
         if (r.error) { lista.innerHTML = ''; lista.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar los contenidos. recargá la página.' })); return; }
         todos = r.data || []; pintarLista();
       });
     }
+    function estadoDe(c) { return c.publicado ? (new Date(c.publicado_at) > new Date() ? 'programado' : 'publicado') : c.estado || 'borrador'; }
     function pintarLista() {
       lista.innerHTML = '';
-      var cs = todos.filter(function (c) { return (!filtros.tipo || c.tipo === filtros.tipo) && (!filtros.estado || (filtros.estado === 'publicado') === c.publicado); });
+      var cs = todos.filter(function (c) { return (!filtros.tipo || c.tipo === filtros.tipo) && (!filtros.estado || filtros.estado === estadoDe(c)); });
       if (!cs.length) { lista.appendChild(el('p', { 'class': 'exh-vacio', text: todos.length ? 'no hay contenidos con ese filtro.' : 'todavía no hay contenidos. completá el formulario para crear el primero.' })); return; }
       lista.appendChild(el('div', { 'class': 'mc-scroll' }, [el('table', { 'class': 'mc-tabla' }, [el('thead', null, [el('tr', null, ['título', 'espacio', 'nivel', 'estado', 'imagen', ''].map(function (h) { return el('th', { text: h }); }))]),
         el('tbody', null, cs.map(function (c) {
-          return el('tr', null, [el('td', { text: c.titulo }), el('td', { text: nombre(TIPOS, c.tipo) }), el('td', { text: c.nivel_acceso }), el('td', { text: c.publicado ? 'publicado' : 'borrador' }),
+          return el('tr', null, [el('td', { text: c.titulo }), el('td', { text: nombre(tipos, c.tipo) }), el('td', { text: c.nivel_acceso }), el('td', { text: nombre(ESTADOS, estadoDe(c)) + (estadoDe(c) === 'programado' ? ' para el ' + hora(c.publicado_at) : '') }),
             el('td', { text: c.estado_visual === 'sin_imagen_nota_breve' ? 'nota breve' : c.estado_visual === 'pendiente' ? 'pendiente' : c.revision_editorial ? 'revisada' : 'sin revisar' }),
             el('td', null, [el('button', { type: 'button', 'class': 'cu-link', text: 'editar', 'aria-label': 'editar ' + c.titulo, on: { click: function () { if (seguir()) editar(c.id); } } })])]);
         }))])]));
@@ -99,7 +118,9 @@
       return subir('editorial', new Date().toISOString().slice(0, 7), f).then(function (ruta) { return sb.storage.from('editorial').getPublicUrl(ruta).data.publicUrl; });
     }
 
-    function armar(c, cu) {
+    function hora(s) { return new Date(s).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'America/Argentina/Buenos_Aires' }); }
+    // "actual" llega solo al recuperar una versión: es lo que hay hoy en la base
+    function armar(c, cu, actual) {
       sucio = false; form.innerHTML = '';
       var g = function (n) { var i = form.querySelector('[name="' + n + '"]'); return i ? i.value.trim() : ''; };
       var t = function (n) { var i = form.querySelector('[name="' + n + '"]'); return !!(i && i.checked); };
@@ -114,21 +135,47 @@
       function desmarcar(n) { var i = form.querySelector('[name="' + n + '"]'); if (i) i.checked = false; }
       var iUrl = el('input', { name: 'portada', type: 'url', value: c.portada_url || '', placeholder: 'https://…', on: { input: function () { desmarcar('revision'); verPrev(); } } });
 
+      /* ficha: datos cortos según el espacio */
+      var fic = el('div', { 'class': 'pn-filas' }), datos = {};
+      ((cu.datos && Array.isArray(cu.datos.ficha)) ? cu.datos.ficha : []).forEach(function (x) { datos[x.t] = x.v; });
+      function usa() { return USA[g('tipo')] || { galeria: 1, descargas: 1 }; }
+      function leerFicha() { return Array.prototype.map.call(fic.querySelectorAll('input'), function (i) { return { t: i.getAttribute('data-t'), v: i.value.trim() }; }).filter(function (x) { return x.v; }); }
+      function segunTipo() {
+        var u = usa(), ver = function (n, si) { var x = form.querySelector('[data-g="' + n + '"]'); if (x) x.hidden = !si; };
+        fic.innerHTML = '';
+        // un dato que ya estaba cargado nunca se esconde, aunque el espacio cambie
+        (u.ficha || []).concat(Object.keys(datos).filter(function (t2) { return datos[t2] && (u.ficha || []).indexOf(t2) < 0; })).forEach(function (t2) {
+          fic.appendChild(campo(t2, el('input', { 'data-t': t2, value: datos[t2] || '', maxlength: '300', on: { input: function (e) { datos[t2] = e.target.value; } } })));
+        });
+        ver('ficha', nuevo && fic.children.length); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
+      }
+
       /* galería */
       var gal = el('div', { 'class': 'pn-filas' });
       function filaGal(x) {
         x = x || {};
-        var im = el('img', { 'class': 'pn-prev', alt: '', src: U.seguro(x.url), hidden: !x.url || null });
+        var im = el('img', { 'class': 'pn-prev', alt: '', src: U.seguro(x.url), hidden: !x.url || null }), ruta = x.ruta || '';
+        function verPrivada() { sb.storage.from('exclusivo').createSignedUrl(ruta, 3600).then(function (r) { if (r.data) { im.src = r.data.signedUrl; im.hidden = false; } }); }
+        if (ruta) verPrivada();
+        var priv = el('input', { type: 'hidden', 'data-k': 'ruta', value: ruta });
         var url = el('input', { 'data-k': 'url', value: x.url || '', placeholder: 'https://…', on: { input: function () { im.hidden = !https(url.value); if (https(url.value)) im.src = url.value; } } });
-        var f = el('div', { 'class': 'pn-item' }, [im, botonSubir('subir imagen', 'image/jpeg,image/png,image/webp,image/avif', function (a) { return subirImagen(a).then(function (u) { url.value = u; im.src = u; im.hidden = false; cambio(); }); }),
-          campo('dirección de la imagen', url)].concat([['autor', 'autor'], ['fuente', 'fuente'], ['licencia', 'licencia'], ['original', 'enlace al original'], ['alt', 'texto alternativo']].map(function (k) { return campo(k[1], el('input', { 'data-k': k[0], value: x[k[0]] || '' })); }),
+        var f = el('div', { 'class': 'pn-item' }, [im, botonSubir('subir imagen', 'image/jpeg,image/png,image/webp,image/avif', function (a) {
+            // en un contenido insider o icon, las imágenes de la galería van a la carpeta privada
+            if (nuevo && /^(insider|icon)$/.test(g('nivel'))) {
+              if (!c.id) return Promise.reject(new Error('guardá primero el borrador: la carpeta privada lleva su dirección'));
+              if (!IMG.test(a.type) || a.size > 10 * MB) return Promise.reject(new Error('tiene que ser jpg, png, webp o avif, de hasta 10 mb'));
+              return subir('exclusivo', c.slug, a).then(function (r) { ruta = priv.value = r; url.value = ''; verPrivada(); fijarSlug(); cambio(); return 'subida a la carpeta privada ✓'; });
+            }
+            return subirImagen(a).then(function (u) { url.value = u; ruta = priv.value = ''; im.src = u; im.hidden = false; cambio(); });
+          }),
+          priv, campo('dirección de la imagen', url, 'si la subiste a la carpeta privada, queda vacío.')].concat([['autor', 'autor'], ['fuente', 'fuente'], ['licencia', 'licencia'], ['original', 'enlace al original'], ['alt', 'texto alternativo']].map(function (k) { return campo(k[1], el('input', { 'data-k': k[0], value: x[k[0]] || '' })); }),
           [el('button', { type: 'button', 'class': 'cu-link', text: 'quitar de la galería', on: { click: function () { f.remove(); cambio(); } } })]));
         gal.appendChild(f);
       }
       function leerGal() {
         return Array.prototype.map.call(gal.children, function (f) {
           var o = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-k]'), function (i) { o[i.getAttribute('data-k')] = i.value.trim(); });
-          o.credito = [o.autor, o.fuente, o.licencia].filter(Boolean).join(' · '); return o;
+          if (!o.ruta) delete o.ruta; if (!o.url) delete o.url; o.credito = [o.autor, o.fuente, o.licencia].filter(Boolean).join(' · '); return o;
         });
       }
 
@@ -158,45 +205,81 @@
           if (a.size > 50 * MB) return Promise.reject(new Error('pesa más de 50 mb'));
           return subir('exclusivo', c.slug, a).then(function (ruta) { descargas.push({ nombre: a.name.replace(/\.[^.]+$/, ''), ruta: ruta, peso: a.size }); setTimeout(pintarDes, 0); cambio(); return 'subido. falta guardar el contenido.'; });
         }));
-        var i = form.querySelector('[name="slug"]'); if (i) i.readOnly = descargas.length > 0;
+        fijarSlug();
       }
 
+      // la carpeta privada lleva el nombre de la dirección: con archivos adentro, no se cambia
+      function fijarSlug() { var i = form.querySelector('[name="slug"]'); if (i) i.readOnly = descargas.length > 0 || leerGal().some(function (x) { return x.ruta; }); }
+
       var check = el('ul', { 'class': 'pn-check', 'aria-label': 'antes de publicar' });
-      var bBorr = el('button', { type: 'button', 'class': 'cu-btn sec', text: c.publicado ? 'pasar a borrador' : 'guardar borrador', on: { click: function () { guardar(false); } } });
+      var bBorr = el('button', { type: 'button', 'class': 'cu-btn sec', text: c.publicado ? 'pasar a borrador' : 'guardar borrador', on: { click: function () { guardar('borrador'); } } });
       var bPub = el('button', { type: 'submit', 'class': 'cu-btn', text: c.publicado ? 'guardar cambios' : 'publicar' });
+      var bRev = nuevo ? el('button', { type: 'button', 'class': 'cu-btn sec', text: 'enviar a revisión', on: { click: function () { guardar('revision'); } } }) : null;
+      var bArch = nuevo && c.id && c.estado !== 'archivado' ? el('button', { type: 'button', 'class': 'cu-link', text: 'archivar', on: { click: function () { guardar('archivado'); } } }) : null;
 
       [el('h4', { 'class': 'pn-t', text: c.id ? 'editar: ' + c.titulo : 'contenido nuevo' }),
-        c.id && c.publicado ? el('p', { 'class': 'pn-ayuda' }, ['publicado el ' + U.fecha(c.publicado_at) + '. ', el('a', { href: '/club/' + c.slug, text: 'ver en la web' })]) : null,
+        c.id && c.publicado ? el('p', { 'class': 'pn-ayuda' }, [(estadoDe(c) === 'programado' ? 'programado para el ' + hora(c.publicado_at) : 'publicado el ' + U.fecha(c.publicado_at)) + '. ', el('a', { href: '/club/' + c.slug, text: 'ver en la web' })]) : null,
         grupo('ficha', [
           campo('título', el('input', { name: 'titulo', value: c.titulo || '', maxlength: '160' })),
           campo('dirección', el('input', { name: 'slug', value: c.slug || '', maxlength: '90', placeholder: 'se arma sola con el título' }), 'minúsculas, números y guiones. con archivos subidos no se puede cambiar.'),
-          campo('espacio', sel('tipo', TIPOS, c.tipo || 'articulo')), campo('sala donde aparece', sel('seccion', SECCIONES, c.seccion || 'editorial')), campo('país', sel('pais', PAISES, c.pais)),
+          campo('espacio', sel('tipo', tipos, c.tipo || 'articulo')), campo('sala donde aparece', sel('seccion', SECCIONES, c.seccion || 'editorial')), campo('país', sel('pais', PAISES, c.pais)),
           campo('bajada', el('textarea', { name: 'bajada', maxlength: '400' }, [c.bajada || '']), 'hasta 400 caracteres')]),
+        conG('ficha', grupo('datos', [fic, el('p', { 'class': 'pn-ayuda', text: 'completá solo lo que puedas respaldar con una fuente. lo vacío no se muestra.' })])),
         grupo('quién lo ve', [
           campo('nivel', sel('nivel', NIVELES, c.nivel_acceso || 'public')),
-          campo('acceso anticipado para insider e icon hasta', el('input', { type: 'date', name: 'anticipado', value: c.anticipado_hasta ? new Date(new Date(c.anticipado_hasta).getTime() - 10800000).toISOString().slice(0, 10) : '' }), 'opcional. después de esa fecha se abre para el nivel elegido.'),
+          campo('acceso anticipado hasta', el('input', { type: 'date', name: 'anticipado', value: c.anticipado_hasta ? new Date(new Date(c.anticipado_hasta).getTime() - 10800000).toISOString().slice(0, 10) : '' }), 'opcional. después de esa fecha se abre para el nivel elegido.'),
+          nuevo ? campo('quién entra antes', sel('anticipo', [['2', 'insider e icon'], ['3', 'solo icon']], String(c.nivel_anticipo || 2))) : null,
           campo('adelanto para quien no tiene acceso', el('textarea', { name: 'previa', maxlength: '1200' }, [c.vista_previa || '']), 'este texto es público. hasta 1200 caracteres.')]),
         grupo('contenido completo', [campo('texto', el('textarea', { name: 'cuerpo', 'class': 'pn-cuerpo' }, [cu.cuerpo || '']), 'separá los párrafos con una línea en blanco. solo lo recibe quien tiene acceso.')]),
         grupo('imagen principal', [prev,
           botonSubir('subir imagen (jpg, png, webp o avif, hasta 10 mb)', 'image/jpeg,image/png,image/webp,image/avif', function (a) { return subirImagen(a).then(function (u) { iUrl.value = u; desmarcar('revision'); verPrev(); cambio(); }); }),
           campo('o pegá su dirección', iUrl),
           campo('autor', el('input', { name: 'autor', value: c.portada_autor || '' })), campo('fuente', el('input', { name: 'ifuente', value: c.portada_fuente || '', placeholder: 'museo, archivo, agencia, banco de imágenes' })),
-          campo('licencia', el('input', { name: 'licencia', value: c.portada_licencia || '', placeholder: 'ej: CC BY-SA 4.0, dominio público, autorización por escrito' })), campo('enlace a la licencia', el('input', { name: 'licenciaurl', type: 'url', value: c.portada_licencia_url || '', placeholder: 'opcional' })),
+          campo('licencia', el('input', { name: 'licencia', value: c.portada_licencia || '', list: 'pn-licencias', placeholder: 'elegí una o escribila' }), 'copiala de la página original. si no la encontrás, la imagen no se puede usar.'), el('datalist', { id: 'pn-licencias' }, LICENCIAS.map(function (x) { return el('option', { value: x }); })), campo('enlace a la licencia', el('input', { name: 'licenciaurl', type: 'url', value: c.portada_licencia_url || '', placeholder: 'opcional' })),
           campo('enlace a la imagen original', el('input', { name: 'original', type: 'url', value: c.portada_original || '', placeholder: 'https://…' })),
+          nuevo ? campo('fecha de incorporación', el('input', { type: 'date', name: 'incorporada', value: c.portada_incorporada_at || '' }), 'si la dejás vacía, se anota la de hoy.') : null,
+          nuevo ? campo('condiciones de uso', el('textarea', { name: 'condiciones', maxlength: '500' }, [c.portada_condiciones || '']), 'opcional. ej: solo uso editorial, citar siempre, vence en una fecha.') : null,
           campo('texto alternativo', el('input', { name: 'alt', value: c.portada_alt || '' }), 'describí lo que se ve, para quien no puede ver la imagen.'),
           tilde('revision', c.revision_editorial, 'miré la imagen y confirmo que representa este contenido, no tiene marca de agua y la licencia permite usarla'),
           c.revision_editorial_at ? el('p', { 'class': 'pn-ayuda', text: 'última revisión: ' + U.fecha(c.revision_editorial_at) }) : null]),
-        grupo('galería', [gal, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar imagen', on: { click: function () { filaGal(); cambio(); } } })]),
-        grupo('archivos para descargar', [des]),
+        conG('galeria', grupo('galería', [gal, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar imagen', on: { click: function () { filaGal(); cambio(); } } })])),
+        conG('descargas', grupo('archivos para descargar', [des])),
         grupo('fuentes', [fue, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar fuente', on: { click: function () { filaFue(); } } }), tilde('verificadas', c.fuentes_verificadas, 'abrí cada fuente y confirmo que respalda lo que dice el texto')]),
-        el('div', { 'class': 'pn-pub' }, [el('h4', { 'class': 'pn-t', text: 'antes de publicar' }), check, el('div', { 'class': 'mc-fila' }, [bPub, bBorr,
-          c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function (ev) { borrar(ev.target); } } }) : null])])
+        el('div', { 'class': 'pn-pub' }, [el('h4', { 'class': 'pn-t', text: 'antes de publicar' }), check,
+          nuevo ? campo('publicar el', el('input', { type: 'datetime-local', name: 'cuando', value: c.publicado && c.publicado_at ? local(c.publicado_at) : '' }), 'hora de argentina. vacío: se publica al tocar el botón. con una fecha futura queda programado y se abre solo.') : null,
+          el('div', { 'class': 'mc-fila' }, [bPub, bRev, bBorr, bArch,
+          c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function (ev) { borrar(ev.target); } } }) : null]), nuevo && c.id ? historial() : null])
       ].forEach(function (k) { if (k) form.appendChild(k); });
 
       (Array.isArray(cu.galeria) ? cu.galeria : []).forEach(filaGal);
       normal(c.fuentes).forEach(filaFue); if (!fue.children.length) filaFue();
-      pintarDes(); verPrev(); revisar();
+      if (actual) { c = actual; fuentes0 = JSON.stringify(normal(actual.fuentes)); desmarcar('revision'); desmarcar('verificadas'); }
+      pintarDes(); segunTipo(); verPrev(); revisar();
       form.oninput = cambio; form.onchange = cambio;
+      form.querySelector('[name="tipo"]').addEventListener('change', segunTipo);
+      if (actual) { sucio = true; aviso(form, 'ok', 'recuperaste una versión anterior. revisala y guardala: hasta entonces no cambia nada.'); }
+
+      function conG(n, x) { x.setAttribute('data-g', n); return x; }
+      function local(s) { return new Date(new Date(s).getTime() - 10800000).toISOString().slice(0, 16); }
+      function momento() { var v = g('cuando'); return v ? new Date(v + ':00-03:00') : null; }
+      function historial() {
+        var d = el('details', { 'class': 'exh-fuentes' }, [el('summary', { text: 'versiones anteriores' })]), l = d.appendChild(el('div'));
+        d.addEventListener('toggle', function () {
+          if (!d.open || l.dataset.ok) return; l.dataset.ok = '1'; l.textContent = 'cargando…';
+          sb.from('contenidos_versiones').select('*').eq('contenido_id', c.id).order('id', { ascending: false }).limit(50).then(function (r) {
+            l.innerHTML = '';
+            if (r.error || !(r.data || []).length) { delete l.dataset.ok; l.textContent = r.error ? 'no pudimos cargar las versiones.' : 'todavía no hay versiones.'; return; }
+            l.appendChild(el('ul', null, r.data.map(function (v) {
+              return el('li', null, [hora(v.guardado_at) + ' · ' + nombre(ESTADOS, v.ficha.estado) + ' · ' + v.ficha.titulo + ' ', el('button', { type: 'button', 'class': 'cu-link', text: 'recuperar', on: { click: function () {
+                if (!seguir()) return;
+                // la dirección, el estado y la fecha son los de hoy; el resto sale de la versión elegida
+                armar(Object.assign({}, v.ficha, { id: c.id, slug: c.slug, estado: c.estado, publicado: c.publicado, publicado_at: c.publicado_at }), v.cuerpo || {}, c); irAlForm();
+              } } })]);
+            })));
+          });
+        });
+        return d;
+      }
 
       // mismas reglas que la base, para avisar antes de enviar
       function faltan() {
@@ -211,15 +294,17 @@
         if (gs.length) r.push(['galería con atribución completa', gs.every(galOk)]);
         return r;
       }
-      function galOk(x) { return https(x.url) && https(x.original) && x.autor && x.fuente && x.licencia && x.alt.length >= 15; }
+      function galOk(x) { return (https(x.url) || !!x.ruta) && https(x.original) && x.autor && x.fuente && x.licencia && x.alt.length >= 15; }
       function revisar() {
         var r = faltan(); check.innerHTML = '';
         r.forEach(function (x) { check.appendChild(el('li', { 'class': x[1] ? 'ok' : '' }, [el('span', { 'aria-hidden': 'true', text: x[1] ? '✓' : '○' }), x[0], el('span', { 'class': 'pn-sr', text: x[1] ? ' (listo)' : ' (falta)' })])); });
         bPub.disabled = !r.every(function (x) { return x[1]; });
+        var m = nuevo && momento(); bPub.textContent = m && m > new Date() ? 'programar' : c.publicado ? 'guardar cambios' : 'publicar';
       }
 
-      function guardar(publicar) {
+      function guardar(estado) {
         if (bPub.dataset.va) return;
+        var publicar = estado === 'publicado';
         var titulo = g('titulo'), slug = g('slug') || aSlug(titulo), fs = leerFue(), gs = leerGal();
         if (!titulo) return aviso(form, 'error', 'falta el título.');
         if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return aviso(form, 'error', 'la dirección solo puede tener minúsculas, números y guiones.');
@@ -231,24 +316,30 @@
         var fila = { titulo: titulo, slug: slug, tipo: g('tipo'), seccion: g('seccion'), pais: g('pais') || null, nivel_acceso: g('nivel'), anticipado_hasta: ant ? new Date(ant + 'T23:59:59-03:00').toISOString() : null, bajada: g('bajada') || null, vista_previa: g('previa') || null,
           portada_url: g('portada') || null, portada_autor: g('autor') || null, portada_fuente: g('ifuente') || null, portada_licencia: g('licencia') || null, portada_licencia_url: g('licenciaurl') || null, portada_original: g('original') || null, portada_alt: g('alt') || null,
           portada_credito: g('portada') ? [g('autor'), g('ifuente'), g('licencia')].filter(Boolean).join(' · ') || null : null, fuentes: fs, publicado: publicar, revision_editorial: !!g('portada') && t('revision'), fuentes_verificadas: fs.length > 0 && t('verificadas') };
+        if (nuevo) {
+          Object.assign(fila, { estado: estado, nivel_anticipo: +g('anticipo') || 2, portada_condiciones: g('condiciones') || null });
+          if (g('incorporada')) fila.portada_incorporada_at = g('incorporada');
+          if (publicar) fila.publicado_at = (momento() || (c.publicado && new Date(c.publicado_at) <= new Date() ? new Date(c.publicado_at) : new Date())).toISOString();
+        }
+        var datosFila = { cuerpo: form.querySelector('[name="cuerpo"]').value, galeria: gs, descargas: descargas };
+        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha() });
         // la base anula la revisión si cambia la imagen o las fuentes: primero se guarda como borrador y después con la revisión nueva
         var cambioImg = (c.portada_url || null) !== fila.portada_url, cambioFue = JSON.stringify(fs) !== fuentes0;
         var previo = !c.id || cambioImg || cambioFue, parcial = '';
-        var paso1 = previo ? Object.assign({}, fila, { publicado: false, revision_editorial: false, fuentes_verificadas: false }) : null;
+        var paso1 = previo ? Object.assign({}, fila, { publicado: false, revision_editorial: false, fuentes_verificadas: false }, nuevo ? { estado: 'borrador' } : {}) : null;
         bPub.dataset.va = '1'; bPub.disabled = bBorr.disabled = true; aviso(form, '', '');
         function ok(r) { if (r.error) throw r.error; return r; }
         Promise.resolve().then(function () {
           if (!paso1) return;
           return (c.id ? sb.from('contenidos').update(paso1).eq('id', c.id).select('*').single() : sb.from('contenidos').insert(paso1).select('*').single()).then(ok).then(function (r) { if (c.publicado) parcial = '. quedó guardado como borrador, fuera de la web, hasta que lo corrijas.'; else parcial = '. se guardó como borrador.'; c = r.data; fuentes0 = JSON.stringify(fs); });
-        }).then(function () { return sb.from('contenidos_cuerpo').upsert({ contenido_id: c.id, cuerpo: form.querySelector('[name="cuerpo"]').value, galeria: gs, descargas: descargas }).then(ok); })
+        }).then(function () { return sb.from('contenidos_cuerpo').upsert(Object.assign({ contenido_id: c.id }, datosFila)).then(ok); })
           .then(function () { return sb.from('contenidos').update(fila).eq('id', c.id).select('*').single().then(ok); })
           .then(function (r) {
-            var cuerpo = form.querySelector('[name="cuerpo"]').value;
-            armar(r.data, { cuerpo: cuerpo, galeria: gs, descargas: descargas });
-            aviso(form, 'ok', publicar ? 'publicado ✓' : 'borrador guardado ✓'); cargar();
+            armar(r.data, datosFila);
+            aviso(form, 'ok', publicar ? (estadoDe(r.data) === 'programado' ? 'programado para el ' + hora(r.data.publicado_at) + ' ✓' : 'publicado ✓') : estado === 'revision' ? 'enviado a revisión ✓' : estado === 'archivado' ? 'archivado ✓: ya no se ve en la web' : 'borrador guardado ✓'); cargar();
           }, function (e) { delete bPub.dataset.va; bBorr.disabled = false; revisar(); if (c.id) pintarDes(); aviso(form, 'error', 'no se pudo guardar: ' + error(e && e.message) + parcial); cargar(); });
       }
-      form.onsubmit = function (ev) { ev.preventDefault(); if (!bPub.disabled) guardar(true); };
+      form.onsubmit = function (ev) { ev.preventDefault(); if (!bPub.disabled) guardar('publicado'); };
 
       function borrar(b) {
         if (b.dataset.ok !== '1') { b.dataset.ok = '1'; b.textContent = 'tocá de nuevo para borrar para siempre'; return; }
@@ -260,6 +351,67 @@
       }
     }
     armar({}, {}); cargar();
+    }
   }
-  window.__selePanel = { iniciar: iniciar };
+
+  /* ---------- agenda y votaciones: aparecen cuando la base tiene sus tablas ---------- */
+  function agenda(s, antes, sb) {
+    var AR = function (v) { return new Date(v + ':00-03:00').toISOString(); }, loc = function (x) { return new Date(new Date(x).getTime() - 10800000).toISOString().slice(0, 16); };
+    var CAT = ['evento', 'k-pop', 'j-pop', 'c-pop', 'k-drama', 'anime', 'moda', 'beauty', 'muestra', 'feria'].map(function (x) { return [x, x]; });
+    function modulo(tabla, titulo, orden, campos, leer, resumen) {
+      return sb.from(tabla).select('*').order(orden, { ascending: false }).limit(60).then(function (r) {
+        if (r.error) return;
+        var b = el('div', { 'class': 'exh-bloque' }, [el('h3', { 'class': 'exh-h3', text: titulo })]), l = el('div'), f = el('form', { 'class': 'mc-form', novalidate: true });
+        b.appendChild(l); b.appendChild(f); s.insertBefore(b, antes.nextSibling);
+        function lista(ds) {
+          l.innerHTML = ''; if (!ds.length) l.appendChild(el('p', { 'class': 'cu-nota', text: 'todavía no hay nada cargado.' }));
+          else l.appendChild(el('ul', { 'class': 'exh-lista' }, ds.map(function (d) { return el('li', null, [el('p', { 'class': 'exh-meta', text: resumen(d) }), el('h4', { text: d.titulo || d.pregunta }), el('button', { type: 'button', 'class': 'cu-link', text: 'editar', on: { click: function () { form(d); f.scrollIntoView({ block: 'center' }); } } })]); })));
+        }
+        function recargar() { sb.from(tabla).select('*').order(orden, { ascending: false }).limit(60).then(function (x) { if (!x.error) lista(x.data || []); }); }
+        function form(d) {
+          f.innerHTML = ''; f.appendChild(el('p', { 'class': 'exh-k', text: d.id ? 'editar' : 'agregar' }));
+          campos(d, loc).forEach(function (k) { f.appendChild(k); });
+          var no = d.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'cancelar', on: { click: function () { form({}); } } }) : null;
+          var br = d.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function () {
+            if (br.dataset.ok !== '1') { br.dataset.ok = '1'; br.textContent = 'tocá de nuevo para borrar para siempre'; return; }
+            sb.from(tabla).delete().eq('id', d.id).then(function (x) { if (x.error) return aviso(f, 'error', 'no se pudo borrar: ' + error(x.error.message)); form({}); recargar(); });
+          } } }) : null;
+          f.appendChild(el('div', { 'class': 'mc-fila' }, [el('button', { type: 'submit', 'class': 'cu-btn', text: 'guardar' }), no, br]));
+          f.onsubmit = function (ev) {
+            ev.preventDefault();
+            var v = function (n) { return f.querySelector('[name="' + n + '"]').value.trim(); }, p = f.querySelector('[name="publicado"]').checked, o = leer(v, p, AR);
+            if (typeof o === 'string') return aviso(f, 'error', o);
+            (d.id ? sb.from(tabla).update(o).eq('id', d.id) : sb.from(tabla).insert(o)).then(function (x) {
+              if (x.error) return aviso(f, 'error', 'no se pudo guardar: ' + error(x.error.message));
+              form({}); aviso(f, 'ok', p ? 'guardado y visible en la web ✓' : 'guardado como borrador ✓'); recargar();
+            });
+          };
+        }
+        lista(r.data || []); form({});
+      });
+    }
+    function inp(n, v, at) { return el('input', Object.assign({ name: n, value: v == null ? '' : v }, at || {})); }
+    modulo('votaciones', 'votaciones', 'abre_at', function (d) {
+      return [campo('pregunta', inp('pregunta', d.pregunta, { maxlength: '200' })), campo('opciones', el('textarea', { name: 'opciones' }, [(d.opciones || []).join('\n')]), 'una por línea, de 2 a 6. con votos cargados ya no se pueden cambiar.'),
+        campo('cierra el', inp('cierra', d.cierra_at ? loc(d.cierra_at) : '', { type: 'datetime-local' }), 'hora de argentina'), tilde('publicado', d.publicada, 'mostrar en la web')];
+    }, function (v, p) {
+      var ops = v('opciones').split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+      if (v('pregunta').length < 5) return 'falta la pregunta.'; if (ops.length < 2 || ops.length > 6) return 'poné entre 2 y 6 opciones, una por línea.'; if (!v('cierra')) return 'falta cuándo cierra.';
+      return { pregunta: v('pregunta'), opciones: ops, cierra_at: AR(v('cierra')), publicada: p };
+    }, function (d) { return (d.publicada ? new Date(d.cierra_at) < new Date() ? 'cerrada' : 'abierta' : 'borrador') + ' · cierra ' + U.fecha(d.cierra_at); });
+    modulo('eventos', 'eventos', 'creado_at', function (d) {
+      return [campo('nombre', inp('titulo', d.titulo, { maxlength: '160' })), campo('tipo', sel('categoria', CAT, d.categoria || 'evento')), campo('descripción', el('textarea', { name: 'descripcion', maxlength: '600' }, [d.descripcion || ''])),
+        campo('desde', inp('desde', d.desde, { type: 'date' })), campo('hasta', inp('hasta', d.hasta, { type: 'date' }), 'opcional'), campo('si no hay fecha confirmada', inp('fecha_texto', d.fecha_texto, { maxlength: '60', placeholder: 'ej: enero 2027 (a confirmar)' })),
+        campo('lugar', inp('lugar', d.lugar, { maxlength: '160' })), campo('enlace de entradas o información', inp('enlace', d.enlace, { type: 'url', placeholder: 'https://…' }), 'opcional'), campo('fuente', inp('fuente', d.fuente, { placeholder: 'medio u organizador' })), campo('enlace de la fuente', inp('fuente_url', d.fuente_url, { type: 'url', placeholder: 'https://…' })),
+        tilde('publicado', d.publicado, 'mostrar en la web')];
+    }, function (v, p) {
+      if (!v('titulo')) return 'falta el nombre.';
+      if (p && !v('desde') && !v('fecha_texto')) return 'falta la fecha, o una aclaración si no está confirmada.';
+      if (p && (!v('fuente') || !https(v('fuente_url')))) return 'para mostrarlo hace falta la fuente y su enlace (https).';
+      if (v('hasta') && v('desde') && v('hasta') < v('desde')) return 'la fecha final es anterior a la de inicio.';
+      if (v('enlace') && !https(v('enlace'))) return 'el enlace tiene que empezar con https.';
+      var o = { publicado: p, categoria: v('categoria') }; ['titulo', 'descripcion', 'desde', 'hasta', 'fecha_texto', 'lugar', 'enlace', 'fuente', 'fuente_url'].forEach(function (k) { o[k] = v(k) || null; }); return o;
+    }, function (d) { return (d.publicado ? 'visible' : 'borrador') + ' · ' + (d.desde ? d.desde.split('-').reverse().join('/') : d.fecha_texto || 'sin fecha'); });
+  }
+  window.__selePanel = { iniciar: iniciar, agenda: agenda };
 })();

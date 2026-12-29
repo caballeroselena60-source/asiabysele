@@ -97,7 +97,7 @@
           el('p', { 'class': 'mc-incluye', text: p.id === 'visitor' ? 'incluye' : abierta ? 'incluye' : 'va a incluir' }),
           el('ul', null, (p.beneficios || []).map(function (b) { return el('li', { text: b }); })), btn]));
       });
-      if (promo) avisos.appendChild(el('p', { 'class': 'mc-letra', text: 'el precio fundador es para los primeros lugares del plan mensual y se mantiene mientras sigas suscripta/o sin cortes. el contador muestra solo membresías con el pago confirmado.' }));
+      if (promo && abierta) avisos.appendChild(el('p', { 'class': 'mc-letra', text: 'el precio fundador es para los primeros lugares del plan mensual y se mantiene mientras sigas suscripta/o sin cortes. el contador muestra solo membresías con el pago confirmado.' }));
       if (!abierta) {
         avisos.appendChild(el('p', { 'class': 'mc-aviso', text: 'insider e icon todavía no están a la venta. hoy no se cobra nada: abren cuando su contenido esté listo. mientras tanto, la cuenta visitor es gratis.' }));
         return;
@@ -178,7 +178,8 @@
         memb.appendChild(acc);
       });
       // perfil del club
-      sb.from('perfil_miembro').select('*').eq('user_id', x.s.user.id).maybeSingle().then(function (r) {
+      Promise.all([sb.from('perfil_miembro').select('*').eq('user_id', x.s.user.id).maybeSingle(), sb.from('perfil_miembro').select('biografia').limit(1)]).then(function (rs) {
+        var r = rs[0], conBio = !rs[1].error; // la biografía aparece cuando la base tiene ese dato
         var p = r.data || {}, n = p.notificaciones || {};
         club.innerHTML = '';
         var foto = el('img', { 'class': 'mc-avatar', alt: 'tu foto de perfil', src: seguro(p.avatar_url) || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=' });
@@ -187,10 +188,11 @@
           el('div', { 'class': 'mc-fila' }, [foto, el('label', null, ['foto (jpg, png o webp, hasta 2 mb)', archivo])]),
           el('label', null, ['nombre de usuario', el('input', { name: 'usuario', value: p.usuario || '', placeholder: 'ej: sele.fan', maxlength: '30', autocomplete: 'nickname' })]),
           el('p', { 'class': 'cu-nota', text: 'minúsculas, números, punto o guion bajo (3 a 30).' }),
+          conBio ? el('label', null, ['sobre vos (hasta 300 caracteres)', el('textarea', { name: 'biografia', maxlength: '300' }, [p.biografia || ''])]) : null,
           el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { 'class': 'exh-k', text: 'países que seguís' })].concat(PAISES.map(function (c) { return chk('paises', c[0], c[1], (p.paises || []).indexOf(c[0]) >= 0); }))),
           el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { 'class': 'exh-k', text: 'intereses' })].concat(INTERESES.map(function (i) { return chk('intereses', i, i, (p.intereses || []).indexOf(i) >= 0); }))),
           el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { 'class': 'exh-k', text: 'avisos' }), chk('notif', 'novedades', 'novedades del club', n.novedades !== false), chk('notif', 'eventos', 'eventos de mi calendario', n.eventos !== false)]),
-          el('button', { type: 'submit', 'class': 'cu-btn', text: 'guardar mi perfil del club' })].forEach(function (k) { club.appendChild(k); });
+          el('button', { type: 'submit', 'class': 'cu-btn', text: 'guardar mi perfil del club' })].forEach(function (k) { if (k) club.appendChild(k); });
         archivo.addEventListener('change', function () {
           var f = archivo.files && archivo.files[0]; if (!f) return;
           if (f.size > 2 * 1024 * 1024 || !/^image\/(jpeg|png|webp)$/.test(f.type)) return aviso(club, 'error', 'la foto tiene que ser jpg, png o webp y pesar menos de 2 mb.');
@@ -207,7 +209,7 @@
           var us = club.querySelector('[name="usuario"]').value.trim().toLowerCase();
           if (us && !/^[a-z0-9_.]{3,30}$/.test(us)) return aviso(club, 'error', 'el usuario solo puede tener minúsculas, números, punto o guion bajo (3 a 30).');
           var nn = marcados(club, 'notif');
-          sb.from('perfil_miembro').upsert({ user_id: x.s.user.id, usuario: us || null, paises: marcados(club, 'paises'), intereses: marcados(club, 'intereses'), notificaciones: { novedades: nn.indexOf('novedades') >= 0, eventos: nn.indexOf('eventos') >= 0 } })
+          sb.from('perfil_miembro').upsert(Object.assign(conBio ? { biografia: club.querySelector('[name="biografia"]').value.trim() || null } : {}, { user_id: x.s.user.id, usuario: us || null, paises: marcados(club, 'paises'), intereses: marcados(club, 'intereses'), notificaciones: { novedades: nn.indexOf('novedades') >= 0, eventos: nn.indexOf('eventos') >= 0 } }))
             .then(function (rr) { aviso(club, rr.error ? 'error' : 'ok', rr.error ? (/duplicate|unique/i.test(rr.error.message || '') ? 'ese usuario ya está en uso.' : 'no pudimos guardar.') : 'perfil del club guardado ✓'); });
         };
       });
@@ -251,7 +253,7 @@
 
   /* ---------- favoritos rápidos ---------- */
   function botonGuardar(fav) {
-    var b = el('button', { type: 'button', 'class': 'cu-link mc-guardar', style: 'margin-top:8px;font-size:12px', text: 'guardar ♡' });
+    var b = el('button', { type: 'button', 'class': 'cu-link mc-guardar', style: 'margin-top:8px;font-size:12px', text: 'guardar ♡' }); // la usa también visitor.js
     b.addEventListener('click', function () {
       if (!sesion()) { b.textContent = 'iniciá sesión para guardar'; return; }
       conSesion().then(function (x) {
@@ -263,6 +265,7 @@
     });
     return b;
   }
+  window.__seleGuardar = botonGuardar;
   function eventosGuardables() {
     var sec = document.getElementById('experiences'); if (!sec || sec.__mc) return; sec.__mc = true;
     Array.prototype.forEach.call(sec.querySelectorAll('.exh-bloque:first-of-type .exh-lista > li'), function (li) {
@@ -281,7 +284,7 @@
   }
   function llenarSlots() {
     var slots = document.querySelectorAll('.exh-club-slot:not([data-ok])'); if (!slots.length) return;
-    cliente().then(function (sb) { return sb.from('contenidos').select('slug,tipo,seccion,pais,titulo,bajada,portada_url,nivel_acceso,anticipado_hasta,publicado_at').eq('publicado', true).order('publicado_at', { ascending: false }).limit(60); }).then(function (r) {
+    cliente().then(function (sb) { return sb.from('contenidos').select('slug,tipo,seccion,pais,titulo,bajada,portada_url,nivel_acceso,anticipado_hasta,publicado_at').eq('publicado', true).lte('publicado_at', new Date().toISOString()).order('publicado_at', { ascending: false }).limit(60); }).then(function (r) {
       var cs = r.data || [];
       Array.prototype.forEach.call(slots, function (s) {
         s.setAttribute('data-ok', '1');
@@ -297,7 +300,7 @@
     var slug = (location.pathname.split('/')[2] || '').toLowerCase();
     s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'cargando…' }));
     cliente().then(function (sb) {
-      if (!slug) return sb.from('contenidos').select('slug,tipo,seccion,titulo,bajada,portada_url,nivel_acceso,anticipado_hasta').eq('publicado', true).order('publicado_at', { ascending: false }).limit(60).then(function (r) {
+      if (!slug) return sb.from('contenidos').select('slug,tipo,seccion,titulo,bajada,portada_url,nivel_acceso,anticipado_hasta').eq('publicado', true).lte('publicado_at', new Date().toISOString()).order('publicado_at', { ascending: false }).limit(60).then(function (r) {
         s.innerHTML = ''; s.appendChild(cab('', 'members club', 'notas del club', 'todo lo que se publicó para el club. cada nota dice para qué plan es.'));
         s.appendChild((r.data || []).length ? el('div', { 'class': 'mc-tarjetas' }, r.data.map(tarjeta)) : el('p', { 'class': 'exh-vacio', text: 'todavía no hay notas publicadas.' }));
       });
@@ -312,7 +315,14 @@
           var b = rb.data;
           if (b && b.cuerpo != null) {
             String(b.cuerpo).split(/\n{2,}/).forEach(function (par) { if (par.trim()) cuerpo.appendChild(el('p', { text: par.trim() })); });
-            (Array.isArray(b.galeria) ? b.galeria : []).forEach(function (g) { if (seguro(g.url)) cuerpo.appendChild(el('figure', null, [el('img', { src: g.url, alt: g.alt || '', loading: 'lazy', style: 'width:100%' }), g.credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + g.credito }) : null])); });
+            (b.datos && Array.isArray(b.datos.ficha) ? [b.datos.ficha] : []).forEach(function (fi) { if (fi.length) cuerpo.appendChild(el('dl', { 'class': 'mc-ficha' }, fi.map(function (x) { return el('div', null, [el('dt', { text: x.t || '' }), el('dd', { text: x.v || '' })]); }))); });
+            (Array.isArray(b.galeria) ? b.galeria : []).forEach(function (g) {
+              if (!seguro(g.url) && !g.ruta) return;
+              var im = el('img', { src: seguro(g.url), alt: g.alt || '', loading: 'lazy', style: 'width:100%' });
+              cuerpo.appendChild(el('figure', null, [im, g.credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + g.credito }) : null]));
+              // las imágenes de contenido exclusivo son privadas: se piden con un enlace que vence en una hora
+              if (g.ruta) sb.storage.from('exclusivo').createSignedUrl(g.ruta, 3600).then(function (rs) { if (rs.data) im.src = rs.data.signedUrl; });
+            });
             (Array.isArray(b.descargas) ? b.descargas : []).forEach(function (d) {
               var a = el('a', { 'class': 'exh-btn sec', href: '#', text: 'descargar ' + (d.nombre || 'archivo'), style: 'margin:6px 8px 6px 0' });
               a.addEventListener('click', function (ev) { ev.preventDefault(); sb.storage.from('exclusivo').createSignedUrl(d.ruta, 120).then(function (rs) { if (rs.data) location.href = rs.data.signedUrl; else a.textContent = 'esta descarga no está disponible para tu plan'; }); });
@@ -384,7 +394,7 @@
           el('label', null, ['precio fundador mensual (ars)', el('input', { type: 'number', min: '0', step: '1', name: 'pf', value: p.precio_fundador_mensual == null ? '' : p.precio_fundador_mensual })]),
           el('label', null, ['lugares fundadores', el('input', { type: 'number', min: '0', step: '1', name: 'cf', value: p.cupos_fundador })]),
           el('label', null, ['beneficios (uno por línea)', el('textarea', { name: 'bn' }, [(p.beneficios || []).join('\n')])]),
-          chk('ac', '1', 'plan a la venta', p.activo),
+          chk('ac', '1', 'mostrar este plan en la página (no habilita la compra)', p.activo),
           el('button', { type: 'submit', 'class': 'cu-btn', text: 'guardar ' + p.nombre.toLowerCase() })]);
         f.onsubmit = function (ev) {
           ev.preventDefault(); var g = function (n) { return f.querySelector('[name="' + n + '"]').value; };
@@ -410,7 +420,7 @@
   function adminContenidos(s, sb) {
     var b = s.appendChild(bloque('contenidos', []));
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
-    function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); }
+    function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
     var j = document.createElement('script'); j.src = '/panel.js?v=20261230a'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };

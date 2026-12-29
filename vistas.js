@@ -308,6 +308,12 @@
       juego.appendChild(el('p', { 'class': 'qz-res', text: qz.bien + ' de ' + n + ' · ' + msj }));
       juego.appendChild(el('div', { 'class': 'qz-acc' }, [
         el('button', { type: 'button', 'class': 'qz-btn', text: 'jugar de nuevo', on: { click: function () { empezar(q.k); } } }),
+        el('button', { type: 'button', 'class': 'qz-btn sec', text: 'compartir', on: { click: function (ev) {
+          // comparte el resultado con el menú del teléfono; si no hay, lo copia
+          var b = ev.currentTarget, url = location.origin + '/quizz/' + q.k, txt = 'hice ' + qz.bien + ' de ' + n + ' en el quizz de ' + q.nom + ' de Asia by Sele';
+          if (navigator.share) return navigator.share({ title: 'Asia by Sele', text: txt, url: url }).catch(function () {});
+          (navigator.clipboard ? navigator.clipboard.writeText(txt + ': ' + url) : Promise.reject()).then(function () { b.textContent = 'copiado'; }, function () { b.textContent = 'no se pudo copiar'; });
+        } } }),
         el('button', { type: 'button', 'class': 'qz-btn sec', text: 'elegir otro tema', on: { click: function () { if (window.__seleNavegar) window.__seleNavegar('/quizz'); else juego.hidden = true; } } })]));
       var nota = el('p', { 'class': 'qz-guardado', 'aria-live': 'polite' });
       juego.appendChild(nota);
@@ -507,7 +513,7 @@
       html.setAttribute('data-vista', vista);
       filtrarCategoria(r);
       if (vista === 'articulo') renderArticulo(r);
-      else document.title = vista === 'inicio' ? TITULO : VISTAS[vista].nom.charAt(0).toUpperCase() + VISTAS[vista].nom.slice(1) + ' · Asia by Sele';
+      else document.title = vista === 'inicio' ? TITULO : VISTAS[vista].nom.charAt(0).toUpperCase() + VISTAS[vista].nom.slice(1).replace('del sur', 'del Sur') + ' · Asia by Sele';
       volver.querySelector('.vv-nom').textContent = vista === 'articulo' ? 'artículo' : VISTAS[vista].nom;
       marcarMenu(vista); ubicarVolver();
       if (vista === 'quizz') { armarQuizz(); if (r.quiz && QUIZZES.some(function (q) { return q.k === r.quiz; })) { if (qz.tema !== r.quiz) empezar(r.quiz, true); } else if (juego) { juego.hidden = true; qz.tema = null; Array.prototype.forEach.call(cont.querySelectorAll('.qz-tema'), function (b) { b.setAttribute('aria-pressed', 'false'); }); } }

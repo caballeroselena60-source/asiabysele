@@ -140,7 +140,7 @@
     var cont = el('div', { 'class': 'mc-tarjetas' }, [el('p', { 'class': 'exh-vacio', text: 'cargando…' })]);
     s.appendChild(cont);
     cliente().then(function (sb) {
-      return sb.from('contenidos').select('slug,tipo,titulo,bajada,portada_url,portada_credito,nivel_acceso,anticipado_hasta,publicado_at').eq('publicado', true).in('tipo', sala.tipos).order('publicado_at', { ascending: false }).limit(60);
+      return sb.from('contenidos').select('slug,tipo,titulo,bajada,portada_url,portada_credito,nivel_acceso,anticipado_hasta,publicado_at').eq('publicado', true).lte('publicado_at', new Date().toISOString()).in('tipo', sala.tipos).order('publicado_at', { ascending: false }).limit(60);
     }).then(function (r) {
       cont.innerHTML = '';
       var cs = (r && r.data) || [];

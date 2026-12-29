@@ -10,7 +10,7 @@
   if (window.__seleCuenta) return;
   var SB_URL = 'https://kjnvcwpqegoqtjfawrks.supabase.co';
   var SB_KEY = 'sb_publishable_NuGSm2WIHENHHwGiKyS0-w_-sJitW5c';
-  var SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  var SB_LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0'; // versión fija: una actualización ajena no puede romper el ingreso
   var CLAVE_SESION = 'sb-kjnvcwpqegoqtjfawrks-auth-token';
   var html = document.documentElement;
   var PREFS = [['novedades', 'últimas novedades'], ['moda', 'tendencias de moda'], ['musica', 'lanzamientos de k-pop, j-pop y c-pop'], ['dramas_anime', 'estrenos de dramas y anime'], ['eventos', 'eventos y actividades'], ['tiendas_ar', 'tiendas asiáticas en argentina']];

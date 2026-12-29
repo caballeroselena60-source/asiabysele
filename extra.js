@@ -70,5 +70,6 @@
     js('/exhibicion.js');
   }
   js('/membresia.js'); // las cuentas y el club funcionan con cualquiera de los dos diseños
+  js('/visitor.js'); // votación, eventos del panel y guardar artículos
   js('/etapa2.js'); // radar, style generator, the asian edit, museo digital y atelier
 } catch (e) {} })();

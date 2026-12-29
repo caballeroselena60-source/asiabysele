@@ -18,7 +18,7 @@ html.exh :is(h3,h4){letter-spacing:-.012em !important;line-height:1.06 !importan
 html.exh section[id] h2{color:var(--exh-borgona) !important}
 html.exh .portada .portada-club h2{color:var(--exh-marfil) !important}
 html.exh :is(h1,h2,h3) :is(i,em){font-style:italic}
-html.exh :is(p,h1,h2,h3,h4,li,dt,dd,summary,legend,label,figcaption,td,th,.exh-oracion)::first-letter{text-transform:uppercase}
+html.exh :is(p,h1,h2,h3,h4,li,dt,dd,summary,legend,label,figcaption,th,.exh-oracion)::first-letter{text-transform:uppercase}
 html.exh [style*="Dancing Script"],html.exh [style*="M PLUS Rounded"]{font-family:var(--exh-sans) !important;font-size:15px !important;font-weight:500 !important;line-height:1.4 !important;color:var(--exh-borgona) !important}
 html.exh ::selection{background:var(--exh-borgona);color:var(--exh-marfil)}
 html.exh a{text-underline-offset:3px;text-decoration-thickness:.5px}
@@ -397,3 +397,23 @@ html.exh #quiz button{font-weight:500 !important}
   .portada-26{left:-4%}
   html.exh .pc-portada{align-items:stretch;text-align:left}
 }
+/* el rótulo de capítulo repetía el título de la sección que viene abajo; las mariposas eran del diseño anterior */
+html.exh #root .capitulo{display:none}
+html.exh #root svg[class*="mariposa"],html.exh #root section[id] svg[aria-hidden="true"][style*="position: absolute"],html.exh #root section[id] span[aria-hidden="true"][style*="position: absolute"]{display:none}
+html.exh .pc-facts span::first-letter{text-transform:uppercase}
+html.exh .vista-volver :is(.vv-sep,.vv-nom){display:inline !important}
+html.exh #root span[style*="min-width: 110px"]{flex:0 0 170px !important;min-width:0 !important;padding:2px 0 0 !important;text-align:left !important;font-weight:500 !important;color:var(--exh-borgona) !important;background:transparent !important}
+@media (max-width:800px){.portada-26{bottom:22%}html.exh #root span[style*="min-width: 110px"]{flex:1 1 100% !important}}
+
+/* ---------- votación, ficha de datos ---------- */
+.vt{display:grid;gap:18px;max-width:760px}.vt h3{margin:0;font-size:34px}
+.vt-ops{display:grid;gap:10px}
+.vt-op{position:relative;display:flex;justify-content:space-between;gap:20px;align-items:center;min-height:52px;padding:0 16px;border:1px solid var(--exh-carbon);background:transparent;font:400 16px var(--exh-sans);color:var(--exh-carbon);text-align:left}
+button.vt-op{cursor:pointer}button.vt-op:hover{border-color:var(--exh-borgona-2);color:var(--exh-borgona-2)}
+.vt-op i{position:absolute;left:0;bottom:0;height:3px;background:var(--exh-borgona)}.vt-op.mio{font-weight:500;color:var(--exh-borgona)}
+.mc-ficha{margin:0 0 28px;border-top:1px solid var(--exh-carbon)}
+.mc-ficha>div{display:grid;grid-template-columns:minmax(110px,1fr) 2fr;gap:16px;padding:10px 0;border-bottom:1px solid var(--exh-linea)}.mc-ficha dt{color:var(--exh-taupe)}.mc-ficha dd{margin:0}
+html.exh .vista-volver .vv-nom{text-transform:none}
+html.exh .pn-grupo>legend{font-family:var(--exh-serif) !important;font-size:28px !important}
+html.exh .pais-cap .pc-nav a{padding-left:0 !important;padding-right:0 !important}
+@media (max-width:800px){.portada-h{padding-top:.16em}}

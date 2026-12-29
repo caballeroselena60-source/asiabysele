@@ -240,8 +240,8 @@
   }
 
   /* ---------- escritura: nombres propios y comienzo de oración en mayúscula ---------- */
-  var PROPIOS = 'corea,japón,china,argentina,asia,seúl,tokio,kioto,osaka,shanghái,beijing,pekín,hong kong,harajuku,shibuya,seongsu,hongdae,buenos aires,palermo,belgrano,villa crespo,musinsa,zozotown,olive young,amazon,douyin,tiktok,instagram,netflix,youtube,spotify,billboard,mercado pago,shiseido,romand,peripera,colorgram,lacka,torriden,illiyoon,aestura,medicube,mao geping,uniqlo,gucci,chanel,dior,prada,vogue,jung kook,jimin,jin,suga,j-hope,rm,jennie,rosé,lisa,jisoo,wonyoung,karina,blackpink,seventeen,stray kids,twice,aespa,enhypen,le sserafim,jay park,bts,txt,ive,gs25,k-pop,j-pop,c-pop,k-beauty,j-beauty,c-beauty,k-drama,k-dramas,c-drama,c-dramas,j-drama,j-dramas,selena,sele,gmail,wikimedia commons,arirang'.split(',');
-  var SIGLAS = { rm: 'RM', bts: 'BTS', txt: 'TXT', ive: 'IVE', gs25: 'GS25', 'j-hope': 'j-hope', aespa: 'aespa', tiktok: 'TikTok', youtube: 'YouTube' };
+  var PROPIOS = 'corea del sur,insider,visitor,icon,members club,the asian edit,idol closet,beauty library,disney,crunchyroll,bangkok,pinamar,constitución,yesstyle,stylevana,cosrx,missha,innisfree,numbuzin,fenty beauty,huda beauty,estée lauder,sk-ii,skinceuticals,bottega veneta,kim seon ho,suzy,iu,jyp,lngshot,corea,japón,china,argentina,asia,seúl,tokio,kioto,osaka,shanghái,beijing,pekín,hong kong,harajuku,shibuya,seongsu,hongdae,buenos aires,palermo,belgrano,villa crespo,musinsa,zozotown,olive young,amazon,douyin,tiktok,instagram,netflix,youtube,spotify,billboard,mercado pago,shiseido,romand,peripera,colorgram,lacka,torriden,illiyoon,aestura,medicube,mao geping,uniqlo,gucci,chanel,dior,prada,vogue,jung kook,jimin,jin,suga,j-hope,rm,jennie,rosé,lisa,jisoo,wonyoung,karina,blackpink,seventeen,stray kids,twice,aespa,enhypen,le sserafim,jay park,bts,txt,ive,gs25,k-pop,j-pop,c-pop,k-beauty,j-beauty,c-beauty,k-drama,k-dramas,c-drama,c-dramas,j-drama,j-dramas,selena,sele,gmail,wikimedia commons,arirang'.split(',');
+  var SIGLAS = { rm: 'RM', bts: 'BTS', txt: 'TXT', ive: 'IVE', gs25: 'GS25', 'corea del sur': 'Corea del Sur', 'sk-ii': 'SK-II', skinceuticals: 'SkinCeuticals', yesstyle: 'YesStyle', iu: 'IU', jyp: 'JYP', lngshot: 'LNGSHOT', enhypen: 'ENHYPEN', cosrx: 'COSRX', 'j-hope': 'j-hope', aespa: 'aespa', tiktok: 'TikTok', youtube: 'YouTube' };
   var reProp = new RegExp('(^|[^\\wáéíóúñü@./#-])(' + PROPIOS.sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?![\\wáéíóúñü@-]|\\.[a-z])', 'g');
   function mayus(w) { return SIGLAS[w] || w.replace(/(^|[\s-])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
   function oracion(t) {
@@ -258,12 +258,12 @@
     reAdorno.lastIndex = 0;
     return t.replace(/\.˚/g, '').replace(reAdorno, '$1').replace(/ {2,}/g, ' ').replace(/\s+$/, function (m) { return m.charAt(0); });
   }
-  var BOTON = 'button,label,.chip,.exh-btn,.cu-btn,.qz-btn,.qz-tema,.vista-volver,.exh-ir,.pc-nav a,.pc-mas,.art-link,.mc-incluye,.mc-pronto,.mc-aviso,a[style*="inline-flex"],a[style*="inline-block"],span[style*="padding"]';
+  var BOTON = 'button,label,.chip,.exh-btn,.cu-btn,.qz-btn,.qz-tema,.vista-volver,.exh-ir,.pc-nav a,.pc-mas,.art-link,.mc-incluye,.mc-pronto,.mc-aviso,.vv-nom,.exh-fuente,a[style*="padding"],span[style*="padding"],span[style*="Fraunces"]';
   function pieza(nodo) {
     var p = nodo.parentElement, b = p.closest(BOTON), t = oracion(limpio(nodo.data, !!p.closest('button')));
     // la primera letra de cada botón y de cada campo va en mayúscula (salvo nombres que se escriben en minúscula)
     if (b && !nodo.previousSibling && !/^\s*(aespa|j-hope|https?:|\S+@)/.test(t)) t = t.replace(/^(\s*)([a-záéíóúñ])/, function (m, a, c) { return a + c.toUpperCase(); });
-    return t;
+    return t.replace(/^(\s*)fuente(s?):/, '$1Fuente$2:');
   }
   var NO = 'script,style,textarea,select,code,.mc-cuerpo,.pn-form,.mc-tabla,.mc-tarjeta,[data-crudo]';
   function escribir(raiz) {
