@@ -128,13 +128,13 @@
     function poner(n) { caja.insertBefore(n, antes); return n; }
     // vuelta de mercado pago: solo informamos, no activamos nada
     if (/[?&]pago=volviste/.test(location.search)) poner(el('p', { 'class': 'mc-aviso ok', role: 'status', text: 'volviste de mercado pago. tu membresía se activa sola cuando mercado pago nos confirma el pago (suele tardar unos minutos). si ves "esperando confirmación", es eso.' }));
+    var adm = caja.insertBefore(el('div', { hidden: true }), caja.querySelector('.cu-lead, h2').nextSibling); // primero, para que la administradora no tenga que buscarlo
     var memb = poner(el('div', { 'class': 'cu-bloque mc-bloque' }, [el('h3', { text: 'mi membresía' }), el('p', { 'class': 'cu-nota', text: 'cargando…' })]));
     var club = poner(el('form', { 'class': 'cu-bloque mc-bloque mc-form', novalidate: true }, [el('h3', { text: 'mi perfil del club' }), el('p', { 'class': 'cu-nota', text: 'cargando…' })]));
     var favs = poner(el('div', { 'class': 'cu-bloque mc-bloque' }, [el('h3', { text: 'favoritos y colecciones' }), el('p', { 'class': 'cu-nota', text: 'cargando…' })]));
     var hist = poner(el('div', { 'class': 'cu-bloque mc-bloque' }, [el('h3', { text: 'lo último que leíste' })]));
     var nov = poner(el('div', { 'class': 'cu-bloque mc-bloque' }, [el('h3', { text: 'novedades para miembros' })]));
     var pag = poner(el('div', { 'class': 'cu-bloque mc-bloque' }, [el('h3', { text: 'historial de pagos' })]));
-    var adm = poner(el('div', { hidden: true }));
     var borrar = poner(el('form', { 'class': 'cu-bloque mc-bloque mc-form', novalidate: true }, [el('h3', { text: 'borrar mi cuenta' }),
       el('p', { 'class': 'cu-nota', text: 'se borran tu cuenta, tu perfil, tus favoritos, tus resultados y tus mails guardados. no se puede deshacer. si tenés un plan pago activo, primero cancelalo.' }),
       el('label', null, ['escribí BORRAR para confirmar', el('input', { name: 'confirmar', autocomplete: 'off' })]),
@@ -350,8 +350,9 @@
     var s = seccion('panel-admin', 'panel de administración'); if (!s) return;
     s.innerHTML = ''; s.appendChild(cab('', 'asia by sele · administración', 'panel'));
     esAdmin().then(function (ok) {
+      if (!ok && !sesion()) { s.appendChild(el('p', { 'class': 'exh-vacio', text: 'para abrir el panel, iniciá sesión con la cuenta de administración en este mismo navegador. después volvé a esta página.' })); s.appendChild(el('a', { href: '/ingresar', 'class': 'cu-btn', text: 'iniciar sesión' })); return; }
       if (!ok) { s.appendChild(el('p', { 'class': 'exh-vacio' }, ['esta página es solo para la administración del sitio. ', el('a', { href: '/cuenta', text: 'ir a mi cuenta' }), '.'])); return; }
-      conSesion().then(function (x) { adminResumen(s, x.sb); adminMiembros(s, x.sb); adminPlanes(s, x.sb); adminContenidos(s, x.sb); adminNovedades(s, x.sb); adminWebhooks(s, x.sb); });
+      conSesion().then(function (x) { adminContenidos(s, x.sb); adminResumen(s, x.sb); adminMiembros(s, x.sb); adminPlanes(s, x.sb); adminNovedades(s, x.sb); adminWebhooks(s, x.sb); });
     });
   }
   function adminResumen(s, sb) {
