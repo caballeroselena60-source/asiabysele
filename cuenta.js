@@ -1,7 +1,7 @@
 /* cuenta.js · cuentas y suscripción de Asia by Sele (Supabase)
    - registro, inicio de sesión, recuperación y cambio de contraseña, cierre de sesión
    - perfil con datos, preferencias de mails y resultados del QUIZZ
-   - suscripción gratuita al newsletter (con o sin cuenta). sin cobros ni planes pagos.
+   - suscripción gratuita al newsletter (con o sin cuenta). los planes pagos (members club) viven en membresia.js.
    Seguridad: las contraseñas las guarda Supabase cifradas; esta web solo usa la clave
    pública (publishable), pensada para ir en el navegador. Lo que cada persona puede ver o
    cambiar lo deciden las reglas (RLS) de la base de datos. */
@@ -151,7 +151,7 @@
     if (recuperando) return pintarNuevaClave();
     if (sesion) return pintarPerfil();
     if (modo === 'recuperar') return pintarRecuperar();
-    encabezado(cajaCuenta, 'mi cuenta ✧ gratis', modo === 'registro' ? 'creá tu cuenta' : 'iniciá sesión', 'con tu cuenta guardás tus resultados del quizz y manejás qué mails querés recibir. es gratis: no hay planes pagos.');
+    encabezado(cajaCuenta, 'mi cuenta ✧ gratis', modo === 'registro' ? 'creá tu cuenta' : 'iniciá sesión', 'con tu cuenta guardás tus resultados del quizz y manejás qué mails querés recibir. crear la cuenta es gratis.');
     var tabs = el('div', { 'class': 'cu-tabs', role: 'tablist', 'aria-label': 'iniciar sesión o registrarse' }, [
       el('button', { type: 'button', role: 'tab', 'class': 'cu-tab', 'aria-selected': modo !== 'registro' ? 'true' : 'false', text: 'iniciar sesión', on: { click: function () { modo = 'ingresar'; pintar(); } } }),
       el('button', { type: 'button', role: 'tab', 'class': 'cu-tab', 'aria-selected': modo === 'registro' ? 'true' : 'false', text: 'registrarse', on: { click: function () { modo = 'registro'; pintar(); } } })]);
@@ -251,7 +251,7 @@
   /* ---------- perfil ---------- */
   function pintarPerfil() {
     var u = sesion.user || {}, md = u.user_metadata || {};
-    encabezado(cajaCuenta, 'mi perfil', 'hola, ' + ((perfil && perfil.nombre) || md.nombre || '') + ' ♡', 'tu cuenta gratuita de asia by sele. desde acá manejás tus datos y qué mails querés recibir.');
+    encabezado(cajaCuenta, 'mi perfil', 'hola, ' + ((perfil && perfil.nombre) || md.nombre || '') + ' ♡', 'tu cuenta de asia by sele. desde acá manejás tus datos, tu membresía y qué mails querés recibir.');
     var datos = el('form', { 'class': 'cu-bloque cu-form', novalidate: true }, [
       el('h3', { text: 'mis datos' }),
       el('div', { 'class': 'cu-fila' }, [campo('pf-nombre', 'nombre', 'text', { ac: 'given-name', max: 80 }), campo('pf-apellido', 'apellido', 'text', { ac: 'family-name', max: 80 })]),
@@ -264,6 +264,7 @@
       cliente().then(function (sb) { return sb.auth.signOut(); }).then(function () { sesion = null; perfil = null; html.classList.remove('con-sesion'); modo = 'ingresar'; pintar(); msj(cajaCuenta, 'ok', 'cerraste sesión. ¡hasta pronto!'); });
     } } });
     [datos, subs, res, salir].forEach(function (x) { cajaCuenta.appendChild(x); });
+    try { window.dispatchEvent(new CustomEvent('sele:perfil', { detail: { caja: cajaCuenta, antes: salir, user: u } })); } catch (e) {}
     cliente().then(function (sb) {
       // datos
       sb.from('perfiles').select('nombre,apellido').eq('id', u.id).maybeSingle().then(function (r) {
@@ -357,6 +358,9 @@
 
   /* ---------- para el QUIZZ ---------- */
   window.__seleCuenta = {
+    cliente: cliente,
+    sesion: function () { return sesion; },
+    repintar: function () { pintar(); },
     guardarQuiz: function (quiz, correctas, total) {
       var hay = false; try { hay = !!localStorage.getItem(CLAVE_SESION); } catch (e) {}
       if (!hay && !sesion) return Promise.resolve('sin-sesion');
