@@ -354,7 +354,10 @@
   function ubicarVolver() {
     var h = document.querySelector('header[aria-label="Encabezado"]');
     var b = h ? h.getBoundingClientRect().bottom : 64;
-    html.style.setProperty('--alto-menu', Math.round(b) + 'px');
+    b = Math.round(b); html.style.setProperty('--alto-nav', b + 'px');
+    // en la identidad nueva el camino "inicio · sección" ocupa su propia línea arriba de cada página
+    if (html.classList.contains('exh') && html.getAttribute('data-vista') !== 'inicio') b += 28;
+    html.style.setProperty('--alto-menu', b + 'px');
   }
 
   /* ---------- el ruteo: cada sección, categoría, artículo y quizz tiene su propia dirección ---------- */

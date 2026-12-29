@@ -66,7 +66,7 @@
   document.head.appendChild(l);
   if (!clasico) {
     var h = document.documentElement; h.classList.add('exh');
-    setTimeout(function () { h.classList.add('exh-lista'); }, 2500); // por si exhibicion.js no llega a cargar
+    setTimeout(function () { h.classList.add('exh-listo'); }, 2500); // por si exhibicion.js no llega a cargar
     js('/exhibicion.js');
   }
   js('/membresia.js'); // las cuentas y el club funcionan con cualquiera de los dos diseños

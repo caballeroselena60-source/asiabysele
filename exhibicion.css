@@ -5,16 +5,18 @@
    todo va bajo html.exh: si se carga con ?clasico, nada de esto aplica (salvo las piezas nuevas). */
 :root{--exh-marfil:#F3F0E8;--exh-papel:#F3F0E8;--exh-carbon:#252323;--exh-borgona:#75002D;--exh-borgona-2:#A50050;--exh-rosa:#D995B0;--exh-oliva:#A49D32;--exh-plata:#CFC9BD;--exh-taupe:#5B5654;--exh-metal:#8A847C;--exh-linea:rgba(37,35,35,.22);--exh-serif:'Libre Caslon Condensed','Bodoni 72',Didot,Georgia,serif;--exh-sans:Figtree,'Avenir Next',Avenir,system-ui,sans-serif;--exh-m:clamp(18px,4.4vw,72px)}
 
-html.exh:not(.exh-lista) #root{opacity:0}
+html.exh:not(.exh-listo) #root{opacity:0}
 html.exh #root{transition:opacity .3s ease}
 @media (prefers-reduced-motion:reduce){html.exh #root{transition:none}}
 
 /* ---------- base ---------- */
 html.exh body{background:var(--exh-marfil) !important;color:var(--exh-carbon);font-size:17px;line-height:1.6;color-scheme:light}
 html.exh body *:not([style*="Noto"]){font-family:var(--exh-sans) !important}
-html.exh :is(h1,h2,h3,h4,.nv-logo,.exh-serif,.ft-logo,[style*="Fraunces"],[style*="Libre Caslon"]):not([style*="Noto"]),html.exh :is(h1,h2,h3,h4) *:not([style*="Noto"]),html.exh :is(.exh-cifras dt,.mc-precio,.exh-num,.exh-vacio,.cifra,.pc-lead,.portada-26,.nv-it strong,.qz-res,.qz-p){font-family:var(--exh-serif) !important;font-weight:400 !important}
+html.exh :is(h1,h2,h3,h4,.nv-logo,.exh-serif,.ft-logo,.ft-logo i,.portada-otros a,[style*="Fraunces"],[style*="Libre Caslon"]):not([style*="Noto"]),html.exh :is(h1,h2,h3,h4) *:not([style*="Noto"]),html.exh :is(.exh-cifras dt,.mc-precio,.exh-num,.exh-vacio,.cifra,.pc-lead,.portada-26,.nv-it strong,.qz-res,.qz-p){font-family:var(--exh-serif) !important;font-weight:400 !important}
 html.exh :is(h1,h2){letter-spacing:-.035em !important;line-height:.9 !important;text-wrap:balance}
 html.exh :is(h3,h4){letter-spacing:-.012em !important;line-height:1.06 !important}
+html.exh section[id] h2{color:var(--exh-borgona) !important}
+html.exh section.portada-club h2{color:var(--exh-marfil) !important}
 html.exh :is(h1,h2,h3) :is(i,em){font-style:italic}
 html.exh :is(p,h1,h2,h3,h4,li,dt,dd,summary,legend,label,figcaption,td,th,.exh-oracion)::first-letter{text-transform:uppercase}
 html.exh [style*="Dancing Script"],html.exh [style*="M PLUS Rounded"]{font-family:var(--exh-sans) !important;font-size:15px !important;font-weight:500 !important;line-height:1.4 !important;color:var(--exh-borgona) !important}
@@ -58,7 +60,7 @@ html.exh .nv-link{flex:none;height:46px;padding:0;border-radius:0;background:tra
 html.exh .nv-link::after{display:none}
 html.exh .nv-link:hover{color:var(--exh-borgona-2)}
 html.exh .nv-link.vista-activa{color:var(--exh-borgona) !important;box-shadow:inset 0 -2px var(--exh-borgona) !important}
-html.exh .exh-mas{grid-column:3;grid-row:2;justify-self:end;margin-top:10px;position:relative}
+html.exh .exh-mas{z-index:2;grid-column:3;grid-row:2;justify-self:end;margin-top:10px;position:relative}
 html.exh .exh-mas .nv-link{background:var(--exh-marfil);padding-left:20px;height:46px}
 html.exh .nv-menu{border-radius:0;background:var(--exh-marfil);border:1px solid var(--exh-carbon);box-shadow:none;width:320px;left:auto;right:0;transform:none;padding:4px 20px;top:100%;max-height:calc(100svh - 130px);overflow-y:auto}
 html.exh .nv-menu a{border-radius:0;padding:12px 0;color:var(--exh-carbon)}
@@ -77,6 +79,14 @@ html.exh .nv-it small{font-size:14px;color:var(--exh-taupe)}
 
 html.exh .vista-volver{border-radius:0 !important;background:var(--exh-marfil) !important;border:0 !important;border-bottom:1px solid var(--exh-carbon) !important;box-shadow:none !important;color:var(--exh-carbon) !important;font-size:15px !important;padding:0 2px !important;font-weight:500}
 html.exh .vista-volver:hover,html.exh .vista-volver:focus-visible{color:var(--exh-borgona-2) !important}
+
+/* el camino "inicio · sección" queda arriba de cada página, sin flotar sobre el texto; el botón redondo repetido se quita (están el logo, Home y este camino) */
+html.exh .vista-volver{position:absolute !important;left:var(--exh-m) !important;top:calc(var(--alto-nav,120px) + 4px);bottom:auto !important;height:40px !important;border-bottom:0 !important;background:transparent !important;font-size:14px !important;color:var(--exh-taupe) !important;transition:none !important}
+html.exh #root a[aria-label="Volver al inicio"]{display:none !important}
+html.exh .cap-n{display:none}
+html.exh #root [style*="font-weight: 7"],html.exh #root [style*="font-weight: 8"]{font-weight:500 !important}
+html.exh #root button{border-width:1px !important}
+html.exh #quiz>div{padding-left:0 !important;padding-right:0 !important}
 
 /* ---------- enlaces y botones ---------- */
 .exh-ir{display:inline-flex;gap:28px;justify-content:space-between;align-items:center;min-height:44px;border-bottom:1px solid currentColor;font:500 15px var(--exh-sans);color:inherit;text-decoration:none}
@@ -145,7 +155,7 @@ html.exh .portada-h{line-height:.86 !important}
   .portada-h{font-size:21.5vw;margin-bottom:-.12em;padding-top:0}
   .portada-h .b{margin-left:.7em}.portada-h .c{margin-left:0}
   .portada-foto{margin-left:14%}
-  .portada-26{left:-19%;font-size:40vw}
+  .portada-26{left:-12%;font-size:36vw}
   .portada-hero .portada-k{margin-top:36px}.portada-txt{margin-top:0}
   .ultimo-lead,.ultimo-lista{margin-top:36px}.cifra{font-size:38vw}
   .portada-ultimo>.exh-k{margin-top:14px}
@@ -247,6 +257,12 @@ html.exh #quizz .qz-op{border:1px solid var(--exh-carbon);background:transparent
 html.exh #quizz .qz-op.bien{background:#E1E6CF;border-color:#5C6B2A;color:#2F3813}html.exh #quizz .qz-op.mal{background:#F0D9DF;border-color:var(--exh-borgona);color:#5B0022}
 html.exh #quizz .qz-exp{background:transparent;border-left:3px solid var(--exh-borgona);border-radius:0;font-size:16px;color:var(--exh-carbon)}
 html.exh #quizz .qz-res{font-size:clamp(44px,6vw,96px);line-height:.95;color:var(--exh-borgona)}
+html.exh .cu-campo{font-size:15px;font-weight:500;color:var(--exh-carbon)}
+html.exh .cu-campo input{border:1px solid var(--exh-metal);background:transparent}
+html.exh .cu-campo input[aria-invalid="true"]{border-color:var(--exh-borgona-2);background:transparent}
+html.exh .cu-tabs{gap:26px;padding:0;background:transparent;border-bottom:1px solid var(--exh-linea);align-self:stretch}
+html.exh .cu-tab{padding:0;font-size:16px;font-weight:400}
+html.exh .cu-tab[aria-selected="true"]{background:transparent;color:var(--exh-borgona);font-weight:500;box-shadow:inset 0 -3px var(--exh-borgona)}
 html.exh .cu-bloque{padding:28px 0 !important;border-top:1px solid var(--exh-carbon) !important}
 html.exh .cu-bloque h3{font-size:34px;color:var(--exh-carbon)}
 html.exh .cu-nota{font-size:14px;color:var(--exh-taupe)}

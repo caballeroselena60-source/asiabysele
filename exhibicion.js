@@ -67,17 +67,21 @@
         return a ? 'rgba(' + o.join(',') + a + ')' : 'rgb(' + o.join(',') + ')';
       });
   }
-  // formas: menos redondeces, sin sombras grandes, sin degradés genéricos
+  // los botones con degradé pasan a burgundy liso (va antes de cambiar la paleta, que toca esos mismos colores)
+  function lisos(txt) {
+    return String(txt)
+      .replace(/linear-gradient\(1[26]0deg,\s*#(FF7EB8|FFB3D1|7A2E5C) 0%,\s*#(B07CFF|5B2E86) 100%\)/gi, function (m, a) { return a.toUpperCase() === '7A2E5C' ? 'transparent' : '#75002D'; });
+  }
+  // formas: menos redondeces, sin sombras grandes
   function formas(txt) {
     return String(txt)
-      .replace(/linear-gradient\(1[26]0deg,\s*#(FF7EB8|FFB3D1|7A2E5C) 0%,\s*#(B07CFF|5B2E86) 100%\)/gi, function (m, a) { return a.toUpperCase() === '7A2E5C' ? 'transparent' : '#75002D'; })
       .replace(/border-radius:\s*(999px|[1-9]\d(?:\.\d+)?px)/g, 'border-radius: 0')
       .replace(/box-shadow:\s*(?!none|0 0 0|inset)[^;"}]+/g, 'box-shadow: none');
   }
   function procesarEstilo(st) {
     if (!st || st.__exh || st.id === 'exh-css') return;
     st.__exh = true;
-    try { var t = st.textContent; if (t && t.length < 900000) st.textContent = formas(remap(t)); } catch (e) {}
+    try { var t = st.textContent; if (t && t.length < 900000) st.textContent = formas(remap(lisos(t))); } catch (e) {}
   }
   Array.prototype.forEach.call(document.querySelectorAll('style'), procesarEstilo);
   if ('MutationObserver' in window) new MutationObserver(function (ms) {
@@ -108,7 +112,7 @@
     if (typeof __tpl !== 'string' || !__tpl) return false;
     var t = __tpl, a = t.indexOf('<nav class="nv-links"'), b = a >= 0 ? t.indexOf('</nav>', a) : -1;
     if (a >= 0 && b > a && t.indexOf('exh-nav') < 0) t = t.slice(0, a) + navNuevo() + t.slice(b + 6);
-    t = formas(remap(t));
+    t = formas(remap(lisos(t)));
     // un título por país, con una palabra en cursiva
     t = t.replace('{{cuKr.title}}', '<span class="a">South</span><i class="b">Korea</i>').replace('{{cuJp.title}}', '<i>Japan</i>').replace('{{cuCn.title}}', 'China');
     // sin adornos en los textos (el corazón queda donde marca favoritos)
@@ -246,12 +250,27 @@
       .replace(/([a-záéíóúñü0-9)»%]{2}[.!?…]\s+[«"¿¡(]*)([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); })
       .replace(/^(\s*[¿¡«"]+)([a-záéíóúñ])/, function (m, a, b) { return a + b.toUpperCase(); });
   }
+  // sin adornos: se quitan emojis, banderas, estrellitas y corazones sueltos. el corazón queda solo en los botones de guardar
+  var reAdorno = /[\u{1F000}-\u{1FAFF}\u2600-\u2660\u2662-\u2664\u2666-\u26FF\u2726-\u273F\u2740-\u274B\u2728\u22C6\u02DA\u02D6\u2B50\u2764\uFE0F\u200D\u25B6]|(^|[^\d])°/gu;
+  function limpio(t, boton) {
+    if (!boton) t = t.replace(/\s*[♡♥]/g, '');
+    if (!reAdorno.test(t)) return t;
+    reAdorno.lastIndex = 0;
+    return t.replace(/\.˚/g, '').replace(reAdorno, '$1').replace(/ {2,}/g, ' ').replace(/\s+$/, function (m) { return m.charAt(0); });
+  }
+  var BOTON = 'button,label,.chip,.exh-btn,.cu-btn,.qz-btn,.qz-tema,.vista-volver,.exh-ir';
+  function pieza(nodo) {
+    var p = nodo.parentElement, b = p.closest(BOTON), t = oracion(limpio(nodo.data, !!p.closest('button')));
+    // la primera letra de cada botón y de cada campo va en mayúscula (salvo nombres que se escriben en minúscula)
+    if (b && !nodo.previousSibling && !/^\s*(aespa|j-hope|https?:|\S+@)/.test(t)) t = t.replace(/^(\s*)([a-záéíóúñ])/, function (m, a, c) { return a + c.toUpperCase(); });
+    return t;
+  }
   var NO = 'script,style,textarea,select,code,.mc-cuerpo,.pn-form,.mc-tabla,.mc-tarjeta,[data-crudo]';
   function escribir(raiz) {
-    if (raiz.nodeType === 3) { if (raiz.parentElement && !raiz.parentElement.closest(NO)) { var n = oracion(raiz.data); if (n !== raiz.data) raiz.data = n; } return; }
+    if (raiz.nodeType === 3) { if (raiz.parentElement && !raiz.parentElement.closest(NO)) { var n = pieza(raiz); if (n !== raiz.data) raiz.data = n; } return; }
     if (raiz.nodeType !== 1 || raiz.closest(NO)) return;
     var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), t;
-    while ((t = w.nextNode())) { if (t.data.trim() && !t.parentElement.closest(NO)) { var o = oracion(t.data); if (o !== t.data) t.data = o; } }
+    while ((t = w.nextNode())) { if (t.data.trim() && !t.parentElement.closest(NO)) { var o = pieza(t); if (o !== t.data) t.data = o; } }
   }
   function escritura() {
     escribir(document.body);
@@ -328,7 +347,9 @@
     var d = D(), sec = el('section', { id: 'experiences', 'class': 'exh-vista', 'aria-labelledby': 'ex-t' });
     var cab = cabecera('08', 'fashion experiences', 'experiencias', 'eventos, ferias y lugares para vivir la cultura asiática en argentina. las experiencias exclusivas del members club aparecen acá cuando se confirman.', d.updated);
     cab.querySelector('h2').id = 'ex-t'; sec.appendChild(cab);
-    if ((d.events || []).length) sec.appendChild(bloque('próximos eventos', [lista(d.events, true), el('p', { 'class': 'exh-nota' }, ['todo el calendario está en ', el('a', { href: '/eventos', text: 'eventos' }), '.'])]));
+    var hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    var proximos = (d.events || []).filter(function (e) { return !pasado(e.date, hoy); });
+    if (proximos.length) sec.appendChild(bloque('próximos eventos', [lista(proximos, true), el('p', { 'class': 'exh-nota' }, ['todo el calendario está en ', el('a', { href: '/eventos', text: 'eventos' }), '.'])]));
     if ((d.places || []).length) sec.appendChild(bloque('lugares', [lista(d.places.map(function (p) { return { t: p.name, d: p.what, where: p.where, badge: p.kind, src: p.src, url: p.url }; }), true)]));
     sec.appendChild(bloque('experiencias del club', [slotClub('experiencias')], 'exh-club'));
     return sec;
@@ -344,8 +365,8 @@
   function listo() {
     portada(); escritura(); fotosSuaves();
     if (!armarVistas()) return setTimeout(listo, 200);
-    html.classList.add('exh-lista');
+    html.classList.add('exh-listo');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();
-  setTimeout(function () { html.classList.add('exh-lista'); }, 1500);
+  setTimeout(function () { html.classList.add('exh-listo'); }, 1500);
 })();
