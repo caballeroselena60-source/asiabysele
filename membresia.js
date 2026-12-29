@@ -182,7 +182,6 @@
           el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { 'class': 'exh-k', text: 'países que seguís' })].concat(PAISES.map(function (c) { return chk('paises', c[0], c[1], (p.paises || []).indexOf(c[0]) >= 0); }))),
           el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { 'class': 'exh-k', text: 'intereses' })].concat(INTERESES.map(function (i) { return chk('intereses', i, i, (p.intereses || []).indexOf(i) >= 0); }))),
           el('fieldset', { style: 'border:0;padding:0;margin:0' }, [el('legend', { 'class': 'exh-k', text: 'avisos' }), chk('notif', 'novedades', 'novedades del club', n.novedades !== false), chk('notif', 'eventos', 'eventos de mi calendario', n.eventos !== false)]),
-          chk('sonido', '1', 'activar sonidos de la web (vienen apagados)', !!p.sonido),
           el('button', { type: 'submit', 'class': 'cu-btn', text: 'guardar mi perfil del club' })].forEach(function (k) { club.appendChild(k); });
         archivo.addEventListener('change', function () {
           var f = archivo.files && archivo.files[0]; if (!f) return;
@@ -200,7 +199,7 @@
           var us = club.querySelector('[name="usuario"]').value.trim().toLowerCase();
           if (us && !/^[a-z0-9_.]{3,30}$/.test(us)) return aviso(club, 'error', 'el usuario solo puede tener minúsculas, números, punto o guion bajo (3 a 30).');
           var nn = marcados(club, 'notif');
-          sb.from('perfil_miembro').upsert({ user_id: x.s.user.id, usuario: us || null, paises: marcados(club, 'paises'), intereses: marcados(club, 'intereses'), notificaciones: { novedades: nn.indexOf('novedades') >= 0, eventos: nn.indexOf('eventos') >= 0 }, sonido: !!club.querySelector('[name="sonido"]:checked') })
+          sb.from('perfil_miembro').upsert({ user_id: x.s.user.id, usuario: us || null, paises: marcados(club, 'paises'), intereses: marcados(club, 'intereses'), notificaciones: { novedades: nn.indexOf('novedades') >= 0, eventos: nn.indexOf('eventos') >= 0 } })
             .then(function (rr) { aviso(club, rr.error ? 'error' : 'ok', rr.error ? (/duplicate|unique/i.test(rr.error.message || '') ? 'ese usuario ya está en uso.' : 'no pudimos guardar.') : 'perfil del club guardado ✓'); });
         };
       });
