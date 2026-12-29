@@ -13,6 +13,8 @@ html.exh body{background:var(--exh-marfil) !important;color:var(--exh-carbon)}
 html.exh body *:not([style*="Noto"]){font-family:var(--exh-sans) !important}
 html.exh :is(h1,h2,h3,.hd-logo,.nv-logo,.exh-serif,[style*="Fraunces"],[style*="Libre Caslon"]):not([style*="Noto"]),html.exh :is(h1,h2,h3,.portada-h,.exh-h) *:not([style*="Noto"]){font-family:var(--exh-serif) !important;font-weight:400 !important;letter-spacing:-.005em !important}
 html.exh :is(h1,h2) em{font-style:italic}
+/* la serif con trazos un poco más firmes: se lee mejor en pantalla */
+html.exh :is(h1,h2,h3,.portada-h,.exh-h,.exh-cifras dt,.mc-precio,.nv-logo){font-optical-sizing:none;font-variation-settings:'opsz' 28}
 html.exh section[id] p[style*="Dancing Script"],html.exh aside p[style*="Dancing Script"],html.exh p[style*="Dancing Script"]{font-family:var(--exh-sans) !important;font-size:11px !important;font-weight:500 !important;letter-spacing:.28em !important;text-transform:uppercase;color:var(--exh-borgona) !important}
 html.exh [style*="M PLUS Rounded"]{font-family:var(--exh-serif) !important;font-weight:400 !important}
 html.exh ::selection{background:var(--exh-borgona);color:var(--exh-papel)}
@@ -83,7 +85,7 @@ html[data-vista]:not([data-vista="inicio"]) .portada{display:none !important}
 .portada-foto figcaption a{color:inherit}
 .portada-txt{grid-area:txt;display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,5vw,80px) clamp(22px,5vw,72px)}
 .portada-k{margin:0 0 28px;font:500 11px/1.4 var(--exh-sans);letter-spacing:.3em;text-transform:uppercase;color:var(--exh-borgona)}
-.portada-h{margin:0;font:400 clamp(46px,6.2vw,104px)/.95 var(--exh-serif) !important;letter-spacing:-.02em !important;text-transform:uppercase;color:var(--exh-carbon)}
+.portada-h{margin:0;font:400 clamp(42px,4.7vw,96px)/.98 var(--exh-serif) !important;overflow-wrap:anywhere;letter-spacing:-.02em !important;text-transform:uppercase;color:var(--exh-carbon)}
 .portada-h em{font-style:italic;color:var(--exh-borgona)}
 .portada-intro{margin:28px 0 0;max-width:44ch;font:400 clamp(15px,1.25vw,17px)/1.65 var(--exh-sans);color:#4E4744}
 .portada-acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
