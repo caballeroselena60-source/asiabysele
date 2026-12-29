@@ -1,5 +1,6 @@
-/* exhibicion.js · dirección "luxury digital editorial" de asia by sele (dic 2026)
-   - cambia la paleta lavanda por borgoña, carbón, marfil, plata, taupe y blanco
+/* exhibicion.js · identidad de asia by sele (dic 2026)
+   - lleva los colores viejos a la paleta nueva: marfil, burgundy y carbón
+   - escribe en mayúscula los nombres propios y el comienzo de cada oración
    - arma el menú (si index.html todavía no lo trae), completa la portada editorial con lo último de la semana,
      las cabeceras de cada país y las vistas fashion archive, beauty, entertainment y experiences con los datos de datos.js
    - no borra nada: el contenido, los quizzes, la votación, el calendario y las cuentas siguen igual
@@ -14,9 +15,9 @@
 
   /* ---------- tipografías: una serif de alto contraste y una sans ---------- */
   (function () {
-    if (document.querySelector('link[href*="Bodoni+Moda"]')) return;
+    if (document.querySelector('link[href*="Caslon+Condensed"]')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&display=swap';
+    l.href = 'https://fonts.googleapis.com/css2?family=Figtree:wght@400;500&family=Libre+Caslon+Condensed:ital,wght@0,400;1,400&display=swap';
     document.head.appendChild(l);
   })();
 
@@ -39,18 +40,18 @@
     return [f(p, q, h + 1 / 3), f(p, q, h), f(p, q, h - 1 / 3)].map(function (x) { return Math.round(x * 255); });
   }
   var memo = {};
+  var FIJOS = { '243,240,232': 1, '37,35,35': 1, '117,0,45': 1, '165,0,80': 1, '217,149,176': 1, '164,157,50': 1, '207,201,189': 1, '91,86,84': 1 }; // la paleta nueva no se vuelve a cambiar
   function mapa(r, g, b) {
-    var k = r + ',' + g + ',' + b; if (memo[k]) return memo[k];
+    var k = r + ',' + g + ',' + b; if (FIJOS[k]) return [r, g, b]; if (memo[k]) return memo[k];
     var x = hsl(r, g, b), h = x[0], s = x[1], l = x[2], o;
     var malva = (h >= 235 && h <= 360) || h < 12;
-    if (l > 0.985) o = [251, 248, 242];                                        // blanco → papel marfil
-    else if (s < 0.1) o = rgb(32, Math.min(s, 0.06) + 0.04, l);                // grises → grises cálidos
-    else if (!malva) o = rgb(h, s * 0.4, l);                                   // otros tonos, apagados
-    else if (l >= 0.8) o = rgb(38, Math.min(0.32, 0.12 + s * 0.2), Math.min(0.975, l + 0.01)); // lavandas claras → marfil
-    else if (l <= 0.3) o = rgb(345, 0.08, Math.max(0.09, l * 0.8));           // violetas profundos → carbón
-    else if (l >= 0.55) o = rgb(32, 0.13, l * 0.92);                            // tonos medios claros → metal / plata
-    else if (s > 0.28) o = rgb(350, 0.56, Math.min(0.34, Math.max(0.22, l * 0.8))); // acentos → borgoña
-    else o = rgb(25, 0.1, l);                                                   // apagados → taupe
+    if (l >= 0.86) o = [243, 240, 232];                       // blancos y pasteles → marfil
+    else if (l >= 0.68) o = s < 0.12 || malva ? [207, 201, 189] : [243, 240, 232]; // bordes → línea; pasteles cálidos → marfil
+    else if (s < 0.12) o = l < 0.3 ? [37, 35, 35] : [91, 86, 84]; // grises → carbón o gris cálido
+    else if (l <= 0.3 && s < 0.4) o = [37, 35, 35];           // violetas profundos → carbón
+    else if (malva && s >= 0.4) o = [117, 0, 45];             // acentos → burgundy
+    else if (malva) o = l < 0.45 ? [37, 35, 35] : [91, 86, 84]; // apagados
+    else o = l < 0.5 ? [37, 35, 35] : [91, 86, 84];           // otros tonos
     return (memo[k] = o);
   }
   function hex2(n) { return ('0' + n.toString(16)).slice(-2); }
@@ -69,8 +70,8 @@
   // formas: menos redondeces, sin sombras grandes, sin degradés genéricos
   function formas(txt) {
     return String(txt)
-      .replace(/linear-gradient\(1[26]0deg,\s*#(FF7EB8|FFB3D1|7A2E5C) 0%,\s*#(B07CFF|5B2E86) 100%\)/gi, function (m, a) { return a.toUpperCase() === '7A2E5C' ? '#2B1B22' : '#7A2E5C'; })
-      .replace(/border-radius:\s*(999px|[1-9]\d(?:\.\d+)?px)/g, 'border-radius: 2px')
+      .replace(/linear-gradient\(1[26]0deg,\s*#(FF7EB8|FFB3D1|7A2E5C) 0%,\s*#(B07CFF|5B2E86) 100%\)/gi, function (m, a) { return a.toUpperCase() === '7A2E5C' ? 'transparent' : '#75002D'; })
+      .replace(/border-radius:\s*(999px|[1-9]\d(?:\.\d+)?px)/g, 'border-radius: 0')
       .replace(/box-shadow:\s*(?!none|0 0 0|inset)[^;"}]+/g, 'box-shadow: none');
   }
   function procesarEstilo(st) {
@@ -108,10 +109,24 @@
     var t = __tpl, a = t.indexOf('<nav class="nv-links"'), b = a >= 0 ? t.indexOf('</nav>', a) : -1;
     if (a >= 0 && b > a && t.indexOf('exh-nav') < 0) t = t.slice(0, a) + navNuevo() + t.slice(b + 6);
     t = formas(remap(t));
+    // un título por país, con una palabra en cursiva
+    t = t.replace('{{cuKr.title}}', '<span class="a">South</span><i class="b">Korea</i>').replace('{{cuJp.title}}', '<i>Japan</i>').replace('{{cuCn.title}}', 'China');
+    // sin adornos en los textos (el corazón queda donde marca favoritos)
+    t = t.replace(/\s*[✧✦✿⋆˖°]+(?:\.\S)?/g, '').replace(/(<h2[^>]*>[^<]*?)\s*♡/g, '$1');
     __tpl = t; __tplEl = null;
     try { __pedirDibujo(); } catch (e) {}
     return true;
   }
+  // los colores que llegan desde los datos (no desde la plantilla) también pasan a la paleta nueva
+  (function colores() {
+    if (typeof __interp !== 'function') return setTimeout(colores, 50);
+    var orig = __interp;
+    __interp = function (str, ctx) {
+      var r = orig(str, ctx);
+      return /^\s*[a-z-]+\s*:/.test(str) && /#[0-9a-f]{3,6}\b|rgba?\(/i.test(r) ? remap(r) : r;
+    };
+    try { __pedirDibujo(); } catch (e) {}
+  })();
   // el menú vuelve a marcar la sección activa después de cada redibujo
   var RUTA_DE = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', archivo: '/fashion-archive', beauty: '/beauty', entretenimiento: '/entertainment', experiencias: '/experiences', membresia: '/members-club', club: '/members-club' };
   function marcar() {
@@ -184,35 +199,71 @@
 
   /* ---------- portada editorial: edición y lo último de la semana ---------- */
   var RUTA_PAIS = { kr: '/corea', jp: '/japon', cn: '/china' };
+  // la cifra grande sale del propio texto de la nota; si no hay una clara, no se muestra
+  function cifra(d) {
+    var m = /multiplic\S* por (\d+(?:,\d+)?)/.exec(d || ''); if (m) return '×' + m[1];
+    m = /(\d+(?:,\d+)?)\s?% más/.exec(d || ''); return m ? '+' + m[1] + '%' : '';
+  }
+  function corto(d, n) { return d && d.length > n ? d.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : d; }
   function portada() {
     var caja = document.querySelector('[data-exh-ultimo]'); if (!caja || caja.__exh) return;
     caja.__exh = true;
-    var d = D();
-    var ed = document.querySelector('[data-exh-edicion]'); if (ed && d.updated) ed.textContent = 'edición del ' + d.updated;
+    var d = D(), MES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], f = /^(\d+)\/(\d+)\/(\d+)$/.exec(d.updated || '');
+    var ed = document.querySelector('[data-exh-edicion]'); if (ed && d.updated) ed.textContent = 'Edición del ' + d.updated;
+    var dia = document.querySelector('[data-exh-dia]'); if (dia) { if (f) dia.textContent = f[1]; else dia.remove(); }
     var btn = document.querySelector('[data-exh-explore]');
     if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); var s = document.getElementById('lo-ultimo'); if (s) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
-    var piezas = [];
+    if (f) caja.appendChild(el('p', { 'class': 'exh-k', text: MES[f[2] - 1] + ' de ' + f[3] }));
+    var piezas = [], hoy = f ? new Date(+f[3], f[2] - 1, +f[1]) : new Date();
     (d.countries || []).forEach(function (c) {
-      [['fashion', 'fashion & trends', 'moda'], ['beauty', 'beauty', 'belleza']].forEach(function (p) {
-        var it = (c[p[0]] || [])[0]; if (it) piezas.push({ k: BANDERA[c.key] + ' · ' + p[1], t: (it.t || '').replace(/:$/, ''), d: it.d, href: RUTA_PAIS[c.key] + '/' + p[2] });
+      [['fashion', 'fashion', 'moda'], ['beauty', 'beauty', 'belleza']].forEach(function (p) {
+        var it = (c[p[0]] || [])[0]; if (it) piezas.push({ k: BANDERA[c.key] + ', ' + p[1], t: (it.t || '').replace(/:$/, ''), d: it.d, href: RUTA_PAIS[c.key] + '/' + p[2] });
       });
     });
-    var ent = ((d.anime && d.anime.trends) || []).slice(0, 1).map(function (a) { return { k: 'entertainment · anime', t: a.name, d: a.what, href: '/entertainment' }; });
-    var ev = (d.events || []).slice(0, 2).map(function (e) { return { k: 'experiences · ' + (e.date || ''), t: e.name, d: e.what, href: '/experiences' }; });
-    piezas = piezas.concat(ent, ev).slice(0, 9);
-    caja.innerHTML = '';
-    if (!piezas.length) { caja.appendChild(el('p', { 'class': 'exh-vacio', text: 'las novedades de la semana se están actualizando.' })); return; }
-    piezas.forEach(function (p) {
-      caja.appendChild(el('a', { 'class': 'ultimo-pieza', href: p.href }, [el('p', { 'class': 'exh-meta', text: p.k }), el('h3', { 'class': 'ultimo-t', text: p.t }),
-        p.d ? el('p', { 'class': 'ultimo-d', text: p.d.length > 170 ? p.d.slice(0, 167).replace(/\s+\S*$/, '') + '…' : p.d }) : null, el('span', { 'class': 'ultimo-leer', text: 'read the story →' })]));
-    });
+    var ani = ((d.anime && d.anime.trends) || [])[0]; if (ani) piezas.push({ k: 'entertainment, anime', t: ani.name, d: ani.what, href: '/entertainment' });
+    var ev = (d.events || []).filter(function (e) { return !pasado(e.date, hoy); })[0]; if (ev) piezas.push({ k: 'experiences, ' + (ev.date || ''), t: ev.name, d: ev.what, href: '/experiences' });
+    if (!piezas.length) { caja.appendChild(el('p', { 'class': 'exh-vacio ultimo-lead', text: 'las novedades de la semana se están actualizando.' })); return; }
+    var i = piezas.findIndex(function (p) { return cifra(p.d); }), lead = piezas.splice(i < 0 ? 0 : i, 1)[0], n = cifra(lead.d);
+    caja.appendChild(el('a', { 'class': 'ultimo-lead', href: lead.href }, [n ? el('span', { 'class': 'cifra', 'aria-hidden': 'true', text: n }) : null, el('p', { 'class': 'exh-k', text: lead.k }), el('h3', { text: lead.t }), el('p', { text: lead.d }), el('span', { 'class': 'exh-ir', text: 'Read the story' })]));
+    caja.appendChild(el('div', { 'class': 'ultimo-lista' }, piezas.slice(0, 6).map(function (p) {
+      return el('a', { href: p.href }, [el('p', { 'class': 'exh-k', text: p.k }), el('h3', { text: p.t }), p.d ? el('p', { text: corto(p.d, 110) }) : null]);
+    })));
   }
+  // un evento con fecha exacta ya pasada no va en la portada ("4 al 6 dic 2026"); sin fecha clara, se deja
+  function pasado(txt, hoy) {
+    var M = { ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5, jul: 6, ago: 7, sep: 8, oct: 9, nov: 10, dic: 11 }, m = /(\d{1,2})\s+(?:de\s+)?(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\S*\s+(?:de\s+)?(\d{4})\s*$/i.exec(txt || '');
+    return !!m && new Date(+m[3], M[m[2].toLowerCase()], +m[1]) < hoy;
+  }
+
+  /* ---------- escritura: nombres propios y comienzo de oración en mayúscula ---------- */
+  var PROPIOS = 'corea,japón,china,argentina,asia,seúl,tokio,kioto,osaka,shanghái,beijing,pekín,hong kong,harajuku,shibuya,seongsu,hongdae,buenos aires,palermo,belgrano,villa crespo,musinsa,zozotown,olive young,amazon,douyin,tiktok,instagram,netflix,youtube,spotify,billboard,mercado pago,shiseido,romand,peripera,colorgram,lacka,torriden,illiyoon,aestura,medicube,mao geping,uniqlo,gucci,chanel,dior,prada,vogue,jung kook,jimin,jin,suga,j-hope,rm,jennie,rosé,lisa,jisoo,wonyoung,karina,blackpink,seventeen,stray kids,twice,aespa,enhypen,le sserafim,jay park,bts,txt,ive,gs25,k-pop,j-pop,c-pop,k-beauty,j-beauty,c-beauty,k-drama,k-dramas,c-drama,c-dramas,j-drama,j-dramas,selena,sele,gmail,wikimedia commons,arirang'.split(',');
+  var SIGLAS = { rm: 'RM', bts: 'BTS', txt: 'TXT', ive: 'IVE', gs25: 'GS25', 'j-hope': 'j-hope', aespa: 'aespa', tiktok: 'TikTok', youtube: 'YouTube' };
+  var reProp = new RegExp('(^|[^\\wáéíóúñü@./#-])(' + PROPIOS.sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?![\\wáéíóúñü@-]|\\.[a-z])', 'g');
+  function mayus(w) { return SIGLAS[w] || w.replace(/(^|[\s-])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function oracion(t) {
+    if (!/[a-záéíóúñ]/.test(t) || /^\s*\S+@\S+\s*$|^\s*https?:/.test(t)) return t;
+    return t.replace(reProp, function (m, a, w) { return a + mayus(w); })
+      .replace(/([a-záéíóúñü0-9)»%]{2}[.!?…]\s+[«"¿¡(]*)([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); })
+      .replace(/^(\s*[¿¡«"]+)([a-záéíóúñ])/, function (m, a, b) { return a + b.toUpperCase(); });
+  }
+  var NO = 'script,style,textarea,select,code,.mc-cuerpo,.pn-form,.mc-tabla,.mc-tarjeta,[data-crudo]';
+  function escribir(raiz) {
+    if (raiz.nodeType === 3) { if (raiz.parentElement && !raiz.parentElement.closest(NO)) { var n = oracion(raiz.data); if (n !== raiz.data) raiz.data = n; } return; }
+    if (raiz.nodeType !== 1 || raiz.closest(NO)) return;
+    var w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), t;
+    while ((t = w.nextNode())) { if (t.data.trim() && !t.parentElement.closest(NO)) { var o = oracion(t.data); if (o !== t.data) t.data = o; } }
+  }
+  function escritura() {
+    escribir(document.body);
+    new MutationObserver(function (ms) { ms.forEach(function (m) { if (m.type === 'characterData') escribir(m.target); else Array.prototype.forEach.call(m.addedNodes, escribir); }); }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+
   // fotos que aparecen suave al entrar en pantalla (si algo falla, se ven igual)
   function fotosSuaves() {
     if (reduce || !('IntersectionObserver' in window)) return;
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('exh-visible'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
     function marcar() {
-      Array.prototype.forEach.call(document.querySelectorAll('.pc-foto img, .art-foto img, .mc-tarjeta img'), function (im) {
+      Array.prototype.forEach.call(document.querySelectorAll('.art-foto img, .mc-tarjeta img'), function (im) {
         if (im.__exhF) return; im.__exhF = true;
         if (im.getBoundingClientRect().top < innerHeight) return;
         im.classList.add('exh-suave'); io.observe(im);
@@ -291,7 +342,7 @@
 
   /* ---------- arranque ---------- */
   function listo() {
-    portada(); fotosSuaves();
+    portada(); escritura(); fotosSuaves();
     if (!armarVistas()) return setTimeout(listo, 200);
     html.classList.add('exh-lista');
   }

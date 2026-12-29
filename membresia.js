@@ -298,7 +298,7 @@
         if (!c) { s.appendChild(cab('', 'members club', 'no encontramos esta nota')); s.appendChild(el('p', null, [el('a', { href: '/club', text: 'ver todas las notas del club' })])); return; }
         document.title = c.titulo + ' · Asia by Sele';
         s.appendChild(cab('', (NOM_NIVEL[c.nivel_acceso] || '') + ' · ' + c.tipo.replace('_', ' '), c.titulo, c.bajada));
-        if (seguro(c.portada_url)) s.appendChild(el('figure', { style: 'margin:24px 0' }, [el('img', { src: c.portada_url, alt: '', style: 'width:100%;max-height:70vh;object-fit:cover' }), c.portada_credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null]));
+        if (seguro(c.portada_url)) s.appendChild(el('figure', { style: 'margin:24px 0' }, [el('img', { src: c.portada_url, alt: c.portada_alt || '', 'class': 'mc-foto' }), c.portada_credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null]));
         var cuerpo = el('div', { 'class': 'mc-cuerpo' }); s.appendChild(cuerpo);
         sb.from('contenidos_cuerpo').select('*').eq('contenido_id', c.id).maybeSingle().then(function (rb) {
           var b = rb.data;
@@ -398,65 +398,15 @@
       b.appendChild(fc);
     });
   }
-  var TIPOS = ['articulo', 'edicion', 'guia', 'moodboard', 'idol_closet', 'beauty_library', 'exposicion', 'coleccion', 'novedad'];
-  var SECCIONES = ['archivo', 'beauty', 'entretenimiento', 'experiencias', 'corea', 'japon', 'china', 'argentina', 'comunidad'];
+  // el editor completo vive en panel.js y se carga solo acá
   function adminContenidos(s, sb) {
-    var b = s.appendChild(bloque('contenidos (cms)', []));
-    var lista = el('div'), form = el('form', { 'class': 'mc-form', style: 'margin-top:28px' });
-    b.appendChild(lista); b.appendChild(form);
-    function cargar() {
-      sb.from('contenidos').select('id,slug,titulo,tipo,seccion,nivel_acceso,publicado,actualizado_at').order('actualizado_at', { ascending: false }).then(function (r) {
-        lista.innerHTML = '';
-        var cs = r.data || [];
-        lista.appendChild(cs.length ? el('div', { 'class': 'mc-scroll' }, [el('table', { 'class': 'mc-tabla' }, [el('thead', null, [el('tr', null, ['título', 'sala', 'nivel', 'estado', ''].map(function (h) { return el('th', { text: h }); }))]),
-          el('tbody', null, cs.map(function (c) { return el('tr', null, [el('td', { text: c.titulo }), el('td', { text: c.seccion || '' }), el('td', { text: c.nivel_acceso }), el('td', { text: c.publicado ? 'publicado' : 'borrador' }),
-            el('td', null, [el('button', { type: 'button', 'class': 'cu-link', text: 'editar', on: { click: function () { editar(c.id); } } })])]); }))])]) : el('p', { 'class': 'cu-nota', text: 'no hay contenidos todavía. creá el primero abajo.' }));
-      });
-    }
-    function editar(id) {
-      if (!id) return armar({}, {});
-      Promise.all([sb.from('contenidos').select('*').eq('id', id).maybeSingle(), sb.from('contenidos_cuerpo').select('*').eq('contenido_id', id).maybeSingle()]).then(function (r) { armar(r[0].data || {}, r[1].data || {}); form.scrollIntoView({ behavior: 'smooth' }); });
-    }
-    function sel(n, ops, v) { return el('select', { name: n }, ops.map(function (o) { return el('option', { value: o, text: o || '—', selected: o === (v || '') || null }); })); }
-    function armar(c, cu) {
-      form.innerHTML = '';
-      [el('p', { 'class': 'exh-k', text: c.id ? 'editar contenido' : 'contenido nuevo' }),
-        el('label', null, ['título', el('input', { name: 'titulo', value: c.titulo || '', maxlength: '160', required: true })]),
-        el('label', null, ['dirección (slug: minúsculas y guiones)', el('input', { name: 'slug', value: c.slug || '', maxlength: '90', pattern: '[a-z0-9]+(-[a-z0-9]+)*' })]),
-        el('label', null, ['tipo', sel('tipo', TIPOS, c.tipo || 'articulo')]),
-        el('label', null, ['sala', sel('seccion', SECCIONES, c.seccion || 'archivo')]),
-        el('label', null, ['país', sel('pais', ['', 'kr', 'jp', 'cn', 'ar'], c.pais)]),
-        el('label', null, ['para quién', sel('nivel', ['public', 'visitor', 'insider', 'icon'], c.nivel_acceso || 'public')]),
-        el('label', null, ['acceso anticipado para insider hasta (opcional)', el('input', { type: 'date', name: 'anticipado', value: c.anticipado_hasta ? c.anticipado_hasta.slice(0, 10) : '' })]),
-        el('label', null, ['bajada (máx. 400)', el('textarea', { name: 'bajada', maxlength: '400' }, [c.bajada || ''])]),
-        el('label', null, ['adelanto que ve todo el mundo (máx. 1200)', el('textarea', { name: 'previa', maxlength: '1200' }, [c.vista_previa || ''])]),
-        el('label', null, ['cuerpo completo (protegido según el nivel). separá párrafos con una línea en blanco', el('textarea', { name: 'cuerpo', style: 'min-height:240px' }, [cu.cuerpo || ''])]),
-        el('label', null, ['imagen de portada (url https, con permiso de uso)', el('input', { name: 'portada', value: c.portada_url || '' })]),
-        el('label', null, ['crédito y licencia de la imagen (obligatorio si hay imagen): autor · fuente · licencia', el('input', { name: 'credito', value: c.portada_credito || '' })]),
-        el('label', null, ['fuentes, una por línea: nombre | https://…', el('textarea', { name: 'fuentes' }, [(Array.isArray(c.fuentes) ? c.fuentes : []).map(function (f) { return (f.nombre || f.name || '') + ' | ' + f.url; }).join('\n')])]),
-        chk('publicado', '1', 'publicado', !!c.publicado),
-        el('div', { 'class': 'mc-fila' }, [el('button', { type: 'submit', 'class': 'cu-btn', text: 'guardar' }), c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'nuevo', on: { click: function () { armar({}, {}); } } }) : null,
-          c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar este contenido', on: { click: function (ev) { var bt = ev.target; if (bt.dataset.ok !== '1') { bt.dataset.ok = '1'; bt.textContent = 'tocá de nuevo para borrar'; return; } sb.from('contenidos').delete().eq('id', c.id).then(function () { armar({}, {}); cargar(); }); } } }) : null])].forEach(function (k) { form.appendChild(k); });
-      form.onsubmit = function (ev) {
-        ev.preventDefault(); var g = function (n) { return form.querySelector('[name="' + n + '"]').value.trim(); };
-        var titulo = g('titulo'), slug = g('slug') || titulo.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 90);
-        if (!titulo) return aviso(form, 'error', 'falta el título.');
-        if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return aviso(form, 'error', 'la dirección solo puede tener minúsculas, números y guiones.');
-        if (g('portada') && !/^https:\/\//.test(g('portada'))) return aviso(form, 'error', 'la imagen tiene que ser una dirección https.');
-        if (g('portada') && !g('credito')) return aviso(form, 'error', 'toda imagen necesita su crédito y licencia. si no los tenés, dejá la imagen vacía (queda "pendiente de material visual").');
-        var fuentes = g('fuentes').split('\n').map(function (l) { var p = l.split('|'); return { nombre: (p[0] || '').trim(), url: (p.slice(1).join('|') || '').trim() }; }).filter(function (f) { return /^https?:\/\//.test(f.url); });
-        var fila = { titulo: titulo, slug: slug, tipo: g('tipo'), seccion: g('seccion'), pais: g('pais') || null, nivel_acceso: g('nivel'), anticipado_hasta: g('anticipado') ? new Date(g('anticipado') + 'T23:59:59-03:00').toISOString() : null, bajada: g('bajada') || null, vista_previa: g('previa') || null, portada_url: g('portada') || null, portada_credito: g('credito') || null, fuentes: fuentes, publicado: !!form.querySelector('[name="publicado"]:checked') };
-        if (fila.publicado && !c.publicado) fila.publicado_at = new Date().toISOString();
-        var q = c.id ? sb.from('contenidos').update(fila).eq('id', c.id).select('id').single() : sb.from('contenidos').insert(fila).select('id').single();
-        q.then(function (r) {
-          if (r.error) return aviso(form, 'error', /duplicate|unique/i.test(r.error.message || '') ? 'ya existe un contenido con esa dirección.' : 'no se pudo guardar: ' + r.error.message);
-          sb.from('contenidos_cuerpo').upsert({ contenido_id: r.data.id, cuerpo: form.querySelector('[name="cuerpo"]').value }).then(function (rc) {
-            aviso(form, rc.error ? 'error' : 'ok', rc.error ? 'la ficha se guardó pero el cuerpo no: ' + rc.error.message : 'guardado ✓'); c.id = r.data.id; c.publicado = fila.publicado; cargar();
-          });
-        });
-      };
-    }
-    cargar(); armar({}, {});
+    var b = s.appendChild(bloque('contenidos', []));
+    var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
+    function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); }
+    if (window.__selePanel) return abrir();
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261229d'; j.onload = abrir;
+    j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
+    document.head.appendChild(j);
   }
   function adminNovedades(s, sb) {
     var b = s.appendChild(bloque('novedades para miembros', []));

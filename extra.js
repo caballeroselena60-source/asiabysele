@@ -14,7 +14,7 @@
   // 2) Si una foto externa no carga, se esconde en vez de mostrar el ícono roto
   window.addEventListener('error', function (e) {
     var t = e.target;
-    if (t && t.tagName === 'IMG') { t.style.visibility = 'hidden'; var f = t.closest && t.closest('figure'); if (f) f.style.background = '#F4E6EC'; }
+    if (t && t.tagName === 'IMG') { t.style.visibility = 'hidden'; var f = t.closest && t.closest('figure'); if (f) f.style.background = '#E2DCCF'; }
   }, true);
 } catch (e) {} })();
 
@@ -59,7 +59,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261229c';
+  var v = '?v=20261229d';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';

@@ -420,6 +420,9 @@
   var estiloCat = document.createElement('style'); estiloCat.id = 'vista-cat'; document.head.appendChild(estiloCat);
   function filtrarCategoria(r) {
     var css2 = '';
+    if (PAIS[r.sub]) Array.prototype.forEach.call(document.querySelectorAll('#' + r.sub + ' .pc-nav a'), function (a) {
+      if (r.cat ? a.getAttribute('href') === '#' + r.cat : /-intro$/.test(a.getAttribute('href'))) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
     if (PAIS[r.sub] && !r.art) {
       var sec = '#' + r.sub;
       css2 += sec + ' .pc-nav{position:static !important;display:flex;flex-wrap:wrap;gap:8px;overflow:visible !important}' +
