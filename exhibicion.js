@@ -1,7 +1,7 @@
-/* exhibicion.js · rediseño "the digital fashion exhibition" de asia by sele (dic 2026)
-   - cambia la paleta lavanda por borgoña, carbón, marfil, plata, taupe y metal sin tocar index.html
-   - arma el menú nuevo, la entrada con seda y la anfitriona (personaje.webp), las cabeceras de galería
-     y las vistas fashion archive, beauty lab, entertainment y experiences con los datos reales de datos.js
+/* exhibicion.js · dirección "luxury digital editorial" de asia by sele (dic 2026)
+   - cambia la paleta lavanda por borgoña, carbón, marfil, plata, taupe y blanco
+   - arma el menú (si index.html todavía no lo trae), completa la portada editorial con lo último de la semana,
+     las cabeceras de cada país y las vistas fashion archive, beauty, entertainment y experiences con los datos de datos.js
    - no borra nada: el contenido, los quizzes, la votación, el calendario y las cuentas siguen igual
    - para volver al diseño anterior: agregá ?clasico a la dirección (y ?exhibicion para volver a este) */
 (function () {
@@ -14,6 +14,7 @@
 
   /* ---------- tipografías: una serif de alto contraste y una sans ---------- */
   (function () {
+    if (document.querySelector('link[href*="Bodoni+Moda"]')) return;
     var l = document.createElement('link'); l.rel = 'stylesheet';
     l.href = 'https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400&family=Inter:wght@400;500;600&display=swap';
     document.head.appendChild(l);
@@ -81,25 +82,23 @@
   if ('MutationObserver' in window) new MutationObserver(function (ms) {
     ms.forEach(function (m) { Array.prototype.forEach.call(m.addedNodes, function (n) { if (n.tagName === 'STYLE') procesarEstilo(n); }); });
   }).observe(document.head, { childList: true });
-  // el cielo dibujado de las islas
-  Array.prototype.forEach.call(document.querySelectorAll('#portal [fill], #portal [stop-color]'), function (n) {
-    ['fill', 'stop-color'].forEach(function (a) { var v = n.getAttribute(a); if (v && v.charAt(0) === '#') n.setAttribute(a, remap(' ' + v).slice(1)); });
-  });
 
   /* ---------- menú nuevo ---------- */
   var MENU = [
-    ['/', 'Home'], ['/corea', 'Corea'], ['/japon', 'Japón'], ['/china', 'China'], ['/tiendas-asiaticas', 'Asia en Argentina'],
-    ['/fashion-archive', 'Fashion Archive'], ['/beauty', 'Beauty'], ['/entertainment', 'Entertainment'], ['/experiences', 'Experiences'], ['/comunidad', 'Community']
+    ['/', 'Home'], ['/corea', 'South Korea'], ['/japon', 'Japan'], ['/china', 'China'], ['/tiendas-asiaticas', 'Asia in Argentina'],
+    ['/fashion-archive', 'Fashion Archive'], ['/beauty', 'Beauty'], ['/entertainment', 'Entertainment'], ['/experiences', 'Experiences'], ['/members-club', 'Members Club']
   ];
   var MAS = [
-    ['/eventos', 'Eventos', 'calendario asiático en argentina'], ['/tienda', 'Tienda', 'tiendas, comprar desde asia, dupes'],
-    ['/quizz', 'Quizz', 'tests de cultura asiática'], ['/idol-wears', '¿Qué usa tu idol?', 'what your idol wears'],
-    ['/members-club', 'Members Club', 'planes insider e icon']
+    ['/comunidad', 'Community', 'sobre sele, votá el próximo reel, media kit'], ['/eventos', 'Events', 'calendario asiático en argentina'],
+    ['/tienda', 'Shop', 'tiendas, comprar desde asia, dupes'], ['/quizz', 'Quizz', 'tests de cultura asiática'],
+    ['/idol-wears', 'What your idol wears', 'qué usa tu idol'], ['/radar', 'Radar', 'todas las tendencias de la semana'],
+    ['/style-generator', 'Style Generator', 'tu look con tendencias reales'], ['/the-asian-edit', 'The Asian Edit', 'la revista digital del club'],
+    ['/digital-museum', 'Digital Museum', 'exposiciones digitales'], ['/atelier', 'Atelier', 'colecciones, moodboards y guías']
   ];
   function navNuevo() {
     return '<nav class="nv-links exh-nav" aria-label="Navegación principal">' +
       MENU.map(function (m) { return '<a href="' + m[0] + '" class="nv-link">' + m[1] + '</a>'; }).join('') + '</nav>' +
-      '<div class="nv-drop exh-mas {{exploreCls}}"><button type="button" class="nv-link nv-btn" data-mas onClick="{{toggleExplore}}" aria-expanded="{{exploreOpenStr}}" aria-controls="nv-explorar" aria-haspopup="true">Más <span class="nv-car" aria-hidden="true">⌄</span></button>' +
+      '<div class="nv-drop exh-mas {{exploreCls}}"><button type="button" class="nv-link nv-btn" data-mas onClick="{{toggleExplore}}" aria-expanded="{{exploreOpenStr}}" aria-controls="nv-explorar" aria-haspopup="true">More <span class="nv-car" aria-hidden="true">⌄</span></button>' +
       '<div id="nv-explorar" class="nv-menu" role="menu" aria-label="Más secciones">' +
       MAS.map(function (m) { return '<a href="' + m[0] + '" onClick="{{closeExplore}}" role="menuitem"><span class="nv-it"><strong>' + m[1] + '</strong><small>' + m[2] + '</small></span></a>'; }).join('') +
       '</div></div>';
@@ -107,18 +106,18 @@
   function plantilla() {
     if (typeof __tpl !== 'string' || !__tpl) return false;
     var t = __tpl, a = t.indexOf('<nav class="nv-links"'), b = a >= 0 ? t.indexOf('</nav>', a) : -1;
-    if (a >= 0 && b > a) t = t.slice(0, a) + navNuevo() + t.slice(b + 6);
+    if (a >= 0 && b > a && t.indexOf('exh-nav') < 0) t = t.slice(0, a) + navNuevo() + t.slice(b + 6);
     t = formas(remap(t));
     __tpl = t; __tplEl = null;
     try { __pedirDibujo(); } catch (e) {}
     return true;
   }
   // el menú vuelve a marcar la sección activa después de cada redibujo
-  var RUTA_DE = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', archivo: '/fashion-archive', beauty: '/beauty', entretenimiento: '/entertainment', experiencias: '/experiences', comunidad: '/comunidad' };
+  var RUTA_DE = { inicio: '/', corea: '/corea', japon: '/japon', china: '/china', argentina: '/tiendas-asiaticas', archivo: '/fashion-archive', beauty: '/beauty', entretenimiento: '/entertainment', experiencias: '/experiences', membresia: '/members-club', club: '/members-club' };
   function marcar() {
     var v = html.getAttribute('data-vista') || 'inicio';
     var mio = v === 'articulo' ? '/' + (location.pathname.split('/')[1] || '') : RUTA_DE[v];
-    var mas = /^(eventos|tienda|quizz|idols|membresia|club)$/.test(v);
+    var mas = /^(comunidad|eventos|tienda|quizz|idols|radar|estilo|edit|museo|atelier)$/.test(v);
     Array.prototype.forEach.call(document.querySelectorAll('.exh-nav > a.nv-link'), function (a) {
       var on = a.getAttribute('href') === mio; a.classList.toggle('vista-activa', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -183,76 +182,44 @@
   var D = function () { return window.SELE_DATOS || {}; };
   var BANDERA = { kr: 'corea del sur', jp: 'japón', cn: 'china' };
 
-  /* ---------- la entrada: instalación de seda con la anfitriona ---------- */
-  function entrada() {
-    if (document.getElementById('exh-entrada')) return;
-    var portal = document.getElementById('portal'); if (!portal) return;
-    var lienzo = el('canvas', { 'class': 'exh-seda', 'aria-hidden': 'true' });
-    var sec = el('section', { id: 'exh-entrada', 'class': 'exh-entrada', 'aria-labelledby': 'exh-entrada-t' }, [
-      lienzo, el('div', { 'class': 'exh-seda-quieta', 'aria-hidden': 'true' }),
-      el('div', { 'class': 'exh-entrada-txt' }, [
-        el('p', { 'class': 'exh-k', text: 'asia by sele · the digital fashion exhibition' }),
-        el('h1', { id: 'exh-entrada-t', 'class': 'exh-titulo' }, ['Asia, ', el('em', { text: 'en exhibición' }), '.']),
-        el('p', { 'class': 'exh-bajada', text: 'moda, belleza y cultura de corea, japón y china, curadas desde argentina. cada sala es una galería; cada dato tiene su fuente.' }),
-        el('div', { 'class': 'exh-acciones' }, [
-          el('a', { href: '#exh-salas', 'class': 'exh-btn', text: 'entrar a la muestra', on: { click: function (e) { e.preventDefault(); var s = document.getElementById('exh-salas'); if (s) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); } } }),
-          el('a', { href: '/members-club', 'class': 'exh-btn sec', text: 'members club' })])]),
-      el('figure', { 'class': 'exh-anfitriona' }, [
-        el('img', { src: '/personaje.webp', alt: 'sele, la anfitriona ilustrada de asia by sele', width: '731', height: '900', decoding: 'async', fetchpriority: 'high' }),
-        el('figcaption', { text: 'tu anfitriona: sele ♡' })]),
-      el('nav', { id: 'exh-salas', 'class': 'exh-salas', 'aria-label': 'salas de la exhibición' }, [
-        ['01', 'corea del sur', '/corea'], ['02', 'japón', '/japon'], ['03', 'china', '/china'], ['04', 'asia en argentina', '/tiendas-asiaticas'],
-        ['05', 'fashion archive', '/fashion-archive'], ['06', 'beauty lab', '/beauty']
-      ].map(function (s) { return el('a', { href: s[2] }, [el('span', { 'class': 'exh-num', text: s[0] }), el('span', { text: s[1] })]); })),
-      el('p', { 'class': 'exh-seguir', 'aria-hidden': 'true', text: 'más abajo, las islas ↓' })]);
-    portal.parentNode.insertBefore(sec, portal);
-    seda(lienzo, sec);
+  /* ---------- portada editorial: edición y lo último de la semana ---------- */
+  var RUTA_PAIS = { kr: '/corea', jp: '/japon', cn: '/china' };
+  function portada() {
+    var caja = document.querySelector('[data-exh-ultimo]'); if (!caja || caja.__exh) return;
+    caja.__exh = true;
+    var d = D();
+    var ed = document.querySelector('[data-exh-edicion]'); if (ed && d.updated) ed.textContent = 'edición del ' + d.updated;
+    var btn = document.querySelector('[data-exh-explore]');
+    if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); var s = document.getElementById('lo-ultimo'); if (s) s.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }); });
+    var piezas = [];
+    (d.countries || []).forEach(function (c) {
+      [['fashion', 'fashion & trends', 'moda'], ['beauty', 'beauty', 'belleza']].forEach(function (p) {
+        var it = (c[p[0]] || [])[0]; if (it) piezas.push({ k: BANDERA[c.key] + ' · ' + p[1], t: (it.t || '').replace(/:$/, ''), d: it.d, href: RUTA_PAIS[c.key] + '/' + p[2] });
+      });
+    });
+    var ent = ((d.anime && d.anime.trends) || []).slice(0, 1).map(function (a) { return { k: 'entertainment · anime', t: a.name, d: a.what, href: '/entertainment' }; });
+    var ev = (d.events || []).slice(0, 2).map(function (e) { return { k: 'experiences · ' + (e.date || ''), t: e.name, d: e.what, href: '/experiences' }; });
+    piezas = piezas.concat(ent, ev).slice(0, 9);
+    caja.innerHTML = '';
+    if (!piezas.length) { caja.appendChild(el('p', { 'class': 'exh-vacio', text: 'las novedades de la semana se están actualizando.' })); return; }
+    piezas.forEach(function (p) {
+      caja.appendChild(el('a', { 'class': 'ultimo-pieza', href: p.href }, [el('p', { 'class': 'exh-meta', text: p.k }), el('h3', { 'class': 'ultimo-t', text: p.t }),
+        p.d ? el('p', { 'class': 'ultimo-d', text: p.d.length > 170 ? p.d.slice(0, 167).replace(/\s+\S*$/, '') + '…' : p.d }) : null, el('span', { 'class': 'ultimo-leer', text: 'read the story →' })]));
+    });
   }
-  // seda: pliegues de tela en canvas 2d. quieta si se pide menos movimiento o si el canvas no anda.
-  function seda(c, sec) {
-    var ctx = c.getContext && c.getContext('2d'); if (!ctx) return;
-    sec.classList.add('con-seda');
-    var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 1.75), t0 = performance.now(), visible = true, raf = 0;
-    var movil = Math.min(innerWidth, innerHeight) < 600;
-    var capas = movil ? 5 : 8;
-    function medir() { var r = sec.getBoundingClientRect(); w = r.width; h = r.height; c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
-    function dibujar(t) {
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < capas; i++) {
-        var f = i / capas, base = h * (0.18 + f * 0.7), amp = h * (0.07 + 0.05 * Math.sin(i * 1.7)), fase = t * (0.00011 + i * 0.000018) + i;
-        var g = ctx.createLinearGradient(0, base - amp, w, base + amp);
-        var a = 0.07 + 0.06 * (1 - f);
-        g.addColorStop(0, 'rgba(110,31,47,' + (a * 0.4) + ')'); g.addColorStop(0.45, 'rgba(110,31,47,' + a + ')');
-        g.addColorStop(0.55, 'rgba(251,248,242,' + (a * 1.6) + ')'); g.addColorStop(1, 'rgba(168,154,134,' + (a * 0.6) + ')');
-        ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, h);
-        for (var x = 0; x <= w + 24; x += 24) {
-          var y = base + Math.sin(x / (w * 0.32) + fase) * amp + Math.sin(x / (w * 0.11) - fase * 1.4) * amp * 0.22;
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
-      }
+  // fotos que aparecen suave al entrar en pantalla (si algo falla, se ven igual)
+  function fotosSuaves() {
+    if (reduce || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('exh-visible'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+    function marcar() {
+      Array.prototype.forEach.call(document.querySelectorAll('.pc-foto img, .art-foto img, .mc-tarjeta img'), function (im) {
+        if (im.__exhF) return; im.__exhF = true;
+        if (im.getBoundingClientRect().top < innerHeight) return;
+        im.classList.add('exh-suave'); io.observe(im);
+      });
     }
-    function bucle(now) { raf = 0; if (!visible || document.hidden) return; dibujar(now - t0); raf = requestAnimationFrame(bucle); }
-    function seguir() { if (!raf && visible && !reduce) raf = requestAnimationFrame(bucle); }
-    medir(); dibujar(reduce ? 4000 : 0);
-    window.addEventListener('resize', function () { medir(); dibujar(reduce ? 4000 : performance.now() - t0); });
-    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; seguir(); }).observe(sec);
-    document.addEventListener('visibilitychange', seguir);
-    seguir();
-  }
-
-  /* ---------- cabecera editorial de cada galería (país) ---------- */
-  var GAL = { corea: ['01', 'kr'], japon: ['02', 'jp'], china: ['03', 'cn'], argentina: ['04', 'ar'] };
-  var galeria = null;
-  function pintarGaleria(v) {
-    if (!galeria) { galeria = el('section', { id: 'exh-galeria', 'class': 'exh-galeria', 'aria-label': 'galería' }); insertar(galeria); }
-    var g = GAL[v]; galeria.hidden = !g; html.classList.toggle('exh-gal', !!g); if (!g) return;
-    var d = D(), c = (d.countries || []).filter(function (x) { return x.key === g[1]; })[0];
-    galeria.innerHTML = '';
-    var titulo = c ? c.name : 'asia en argentina';
-    var bajada = c ? (c.sub || '') : 'tiendas, eventos, lugares y marcas asiáticas en argentina, con dirección y fuente.';
-    galeria.appendChild(cabecera(g[0], 'galería · ' + (c ? 'moda, belleza y cultura' : 'directorio'), titulo, bajada, d.updated));
-    if (c && c.stats && c.stats.length) galeria.appendChild(el('dl', { 'class': 'exh-cifras' }, c.stats.slice(0, 3).map(function (s) { return el('div', null, [el('dt', { text: s.n }), el('dd', { text: s.l })]); })));
+    marcar();
+    new MutationObserver(function () { clearTimeout(marcar.t); marcar.t = setTimeout(marcar, 150); }).observe(document.body, { childList: true, subtree: true });
   }
 
   /* ---------- vistas nuevas con datos reales ---------- */
@@ -324,10 +291,8 @@
 
   /* ---------- arranque ---------- */
   function listo() {
-    entrada();
+    portada(); fotosSuaves();
     if (!armarVistas()) return setTimeout(listo, 200);
-    pintarGaleria(html.getAttribute('data-vista') || 'inicio');
-    window.addEventListener('sele:vista', function (e) { pintarGaleria(e.detail && e.detail.v); });
     html.classList.add('exh-lista');
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', listo); else listo();
