@@ -40,7 +40,18 @@
 } catch (e) {} })();
 
 (function () { try {
-  // 5) rediseño "the digital fashion exhibition" + members club (dic 2026).
+  // 5) secciones nuevas: vistas.js las lee de acá (tiene que cargarse antes que vistas.js)
+  window.__seleVistasExtra = {
+    radar: { nom: 'radar', ruta: '/radar', ids: ['radar'] },
+    estilo: { nom: 'style generator', ruta: '/style-generator', ids: ['style-generator'] },
+    edit: { nom: 'the asian edit', ruta: '/the-asian-edit', ids: ['the-asian-edit'] },
+    museo: { nom: 'digital museum', ruta: '/digital-museum', ids: ['digital-museum'] },
+    atelier: { nom: 'atelier', ruta: '/atelier', ids: ['atelier'] }
+  };
+} catch (e) {} })();
+
+(function () { try {
+  // 6) dirección "luxury digital editorial" + members club (dic 2026).
   //    ?clasico vuelve al diseño anterior en este navegador; ?exhibicion lo vuelve a activar.
   var q = location.search, clasico = false;
   try {
@@ -48,7 +59,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261229';
+  var v = '?v=20261229c';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';
@@ -59,4 +70,5 @@
     js('/exhibicion.js');
   }
   js('/membresia.js'); // las cuentas y el club funcionan con cualquiera de los dos diseños
+  js('/etapa2.js'); // radar, style generator, the asian edit, museo digital y atelier
 } catch (e) {} })();
