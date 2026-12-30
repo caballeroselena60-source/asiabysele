@@ -1,4 +1,4 @@
--- 05 · fichas sin foto y agenda con país y hora. PROPUESTA: no aplicada.
+-- 05 · fichas sin foto y agenda con país y hora.
 -- no borra ni cambia datos, niveles, precios ni quién puede ver qué.
 -- 1) idol closet y beauty library pueden publicarse sin foto, y a cambio exigen siempre fuentes con enlace y verificadas.
 --    si la ficha lleva foto, se le exige la misma atribución que a todo lo demás. el resto de los contenidos sigue igual.
