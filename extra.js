@@ -48,6 +48,11 @@
     museo: { nom: 'digital museum', ruta: '/digital-museum', ids: ['digital-museum'] },
     guias: { nom: 'insider guides', ruta: '/insider-guides', ids: ['insider-guides'] },
     moodboards: { nom: 'moodboard studio', ruta: '/moodboard-studio', ids: ['moodboard-studio'] },
+    insider: { nom: 'insider', ruta: '/insider', ids: ['insider'] },
+    beauty_library: { nom: 'beauty library', ruta: '/beauty-library', ids: ['beauty-library'] },
+    closet: { nom: 'idol closet', ruta: '/idol-closet', ids: ['idol-closet'] },
+    agenda: { nom: 'insider calendar', ruta: '/insider-calendar', ids: ['insider-calendar'] },
+    archivo_insider: { nom: 'insider archive', ruta: '/insider-archive', ids: ['insider-archive'] },
     atelier: { nom: 'atelier', ruta: '/atelier', ids: ['atelier'] }
   };
 } catch (e) {} })();
@@ -61,7 +66,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261230e';
+  var v = '?v=20261230f';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';

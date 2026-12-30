@@ -296,8 +296,9 @@
     }).catch(function () {});
   }
 
-  function lector() {
-    return una('lector', function () { return window.__seleLector ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/club-lector.js?v=20261230e'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); });
+  // archivos que se piden recién cuando hacen falta: club-lector.js (guías, ediciones, moodboards) y club-ficha.js (fichas)
+  function pieza(n, ya) {
+    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261230f'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
   }
   /* ---------- una nota del club: /club/<slug> ---------- */
   function pintarContenido() {
@@ -325,9 +326,10 @@
             // las guías con capítulos y las ediciones con páginas usan el lector; el resto (y también ellas, si el lector no llega a cargar) se lee como texto corrido
             var modo = { guia: ['guia', 'capitulos'], edicion: ['revista', 'paginas'] }[c.tipo], caps = modo && b.datos && Array.isArray(b.datos[modo[1]]) ? b.datos[modo[1]] : [], todo = b;
             if (c.tipo === 'moodboard' && b.datos && Array.isArray(b.datos.paleta) && Array.isArray(b.galeria) && b.galeria.length) { modo = ['moodboard']; caps = [{}]; b = Object.assign({}, b, { galeria: [] }); }
+            if (/^(idol_closet|beauty_library)$/.test(c.tipo) && b.datos && (b.datos.closet || b.datos.beauty)) { modo = ['ficha']; caps = [{}]; }
             if (caps.length) {
               var lec = el('div'); cuerpo.className = ''; cuerpo.appendChild(lec); var resto = cuerpo.appendChild(el('div', { 'class': 'mc-cuerpo' })); cuerpo = resto;
-              Promise.all([lector(), sesion() ? conSesion() : null]).then(function (x) { if (mi !== turno.nota) return; window.__seleLector[modo[0]](lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, todo, { el: el, guardar: botonGuardar, portada: [s.querySelector('.exh-cab'), s.querySelector('.exh-cab + figure')].filter(Boolean) }); }).catch(function () {
+              Promise.all([modo[0] === 'ficha' ? pieza('club-ficha', '__seleFicha') : pieza('club-lector', '__seleLector'), sesion() ? conSesion() : null]).then(function (x) { if (mi !== turno.nota) return; x[0][modo[0]](lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, todo, { el: el, guardar: botonGuardar, portada: [s.querySelector('.exh-cab'), s.querySelector('.exh-cab + figure')].filter(Boolean) }); }).catch(function () {
                 lec.className = 'mc-cuerpo'; lec.innerHTML = ''; [{ texto: b.cuerpo }].concat(caps).forEach(function (k) { if (k.titulo) lec.appendChild(el('h3', { text: k.titulo })); String(k.texto || '').split(/\n{2,}/).concat(k.pasos || []).forEach(function (t) { if (t.trim()) lec.appendChild(el('p', { text: t.trim() })); }); });
               });
             } else String(b.cuerpo).split(/\n{2,}/).forEach(function (par) { if (par.trim()) cuerpo.appendChild(el('p', { text: par.trim() })); });
@@ -443,7 +445,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261230e'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261230f'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }

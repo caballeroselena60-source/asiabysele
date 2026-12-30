@@ -170,7 +170,7 @@
       if (sala.filtros) filtrar(base, cont, cs, dibujar); else dibujar(cs);
     function dibujar(cs) { cont.innerHTML = ''; if (!cs.length) cont.appendChild(el('p', { 'class': 'exh-vacio', text: 'no hay nada con ese filtro. probá con otro.' })); cs.forEach(function (c) {
         cont.appendChild(el('a', { 'class': 'mc-tarjeta', href: '/club/' + c.slug }, [
-          seguro(c.portada_url) ? el('img', { src: c.portada_url, alt: '', loading: 'lazy' }) : el('div', { 'class': 'e2-sin-foto', text: 'pendiente de material visual' }),
+          seguro(c.portada_url) ? el('img', { src: c.portada_url, alt: '', loading: 'lazy' }) : /^(idol_closet|beauty_library)$/.test(c.tipo) ? null : el('div', { 'class': 'e2-sin-foto', text: 'pendiente de material visual' }),
           seguro(c.portada_url) && c.portada_credito ? el('p', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null,
           el('p', { 'class': 'exh-meta', text: (NIVEL[c.nivel_acceso] || c.nivel_acceso) + ' · ' + ({ edicion: 'the asian edit', guia: 'insider guide', exposicion: 'exposición', coleccion: 'colección' }[c.tipo] || c.tipo.replace('_', ' ')) }),
           el('h4', { text: c.titulo }), c.bajada ? el('p', { text: c.bajada }) : null]));
@@ -190,11 +190,22 @@
     '.e2-radar{margin-top:24px}';
   document.head.appendChild(st);
 
+  /* ---------- espacios con archivo propio: se cargan recién al abrirlos ---------- */
+  var APARTE = { insider: ['club-archivo', function (h) { window.__seleArchivo.entrada(h); }], archivo_insider: ['club-archivo', function (h) { window.__seleArchivo.archivo(h); }], agenda: ['club-agenda', function (h) { window.__seleAgenda.pintar(h); }],
+    beauty_library: ['club-ficha', function (h) { window.__seleFicha.espacio('beauty', h); }], closet: ['club-ficha', function (h) { window.__seleFicha.espacio('closet', h); }] };
+  var pedidos = {}, abierta = '';
+  function aparte(v) {
+    var a = APARTE[v], id = { insider: 'insider', archivo_insider: 'insider-archive', agenda: 'insider-calendar', beauty_library: 'beauty-library', closet: 'idol-closet' }[v], h = { el: el, seccion: seccion, cab: cab, cliente: cliente }; abierta = v;
+    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261230f'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
+    pedidos[a[0]].then(function () { if (abierta === v) a[1](h); }, function () { var s = seccion(id, id); if (s) { s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta página. revisá tu conexión y recargá.' })); } });
+  }
+
   /* ---------- conexión con las vistas ---------- */
   function segun(v) {
     if (v === 'radar') pintarRadar();
     else if (v === 'estilo') pintarEstilo();
     else if (SALAS[v]) pintarSala(v);
+    else if (APARTE[v]) aparte(v);
   }
   window.addEventListener('sele:vista', function (e) { segun(e.detail && e.detail.v); });
   function arranque() { if (!document.getElementById('root') || !window.SELE_DATOS) return setTimeout(arranque, 200); segun(html.getAttribute('data-vista')); }

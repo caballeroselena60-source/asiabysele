@@ -503,3 +503,31 @@ html.exh .rv-hoja:focus-visible,html.exh .lg-cap h3:focus-visible{outline:0 !imp
 .mb-paleta i{display:block;height:120px;margin:0 -10px 10px 0;box-shadow:inset 0 0 0 1px var(--exh-linea)}.mb-paleta b{display:block;font-weight:500}.mb-paleta b::first-letter{text-transform:uppercase}
 .pn-pal{grid-template-columns:64px 1fr auto !important}.pn-pal input[type=color]{height:46px;padding:4px}
 @media (max-width:640px){.mb-lienzo figure:nth-child(n){grid-column:1/-1}.mb-lienzo figure:nth-child(3n+2){grid-column:5/-1}.mb-lienzo figure:nth-child(3n){grid-column:1/10}}
+
+/* ---------- fichas, agenda y archivo (club-ficha.js, club-agenda.js, club-archivo.js) ---------- */
+.e2-filtros input[type=search]{min-height:46px;min-width:min(280px,80vw);padding:0 12px;border:1px solid var(--exh-metal);background:transparent;font-size:16px;color:var(--exh-carbon);box-sizing:border-box}
+.fi{max-width:980px;margin-top:32px;font:400 17px/1.75 var(--exh-sans)}.fi .mc-ficha dt::first-letter{text-transform:uppercase}
+.fi-certeza{margin:0 0 24px;padding:14px 0;border-block:1px solid var(--exh-carbon);font-size:19px}.fi-certeza b{font-weight:500}
+.fi-confirmada{color:var(--exh-borgona)}
+.fi-dos{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,72px);margin:40px 0}
+.fi-dicho{border-top:1px solid var(--exh-carbon);padding-top:18px}.fi-dicho h3{margin:0 0 18px;font-size:32px;color:var(--exh-borgona)}.fi-dicho ul{list-style:none;margin:0;padding:0}.fi-dicho li{padding:14px 0;border-top:1px solid var(--exh-linea)}.fi-dicho li p{margin:0 0 6px}
+.fi-texto{max-width:68ch;margin:0 0 1.1em}
+.fi-letra{display:grid;grid-template-columns:90px minmax(0,1fr);border-top:1px solid var(--exh-carbon);padding:14px 0 34px}.fi-letra h3{margin:0;font-size:60px;color:var(--exh-borgona)}
+.fi-letra ul{list-style:none;margin:0;padding:0}.fi-letra li{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 210px;gap:6px 24px;padding:14px 0;border-top:1px solid var(--exh-linea);align-items:baseline}.fi-letra li:first-child{border-top:0}
+.fi-letra li a{color:inherit;font-size:19px;text-decoration:none}.fi-letra li a:hover{color:var(--exh-borgona-2)}.fi-meta{color:var(--exh-taupe);font-size:16px}.fi-marca{font-size:15px}:is(.fi-meta,.fi-marca)::first-letter{text-transform:uppercase}label.fi-marca{display:flex;gap:8px;align-items:center;cursor:pointer}.fi-marca input{width:18px;height:18px;accent-color:var(--exh-borgona)}
+.fi-compara .lg-tabla{margin:0 0 12px;border-top:1px solid var(--exh-carbon)}.fi-compara caption{padding:14px 0;text-align:left;font:400 32px/1 var(--exh-serif) !important;color:var(--exh-borgona)}.exh .fi-compara .lg-tabla caption{font-family:var(--exh-serif) !important;font-size:32px !important}.fi-compara td p{margin:0 0 8px}.fi-compara{margin-bottom:28px}
+.fi-indice .lg-retomar{margin:0 0 24px}
+@media (max-width:700px){.fi-dos{grid-template-columns:1fr}.fi-letra{grid-template-columns:44px minmax(0,1fr)}.fi-letra h3{font-size:42px}.fi-letra li{grid-template-columns:minmax(0,1fr)}}
+.ag{font:400 17px/1.6 var(--exh-sans)}.ag h3{margin:28px 0 14px;font-size:36px;color:var(--exh-borgona)}.ag-acc{margin-top:8px;gap:20px !important}.ag-acc a{color:var(--exh-borgona);font-size:15px}
+.ag-cab{margin-top:20px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--exh-carbon)}.ag-cab h3{margin:14px 0}.ag-cab .rv-paso{font-size:22px;padding:10px 14px}
+.ag-mes{width:100%;table-layout:fixed;border-collapse:collapse}.ag-mes th{padding:8px 0;text-align:left;font-weight:500;color:var(--exh-taupe)}.ag-mes abbr{text-decoration:none}
+.ag-mes td{height:112px;padding:0;border:1px solid var(--exh-linea);vertical-align:top}.ag-mes td>span{display:block;padding:8px;color:var(--exh-taupe)}.ag-mes td.hoy{box-shadow:inset 0 3px 0 var(--exh-borgona)}
+.ag-mes button{display:flex;flex-direction:column;align-items:flex-start;width:100%;height:100%;min-height:44px;padding:8px;border:0;background:none;text-align:left;font:400 14px/1.3 var(--exh-sans);color:inherit;cursor:pointer;overflow:hidden}.ag-mes button:hover{color:var(--exh-borgona-2)}.ag-mes button[aria-pressed=true]{background:var(--exh-borgona);color:var(--exh-marfil)}.ag-mes b{font-weight:500;font-size:17px}.ag-n{display:none}.ag-t{display:block;max-width:100%;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:700px){.ag-mes td{height:52px}.ag-mes td>span{padding:6px}.ag-mes button{padding:6px}.ag-t{display:none}.ag-n{display:block;font-size:13px}}
+.in-first{margin:32px 0 64px;padding:24px 0;border-block:1px solid var(--exh-carbon)}.in-first h3{margin:0 0 6px;font-size:clamp(40px,5vw,72px);color:var(--exh-borgona)}.in-first ul,.in-espacios,.in-lista{list-style:none;margin:0;padding:0}
+.in-first li,.in-lista li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding:14px 0;border-top:1px solid var(--exh-linea)}.in-first li a,.in-lista li a{font-size:20px;color:inherit}.in-first li span,.in-lista li span{color:var(--exh-taupe)}.in-lista li span::first-letter,.in-first li span::first-letter{text-transform:uppercase}
+.in-espacios li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 130px;gap:6px 32px;align-items:baseline;padding:20px 0;border-top:1px solid var(--exh-carbon)}.in-espacios h3{margin:0;font-size:clamp(34px,4vw,58px)}.in-espacios h3 a{color:var(--exh-borgona);text-decoration:none}.in-espacios h3 a:hover{color:var(--exh-borgona-2)}.in-espacios p{margin:0}.in-espacios li>span{color:var(--exh-taupe)}.in-espacios li>span::first-letter{text-transform:uppercase}
+.e2-filtros .in-solo{display:flex;align-items:center;gap:8px;align-self:end;min-height:46px}.in-solo input{width:18px;height:18px;accent-color:var(--exh-borgona)}
+@media (max-width:700px){.in-espacios li{grid-template-columns:1fr}}
+@media (max-width:700px){html.exh .e2-filtros{display:grid;grid-template-columns:1fr 1fr;gap:14px 16px;margin:24px 0}html.exh .e2-filtros label:has(input[type=search]){grid-column:1/-1}html.exh .e2-filtros :is(select,input[type=search]){min-width:0;width:100%}}
+html.exh .exh-cab .exh-h{padding-bottom:.14em}

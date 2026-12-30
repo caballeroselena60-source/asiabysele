@@ -22,8 +22,8 @@
     articulo: { galeria: 1 }, nota_breve: {}, novedad: {}, fashion_archive: { galeria: 1, ficha: ['prenda o pieza', 'época o temporada', 'colección o archivo'] },
     designer_spotlight: { galeria: 1, ficha: ['nombre', 'ciudad', 'desde', 'sitio oficial'] }, beauty_finder: { ficha: ['producto', 'marca', 'para qué se usa, según la marca', 'dónde se consigue'] },
     shopping_guide: { galeria: 1, ficha: ['dónde comprar', 'envío a argentina', 'precio de referencia y fecha'] }, edicion: { paginas: 1, ficha: ['número', 'tema'] },
-    idol_closet: { galeria: 1, ficha: ['idol', 'ocasión y fecha', 'prenda', 'marca confirmada por'] }, moodboard: { galeria: 1, moodboard: 1, ficha: ['materiales'] },
-    beauty_library: { ficha: ['ingrediente o producto', 'marca', 'modo de uso, según la marca'] }, guia: { galeria: 1, descargas: 1, capitulos: 1 }, exposicion: { galeria: 1, ficha: ['curaduría', 'desde', 'hasta'] },
+    idol_closet: { galeria: 1, closet: 1 }, moodboard: { galeria: 1, moodboard: 1, ficha: ['materiales'] },
+    beauty_library: { beauty: 1 }, guia: { galeria: 1, descargas: 1, capitulos: 1 }, exposicion: { galeria: 1, ficha: ['curaduría', 'desde', 'hasta'] },
     coleccion: { galeria: 1, descargas: 1, ficha: ['cantidad de piezas'] }, informe: { descargas: 1, ficha: ['período'] }, experiencia: { galeria: 1, ficha: ['duración'] }, edicion_icon: { galeria: 1, descargas: 1, ficha: ['número'] }
   };
   var LICENCIAS = ['dominio público', 'CC0 1.0', 'CC BY 4.0', 'CC BY-SA 4.0', 'autorización por escrito de quien la hizo', 'foto propia', 'kit de prensa oficial, uso editorial'];
@@ -48,11 +48,12 @@
   function iniciar(caja, sb, util) {
     U = util; el = U.el; aviso = U.aviso;
     // si la base ya tiene los estados (actualización 03), el editor suma revisión, programación, historial y ficha. si no, funciona como antes
-    var nuevo = false, lugar = el('div'); caja.appendChild(lugar);
-    sb.from('contenidos').select('estado').limit(1).then(function (r) { nuevo = !r.error; caja = lugar; montar(); }, function () { caja = lugar; montar(); });
+    // con la actualización 05, las fichas (idol closet y beauty library) pueden publicarse sin foto, siempre con fuentes
+    var nuevo = false, sinFoto = false, lugar = el('div'); caja.appendChild(lugar);
+    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1)]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { caja = lugar; montar(); });
     function montar() {
     var tipos = nuevo ? TIPOS.concat(TIPOS_NUEVOS) : TIPOS;
-    var filtros = { tipo: '', estado: '' }, todos = [], vencidas = {};
+    var filtros = { tipo: '', estado: '' }, todos = [], vencidas = {}, temasUsados = [];
     var lista = el('div'), form = el('form', { 'class': 'mc-form pn-form', novalidate: true });
     var fTipo = sel('ftipo', [['', 'todos los espacios']].concat(tipos), ''), fEstado = sel('festado', [['', 'todos los estados']].concat(nuevo ? ESTADOS : [ESTADOS[3], ESTADOS[0]]), '');
     fTipo.addEventListener('change', function () { filtros.tipo = fTipo.value; pintarLista(); });
@@ -74,13 +75,14 @@
       return sb.from('contenidos').select('id,slug,titulo,tipo,seccion,nivel_acceso,publicado,publicado_at,estado_visual,revision_editorial,actualizado_at' + (nuevo ? ',estado' : '')).order('actualizado_at', { ascending: false }).then(function (r) {
         if (r.error) { lista.innerHTML = ''; lista.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar los contenidos. recargá la página.' })); return; }
         todos = r.data || []; pintarLista();
-        // guías con la fecha de revisión cumplida
-        if (nuevo && todos.some(function (c) { return c.tipo === 'guia'; })) sb.from('contenidos_cuerpo').select('contenido_id,datos').in('contenido_id', todos.filter(function (c) { return c.tipo === 'guia'; }).map(function (c) { return c.id; })).then(function (q) {
+        // contenidos con la fecha de revisión cumplida, y los temas ya usados para no duplicarlos
+        if (nuevo && todos.length) sb.from('contenidos_cuerpo').select('contenido_id,temas:datos->temas,revisar:datos->>revisar').limit(1000).then(function (q) {
           var hoy = new Date(Date.now() - 10800000).toISOString().slice(0, 10); vencidas = {};
-          (q.data || []).forEach(function (x) { if (x.datos && x.datos.revisar && x.datos.revisar < hoy) vencidas[x.contenido_id] = 1; }); pintarLista();
+          (q.data || []).forEach(function (x) { if (x.revisar && x.revisar < hoy) vencidas[x.contenido_id] = 1; (x.temas || []).forEach(function (t2) { if (temasUsados.indexOf(t2) < 0) temasUsados.push(t2); }); }); temasUsados.sort(); verTemas(); pintarLista();
         });
       });
     }
+    function verTemas() { var p = form.querySelector('.pn-temas'); if (p) p.textContent = temasUsados.length ? 'temas que ya usaste: ' + temasUsados.join(', ') + '.' : ''; }
     function estadoDe(c) { return c.publicado ? (new Date(c.publicado_at) > new Date() ? 'programado' : 'publicado') : c.estado || 'borrador'; }
     function pintarLista() {
       lista.innerHTML = '';
@@ -89,7 +91,7 @@
       lista.appendChild(el('div', { 'class': 'mc-scroll' }, [el('table', { 'class': 'mc-tabla' }, [el('thead', null, [el('tr', null, ['título', 'espacio', 'nivel', 'estado', 'imagen', ''].map(function (h) { return el('th', { text: h }); }))]),
         el('tbody', null, cs.map(function (c) {
           return el('tr', null, [el('td', { text: c.titulo }), el('td', { text: nombre(tipos, c.tipo) }), el('td', { text: c.nivel_acceso }), el('td', { text: nombre(ESTADOS, estadoDe(c)) + (estadoDe(c) === 'programado' ? ' para el ' + hora(c.publicado_at) : '') + (vencidas[c.id] ? ' · toca revisar los datos' : '') }),
-            el('td', { text: c.estado_visual === 'sin_imagen_nota_breve' ? 'nota breve' : c.estado_visual === 'pendiente' ? 'pendiente' : c.revision_editorial ? 'revisada' : 'sin revisar' }),
+            el('td', { text: c.estado_visual === 'sin_imagen_nota_breve' ? 'nota breve' : c.estado_visual === 'sin_imagen_ficha' ? 'ficha sin foto' : c.estado_visual === 'pendiente' ? 'pendiente' : c.revision_editorial ? 'revisada' : 'sin revisar' }),
             el('td', null, [el('button', { type: 'button', 'class': 'cu-link', text: 'editar', 'aria-label': 'editar ' + c.titulo, on: { click: function () { if (seguir()) editar(c.id); } } })])]);
         }))])]));
     }
@@ -146,17 +148,39 @@
       function usa() { return USA[g('tipo')] || { galeria: 1, descargas: 1 }; }
       function leerFicha() { return Array.prototype.map.call(fic.querySelectorAll('input'), function (i) { return { t: i.getAttribute('data-t'), v: i.value.trim() }; }).filter(function (x) { return x.v; }); }
       function segunTipo() {
-        var u = usa(), ver = function (n, si) { var x = form.querySelector('[data-g="' + n + '"]'); if (x) x.hidden = !si; };
+        var u = usa(), ver = function (n, si) { Array.prototype.forEach.call(form.querySelectorAll('[data-g="' + n + '"]'), function (x) { x.hidden = !si; }); };
         fic.innerHTML = '';
         // un dato que ya estaba cargado nunca se esconde, aunque el espacio cambie
         (u.ficha || []).concat(Object.keys(datos).filter(function (t2) { return datos[t2] && (u.ficha || []).indexOf(t2) < 0; })).forEach(function (t2) {
           fic.appendChild(campo(t2, el('input', { 'data-t': t2, value: datos[t2] || '', maxlength: '300', on: { input: function (e) { datos[t2] = e.target.value; } } })));
         });
-        ver('ficha', nuevo && fic.children.length); ver('moodboard', nuevo && (u.moodboard || pal.children.length)); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
+        ver('ficha', nuevo && fic.children.length); ver('closet', nuevo && (u.closet || d0.closet)); ver('beauty', nuevo && (u.beauty || d0.beauty)); ver('temas', nuevo && !breveTipo()); ver('vigencia', nuevo && (u.capitulos || u.beauty || d0.revisada)); ver('moodboard', nuevo && (u.moodboard || pal.children.length)); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
       }
 
       /* capítulos, tabla de decisión y vigencia de una guía */
       var d0 = cu.datos || {}, cap = el('div', { 'class': 'pn-filas' }), dec = el('div', { 'class': 'pn-filas' }), pag = el('div', { 'class': 'pn-filas' }), pal = el('div', { 'class': 'pn-filas' });
+      function breveTipo() { return g('tipo') === 'nota_breve'; }
+      function esFicha() { return /^(idol_closet|beauty_library)$/.test(g('tipo')); }
+      /* idol closet */
+      var CL = [['artista', 'artista o grupo'], ['aparicion', 'aparición: dónde o cuándo lo usó'], ['fecha', 'fecha de la aparición (opcional)', 'date'], ['prenda', 'prenda'], ['tipo_prenda', 'tipo de prenda, para filtrar (ej: campera, zapatos, joyas)'], ['marca', 'marca'], ['coleccion', 'colección o temporada (opcional)']];
+      var CERT = [['', 'elegí una'], ['confirmada', 'confirmada por la marca'], ['medio', 'identificada por un medio'], ['probable', 'probable']];
+      function leerCloset() { var o = { certeza: g('cl_certeza') }; CL.forEach(function (k) { o[k[0]] = g('cl_' + k[0]); }); return o; }
+      /* beauty library: un formulario corto por clase de ficha */
+      var BE = { producto: ['marca', 'categoría', 'ingredientes principales', 'presentación'], ingrediente: ['categoría', 'también se lo llama', 'en qué productos aparece'], marca: ['categoría', 'ciudad', 'desde', 'sitio oficial'], rutina: ['categoría', 'momento del día', 'pasos'] };
+      var beC = Object.assign({}, (d0.beauty || {}).campos), beF = el('div', { 'class': 'pn-filas' }), dichos = el('div', { 'class': 'pn-filas' });
+      function pintarBe() {
+        beF.innerHTML = ''; (BE[g('be_clase')] || []).forEach(function (n) { beF.appendChild(campo(n, el('input', { 'data-be': n, value: beC[n] || '', maxlength: '300', on: { input: function (e) { beC[n] = e.target.value; } } }), n === 'ingredientes principales' ? 'separados por comas, tal como figuran en el envase o en el sitio oficial.' : n === 'sitio oficial' ? 'empieza con https.' : null)); });
+      }
+      function filaDicho(x) {
+        x = x || {};
+        var f = el('div', { 'class': 'pn-item' }, [campo('dato', el('textarea', { 'data-k': 'texto', maxlength: '600' }, [x.texto || ''])), campo('quién lo dice', el('select', { 'data-k': 'origen' }, [['marca', 'lo declara la marca'], ['independiente', 'una fuente independiente']].map(function (o) { return el('option', { value: o[0], text: o[1], selected: o[0] === x.origen || null }); }))), campo('fuente', el('input', { 'data-k': 'fuente', value: x.fuente || '', maxlength: '120' })), campo('enlace de la fuente', el('input', { 'data-k': 'url', type: 'url', value: x.url || '', placeholder: 'https://…' })), el('button', { type: 'button', 'class': 'cu-link', text: 'quitar dato', on: { click: function () { f.remove(); cambio(); } } })]);
+        dichos.appendChild(f);
+      }
+      function leerDichos() { return Array.prototype.map.call(dichos.children, function (f) { var o = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-k]'), function (i) { o[i.getAttribute('data-k')] = i.value.trim(); }); return o; }).filter(function (o) { return o.texto || o.fuente || o.url; }); }
+      function leerBeauty() { var c2 = {}; Array.prototype.forEach.call(beF.querySelectorAll('[data-be]'), function (i) { if (i.value.trim()) c2[i.getAttribute('data-be')] = i.value.trim(); }); return { clase: g('be_clase'), campos: c2, afirmaciones: leerDichos() }; }
+      // palabras que prometen un resultado: se permiten solo en lo que declara la marca, que se muestra como tal
+      function promesas() { var m = [g('titulo'), g('bajada'), g('previa'), form.querySelector('[name="cuerpo"]').value].concat(leerDichos().filter(function (x) { return x.origen !== 'marca'; }).map(function (x) { return x.texto; })).join(' ').match(/(^|[^a-záéíóúñ])(cura|curan|elimina|eliminan|garantiza|garantizan|garantizado|garantizada|milagros[oa]s?|rejuvenece|borra|100 ?% efectiv[oa])(?![a-záéíóúñ])/gi); return m ? m.map(function (x) { return x.trim(); }) : []; }
+      function leerTemas() { return g('temas').split(',').map(function (t2) { return t2.trim().toLowerCase(); }).filter(function (t2, i, l) { return t2 && l.indexOf(t2) === i; }).slice(0, 8); }
       function filaPal(x) {
         x = x || {};
         var f = el('div', { 'class': 'pn-fuente pn-pal' }, [el('input', { type: 'color', 'data-k': 'hex', value: /^#[0-9a-f]{6}$/i.test(x.hex || '') ? x.hex : '#75002d', 'aria-label': 'color' }), el('input', { 'data-k': 'nombre', value: x.nombre || '', maxlength: '40', placeholder: 'nombre del color (opcional)', 'aria-label': 'nombre del color' }), el('button', { type: 'button', 'class': 'cu-link', text: 'quitar', on: { click: function () { f.remove(); cambio(); } } })]);
@@ -294,6 +318,10 @@
           nuevo ? campo('quién entra antes', sel('anticipo', [['2', 'insider e icon'], ['3', 'solo icon']], String(c.nivel_anticipo || 2))) : null,
           campo('adelanto para quien no tiene acceso', el('textarea', { name: 'previa', maxlength: '1200' }, [c.vista_previa || '']), 'este texto es público. hasta 1200 caracteres.')]),
         grupo('contenido completo', [campo('texto', el('textarea', { name: 'cuerpo', 'class': 'pn-cuerpo' }, [cu.cuerpo || '']), 'separá los párrafos con una línea en blanco. solo lo recibe quien tiene acceso.')]),
+        conG('temas', campo('temas', el('input', { name: 'temas', value: (d0.temas || []).join(', '), maxlength: '300' }), 'separados por comas. sirven para encontrarlo en insider archive.')), conG('temas', el('p', { 'class': 'pn-ayuda pn-temas' })),
+        conG('closet', grupo('idol closet', CL.map(function (k) { return campo(k[1], el('input', { name: 'cl_' + k[0], type: k[2] || 'text', value: (d0.closet || {})[k[0]] || '', maxlength: k[2] ? null : '160' })); }).concat([campo('certeza', sel('cl_certeza', CERT, (d0.closet || {}).certeza), 'se ve siempre, también para quien no es miembro. si dudás entre dos, elegí la menos segura.')]))),
+        conG('beauty', el('div', null, [grupo('beauty library', [campo('ficha de', sel('be_clase', [['producto', 'producto'], ['ingrediente', 'ingrediente'], ['marca', 'marca'], ['rutina', 'rutina']], (d0.beauty || {}).clase)), beF]),
+          grupo('datos con su fuente', [el('p', { 'class': 'pn-ayuda', text: 'cada dato dice quién lo afirma. lo que declara la marca se muestra aparte de lo que dice una fuente independiente. no se prometen resultados.' }), dichos, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar dato', on: { click: function () { filaDicho(); cambio(); } } })])])),
         conG('moodboard', grupo('moodboard', [campo('tema', el('input', { name: 'tema', value: d0.tema || '', maxlength: '60' }), 'corto, para poder filtrar. usá siempre las mismas palabras.'), campo('temporada', sel('temporada', [['', 'elegí una']].concat(['primavera', 'verano', 'otoño', 'invierno', 'todo el año'].map(function (x) { return [x, x]; })), d0.temporada)),
           el('strong', { text: 'paleta' }), pal, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar color', on: { click: function () { filaPal(); cambio(); } } }),
           el('p', { 'class': 'pn-ayuda', text: 'cargá entre 6 y 12 imágenes en la galería, en el orden en que querés verlas. el archivo para descargar se arma solo, con la paleta y los créditos.' }),
@@ -302,7 +330,8 @@
         conG('capitulos', el('div', null, [
           grupo('capítulos', [el('p', { 'class': 'pn-ayuda', text: 'el texto de arriba es el resumen que abre la guía. acá van los capítulos, en el orden en que se leen.' }), cap, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar capítulo', on: { click: function () { filaCap(); cambio(); cap.lastChild.querySelector('input').focus(); } } })]),
           grupo('tabla de decisión', [el('p', { 'class': 'pn-ayuda', text: 'opcional. una fila por cada caso: si buscás esto, elegí esto, y por qué.' }), dec, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar fila', on: { click: function () { filaDec(); cambio(); } } })]),
-          grupo('vigencia', [campo('datos revisados el', el('input', { type: 'date', name: 'revisada', value: d0.revisada || '' }), 'el día en que comprobaste precios, enlaces y condiciones. se muestra en la guía.'), campo('volver a revisar el', el('input', { type: 'date', name: 'revisar', value: d0.revisar || '' }), 'después de esa fecha, la lista del panel te lo recuerda y la guía lo avisa.')])])),
+          ])),
+        conG('vigencia', grupo('vigencia', [campo('datos revisados el', el('input', { type: 'date', name: 'revisada', value: d0.revisada || '' }), 'el día en que comprobaste precios, enlaces y condiciones. se muestra en la guía.'), campo('volver a revisar el', el('input', { type: 'date', name: 'revisar', value: d0.revisar || '' }), 'después de esa fecha, la lista del panel te lo recuerda.')])),
         grupo('imagen principal', [prev,
           botonSubir('subir imagen (jpg, png, webp o avif, hasta 10 mb)', 'image/jpeg,image/png,image/webp,image/avif', function (a) { return subirImagen(a).then(function (u) { iUrl.value = u; desmarcar('revision'); verPrev(); cambio(); }); }),
           campo('o pegá su dirección', iUrl),
@@ -323,13 +352,14 @@
           c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function (ev) { borrar(ev.target); } } }) : null]), nuevo && c.id ? historial() : null])
       ].forEach(function (k) { if (k) form.appendChild(k); });
 
+      pintarBe(); form.querySelector('[name="be_clase"]').addEventListener('change', pintarBe); (((d0.beauty || {}).afirmaciones) || []).forEach(function (x) { filaDicho(x); });
       (Array.isArray(d0.paleta) ? d0.paleta : []).forEach(filaPal);
       (Array.isArray(d0.paginas) ? d0.paginas : []).forEach(function (x) { filaPag(x); });
       (Array.isArray(d0.capitulos) ? d0.capitulos : []).forEach(filaCap); (Array.isArray(d0.decision) ? d0.decision : []).forEach(filaDec);
       (Array.isArray(cu.galeria) ? cu.galeria : []).forEach(function (x) { filaGal(x); });
       normal(c.fuentes).forEach(filaFue); if (!fue.children.length) filaFue();
       if (actual) { c = actual; fuentes0 = JSON.stringify(normal(actual.fuentes)); desmarcar('revision'); desmarcar('verificadas'); }
-      pintarDes(); segunTipo(); verPrev(); revisar();
+      verTemas(); pintarDes(); segunTipo(); verPrev(); revisar();
       form.oninput = cambio; form.onchange = cambio;
       form.querySelector('[name="tipo"]').addEventListener('change', segunTipo);
       if (actual) { sucio = true; aviso(form, 'ok', 'recuperaste una versión anterior. revisala y guardala: hasta entonces no cambia nada.'); }
@@ -362,11 +392,18 @@
         r.push(['título', !!g('titulo')]);
         if (breve) { r.push(['una nota breve es pública o para visitor', /^(public|visitor)$/.test(g('nivel'))]); r.push(['al menos una fuente con nombre y enlace', fs.length > 0 && fs.every(function (f) { return f.nombre && /^https?:\/\/\S+$/.test(f.url); })]); r.push(['fuentes verificadas', t('verificadas')]); }
         else if (fs.length) r.push(['cada fuente con nombre y enlace', fs.every(function (f) { return f.nombre && /^https?:\/\/\S+$/.test(f.url); })]);
-        if (!breve || img) {
+        if (!(breve || sinFoto && esFicha()) || img) {
           r.push(['imagen principal', https(g('portada'))]); r.push(['autor, fuente y licencia', !!(g('autor') && g('ifuente') && g('licencia'))]); r.push(['enlace a la imagen original', https(g('original'))]);
           r.push(['texto alternativo de 15 caracteres o más', g('alt').length >= 15]); r.push(['revisión editorial de la imagen', t('revision')]);
         }
         var ps = leerPag(); form.querySelector('.pn-cuantas').textContent = ps.length ? 'van ' + (ps.length + 3) + ' páginas, contando portada, índice y créditos.' : 'todavía no hay páginas cargadas.';
+        if (nuevo && esFicha()) r.push(['al menos una fuente, y las fuentes verificadas', fs.length > 0 && t('verificadas')]);
+        if (nuevo && g('tipo') === 'idol_closet') { var k = leerCloset(); r.push(['artista, aparición, prenda, tipo de prenda y marca', !!(k.artista && k.aparicion && k.prenda && k.tipo_prenda && k.marca)]); r.push(['grado de certeza', !!k.certeza]); }
+        if (nuevo && g('tipo') === 'beauty_library') {
+          var be = leerBeauty(), pr = promesas(); r.push(['categoría' + (be.clase === 'producto' ? ', marca e ingredientes principales' : ''), !!(be.campos['categoría'] && (be.clase !== 'producto' || be.campos.marca && be.campos['ingredientes principales']))]);
+          r.push(['al menos un dato, cada uno con su fuente y enlace', be.afirmaciones.length > 0 && be.afirmaciones.every(function (x) { return x.texto && x.fuente && https(x.url); })]);
+          r.push(['ningún texto promete resultados' + (pr.length ? ' (revisá: ' + pr.join(', ') + ')' : ''), !pr.length]); r.push(['fechas de vigencia', !!g('revisada') && g('revisar') > g('revisada')]);
+        }
         if (nuevo && g('tipo') === 'moodboard') {
           r.push(['tema y temporada', !!(g('tema') && g('temporada'))]); r.push(['3 colores o más en la paleta', pal.children.length >= 3]); r.push(['entre 6 y 12 imágenes en la galería', gs.length >= 6 && gs.length <= 12]); r.push(['licencias que permiten la descarga', t('descargable')]);
         }
@@ -412,7 +449,9 @@
           if (publicar) fila.publicado_at = (momento() || (c.publicado && new Date(c.publicado_at) <= new Date() ? new Date(c.publicado_at) : new Date())).toISOString();
         }
         var datosFila = { cuerpo: form.querySelector('[name="cuerpo"]').value, galeria: gs, descargas: descargas };
-        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha() }, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec(), revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {}, usa().moodboard || pal.children.length ? { paleta: leerPal(), tema: g('tema') || null, temporada: g('temporada') || null, descargable: t('descargable') } : {});
+        // la certeza va también en la bajada, que es pública: nunca se ve una ficha sin ella
+        if (nuevo && g('tipo') === 'idol_closet' && g('cl_certeza')) fila.bajada = ('certeza: ' + nombre(CERT, g('cl_certeza')) + '. ' + g('bajada').replace(/^certeza: [^.]*\.\s*/i, '')).trim().slice(0, 400);
+        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha(), temas: leerTemas() }, usa().closet ? { closet: leerCloset() } : {}, usa().beauty ? { beauty: leerBeauty() } : {}, usa().beauty || usa().capitulos || d0.revisada ? { revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec() } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {}, usa().moodboard || pal.children.length ? { paleta: leerPal(), tema: g('tema') || null, temporada: g('temporada') || null, descargable: t('descargable') } : {});
         // la base anula la revisión si cambia la imagen o las fuentes: primero se guarda como borrador y después con la revisión nueva
         var cambioImg = (c.portada_url || null) !== fila.portada_url, cambioFue = JSON.stringify(fs) !== fuentes0;
         var previo = !c.id || cambioImg || cambioFue, parcial = '';
@@ -455,12 +494,12 @@
         b.appendChild(l); b.appendChild(f); s.insertBefore(b, antes.nextSibling);
         function lista(ds) {
           l.innerHTML = ''; if (!ds.length) l.appendChild(el('p', { 'class': 'cu-nota', text: 'todavía no hay nada cargado.' }));
-          else l.appendChild(el('ul', { 'class': 'exh-lista' }, ds.map(function (d) { return el('li', null, [el('p', { 'class': 'exh-meta', text: resumen(d) }), el('h4', { text: d.titulo || d.pregunta }), el('button', { type: 'button', 'class': 'cu-link', text: 'editar', on: { click: function () { form(d); f.scrollIntoView({ block: 'center' }); } } })]); })));
+          else l.appendChild(el('ul', { 'class': 'exh-lista' }, ds.map(function (d) { return el('li', null, [el('p', { 'class': 'exh-meta', text: resumen(d) }), el('h4', { text: d.titulo || d.pregunta }), el('button', { type: 'button', 'class': 'cu-link', text: 'editar', on: { click: function () { form(d); f.scrollIntoView({ block: 'center' }); } } }), tabla === 'eventos' ? el('button', { type: 'button', 'class': 'cu-link', style: 'margin-left:14px', text: 'copiar', on: { click: function () { form(Object.assign({}, d, { id: null, desde: null, hasta: null, publicado: false })); f.scrollIntoView({ block: 'center' }); aviso(f, 'ok', 'copiado. poné la fecha nueva y guardá.'); } } }) : null]); })));
         }
         function recargar() { sb.from(tabla).select('*').order(orden, { ascending: false }).limit(60).then(function (x) { if (!x.error) lista(x.data || []); }); }
         function form(d) {
           f.innerHTML = ''; f.appendChild(el('p', { 'class': 'exh-k', text: d.id ? 'editar' : 'agregar' }));
-          campos(d, loc).forEach(function (k) { f.appendChild(k); });
+          campos(d, loc).filter(Boolean).forEach(function (k) { f.appendChild(k); });
           var no = d.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'cancelar', on: { click: function () { form({}); } } }) : null;
           var br = d.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function () {
             if (br.dataset.ok !== '1') { br.dataset.ok = '1'; br.textContent = 'tocá de nuevo para borrar para siempre'; return; }
@@ -489,10 +528,10 @@
       if (v('pregunta').length < 5) return 'falta la pregunta.'; if (ops.length < 2 || ops.length > 6) return 'poné entre 2 y 6 opciones, una por línea.'; if (!v('cierra')) return 'falta cuándo cierra.';
       return { pregunta: v('pregunta'), opciones: ops, cierra_at: AR(v('cierra')), publicada: p };
     }, function (d) { return (d.publicada ? new Date(d.cierra_at) < new Date() ? 'cerrada' : 'abierta' : 'borrador') + ' · cierra ' + U.fecha(d.cierra_at); });
-    modulo('eventos', 'eventos', 'creado_at', function (d) {
+    var conHora = false; sb.from('eventos').select('hora').limit(1).then(function (r) { conHora = !r.error; }, function () {}).then(function () { modulo('eventos', 'eventos', 'creado_at', function (d) {
       return [campo('nombre', inp('titulo', d.titulo, { maxlength: '160' })), campo('tipo', sel('categoria', CAT, d.categoria || 'evento')), campo('descripción', el('textarea', { name: 'descripcion', maxlength: '600' }, [d.descripcion || ''])),
         campo('desde', inp('desde', d.desde, { type: 'date' })), campo('hasta', inp('hasta', d.hasta, { type: 'date' }), 'opcional'), campo('si no hay fecha confirmada', inp('fecha_texto', d.fecha_texto, { maxlength: '60', placeholder: 'ej: enero 2027 (a confirmar)' })),
-        campo('lugar', inp('lugar', d.lugar, { maxlength: '160' })), campo('enlace de entradas o información', inp('enlace', d.enlace, { type: 'url', placeholder: 'https://…' }), 'opcional'), campo('fuente', inp('fuente', d.fuente, { placeholder: 'medio u organizador' })), campo('enlace de la fuente', inp('fuente_url', d.fuente_url, { type: 'url', placeholder: 'https://…' })),
+        !conHora ? null : campo('hora de inicio', inp('hora', d.hora ? d.hora.slice(0, 5) : '', { type: 'time' }), 'opcional. hora de argentina.'), !conHora ? null : campo('país', sel('pais', PAISES, d.pais), 'de qué cultura es, o argentina si es un evento local.'), campo('lugar', inp('lugar', d.lugar, { maxlength: '160' })), campo('enlace de entradas o información', inp('enlace', d.enlace, { type: 'url', placeholder: 'https://…' }), 'opcional'), campo('fuente', inp('fuente', d.fuente, { placeholder: 'medio u organizador' })), campo('enlace de la fuente', inp('fuente_url', d.fuente_url, { type: 'url', placeholder: 'https://…' })),
         tilde('publicado', d.publicado, 'mostrar en la web')];
     }, function (v, p) {
       if (!v('titulo')) return 'falta el nombre.';
@@ -500,8 +539,10 @@
       if (p && (!v('fuente') || !https(v('fuente_url')))) return 'para mostrarlo hace falta la fuente y su enlace (https).';
       if (v('hasta') && v('desde') && v('hasta') < v('desde')) return 'la fecha final es anterior a la de inicio.';
       if (v('enlace') && !https(v('enlace'))) return 'el enlace tiene que empezar con https.';
-      var o = { publicado: p, categoria: v('categoria') }; ['titulo', 'descripcion', 'desde', 'hasta', 'fecha_texto', 'lugar', 'enlace', 'fuente', 'fuente_url'].forEach(function (k) { o[k] = v(k) || null; }); return o;
-    }, function (d) { return (d.publicado ? 'visible' : 'borrador') + ' · ' + (d.desde ? d.desde.split('-').reverse().join('/') : d.fecha_texto || 'sin fecha'); });
+      var o = { publicado: p, categoria: v('categoria') }; ['titulo', 'descripcion', 'desde', 'hasta', 'fecha_texto', 'lugar', 'enlace', 'fuente', 'fuente_url'].forEach(function (k) { o[k] = v(k) || null; });
+      if (conHora) { o.pais = v('pais') || null; o.hora = v('hora') || null; if (o.hora && !o.desde) return 'para poner la hora hace falta la fecha.'; }
+      return o;
+    }, function (d) { return (d.publicado ? 'visible' : 'borrador') + ' · ' + (d.desde ? d.desde.split('-').reverse().join('/') : d.fecha_texto || 'sin fecha'); }); });
   }
   window.__selePanel = { iniciar: iniciar, agenda: agenda };
 })();
