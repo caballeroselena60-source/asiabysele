@@ -153,6 +153,13 @@
       if (fila.children.length && document.contains(cont)) cont.parentNode.insertBefore(fila, cont);
     });
   }
+  // solo para la administradora: lo que todavía no se publicó en este espacio. la base no se lo manda a nadie más
+  function borradores(sb, s, sala) {
+    sb.from('contenidos').select('slug,titulo,estado').eq('publicado', false).in('tipo', sala.tipos).order('actualizado_at', { ascending: false }).limit(20).then(function (r) {
+      var bs = ((r && r.data) || []).filter(function (c) { return c.estado !== 'archivado'; }); if (!bs.length || !document.contains(s) || s.querySelector('.e2-borradores')) return;
+      s.appendChild(el('div', { 'class': 'e2-borradores' }, [el('h3', { text: 'tus borradores' }), el('p', { 'class': 'exh-nota', text: 'solo los ves vos, con tu cuenta de administración.' }), el('ul', { 'class': 'exh-lista' }, bs.map(function (c) { return el('li', null, [el('a', { href: '/club/' + c.slug, text: c.titulo })]); }))]));
+    }, function () {});
+  }
   function pintarSala(k) {
     var sala = SALAS[k], s = seccion(sala.id, sala.t); if (!s) return;
     s.innerHTML = '';
@@ -164,6 +171,7 @@
     }).then(function (r) {
       cont.innerHTML = '';
       var cs = (r && r.data) || [];
+      borradores(base, s, sala);
       if (cs.length < (sala.min || 1)) {
         cont.className = '';
         cont.appendChild(el('p', { 'class': 'exh-vacio', text: sala.vacio }));
@@ -190,7 +198,7 @@
     '@media (max-width:640px){.e2-pieza+.e2-pieza{border-left:0;border-top:1px solid var(--exh-linea,rgba(28,26,27,.14))}}' +
     '.e2-sin-foto{aspect-ratio:4/5;display:grid;place-items:center;margin-bottom:12px;background:var(--exh-marfil,#F4EFE6);color:var(--exh-taupe,#8B7F76);font:italic 400 14px var(--exh-serif,Georgia,serif);text-align:center;padding:12px}' +
     '.e2-filtros{display:flex;flex-wrap:wrap;gap:16px 28px;margin:32px 0}.e2-filtros label{display:grid;gap:6px;font:500 15px var(--exh-sans,system-ui,sans-serif)}.e2-filtros label::first-letter{text-transform:uppercase}.e2-filtros select{min-height:46px;min-width:180px;padding:0 12px;border:1px solid var(--exh-metal,#8A847C);background:transparent;font-size:16px;color:var(--exh-carbon,#252323)}' +
-    '.e2-radar{margin-top:24px}';
+    '.e2-radar{margin-top:24px}.e2-borradores{margin-top:48px;padding-top:24px;border-top:1px solid var(--exh-linea,rgba(28,26,27,.14))}';
   document.head.appendChild(st);
 
   /* ---------- espacios con archivo propio: se cargan recién al abrirlos ---------- */
@@ -201,7 +209,7 @@
   var pedidos = {}, abierta = '';
   function aparte(v) {
     var a = APARTE[v], id = IDS[v], h = { bajar: bajar, el: el, seccion: seccion, cab: cab, cliente: cliente }; abierta = v;
-    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261231a'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
+    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261231b'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
     pedidos[a[0]].then(function () { if (abierta === v) a[1](h); }, function () { var s = seccion(id, id); if (s) { s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta página. revisá tu conexión y recargá.' })); } });
   }
 
