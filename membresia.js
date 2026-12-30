@@ -298,7 +298,7 @@
 
   // archivos que se piden recién cuando hacen falta: club-lector.js (guías, ediciones, moodboards) y club-ficha.js (fichas)
   function pieza(n, ya) {
-    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261231c'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
+    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261231d'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
   }
   /* ---------- una nota del club: /club/<slug> ---------- */
   function pintarContenido() {
@@ -344,7 +344,7 @@
             });
             (Array.isArray(b.descargas) ? b.descargas : []).forEach(function (d) {
               var a = el('a', { 'class': 'exh-btn sec', href: '#', text: 'descargar ' + (d.nombre || 'archivo'), style: 'margin:6px 8px 6px 0' });
-              a.addEventListener('click', function (ev) { ev.preventDefault(); sb.storage.from('exclusivo').createSignedUrl(d.ruta, 120).then(function (rs) { if (rs.data) { location.href = rs.data.signedUrl; if (c.nivel_acceso === 'icon' && sesion()) conSesion().then(function (x) { if (x.s) x.sb.from('historial_lectura').insert({ user_id: x.s.user.id, clave: 'descarga:' + c.slug, titulo: c.titulo.slice(0, 200), url: '/club/' + c.slug }).then(function () {}); }); } else a.textContent = 'esta descarga no está disponible para tu plan'; }); });
+              a.addEventListener('click', function (ev) { ev.preventDefault(); sb.storage.from('exclusivo').createSignedUrl(d.ruta, 120).then(function (rs) { if (rs.data) { location.href = rs.data.signedUrl; if (sesion()) conSesion().then(function (x) { if (x.s) x.sb.from('historial_lectura').insert({ user_id: x.s.user.id, clave: 'descarga:' + c.slug, titulo: c.titulo.slice(0, 200), url: '/club/' + c.slug }).then(function () {}); }); } else a.textContent = 'esta descarga no está disponible para tu plan'; }); });
               cuerpo.appendChild(a);
             });
             if (sesion()) conSesion().then(function (x) { if (x.s) x.sb.from('historial_lectura').upsert({ user_id: x.s.user.id, clave: 'contenido:' + c.slug, titulo: c.titulo.slice(0, 200), url: '/club/' + c.slug, visto_at: new Date().toISOString() }).then(function () {}); });
@@ -375,8 +375,15 @@
       if (mi !== turno.admin) return;
       if (!ok && !sesion()) { s.appendChild(el('p', { 'class': 'exh-vacio', text: 'para abrir el panel, iniciá sesión con la cuenta de administración en este mismo navegador. después volvé a esta página.' })); s.appendChild(el('a', { href: '/ingresar', 'class': 'cu-btn', text: 'iniciar sesión' })); return; }
       if (!ok) { s.appendChild(el('p', { 'class': 'exh-vacio' }, ['esta página es solo para la administración del sitio. ', el('a', { href: '/cuenta', text: 'ir a mi cuenta' }), '.'])); return; }
-      conSesion().then(function (x) { if (mi !== turno.admin) return; adminContenidos(s, x.sb); adminResumen(s, x.sb); adminMiembros(s, x.sb); adminPlanes(s, x.sb); adminNovedades(s, x.sb); adminWebhooks(s, x.sb); });
+      conSesion().then(function (x) { if (mi !== turno.admin) return; adminContenidos(s, x.sb); adminDatos(s, x.sb); adminResumen(s, x.sb); adminMiembros(s, x.sb); adminPlanes(s, x.sb); adminNovedades(s, x.sb); adminWebhooks(s, x.sb); });
     });
+  }
+  function adminDatos(s, sb) {
+    var c = s.appendChild(el('div')), abrir = function () { window.__selePanelDatos.iniciar(c, sb, { el: el, fecha: fecha }); };
+    if (window.__selePanelDatos) return abrir();
+    var j = document.createElement('script'); j.src = '/panel-datos.js?v=20261231d'; j.onload = abrir;
+    j.onerror = function () { c.appendChild(el('p', { 'class': 'cu-nota', text: 'no se pudieron cargar las estadísticas. recargá la página.' })); };
+    document.head.appendChild(j);
   }
   function adminResumen(s, sb) {
     var b = s.appendChild(bloque('resumen', [el('p', { 'class': 'cu-nota', text: 'cargando…' })]));
@@ -446,7 +453,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261231c'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261231d'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }

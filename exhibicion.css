@@ -343,6 +343,9 @@ html.exh #root footer nav a:hover{color:var(--exh-borgona-2) !important}
 .mc-tabla th{text-align:left;font-weight:500;font-size:14px;color:var(--exh-taupe);border-bottom:1px solid var(--exh-carbon);padding:8px 14px 8px 0}
 .mc-tabla td{border-bottom:1px solid var(--exh-linea);padding:10px 10px 10px 0;vertical-align:top}
 .mc-scroll{overflow-x:auto}
+html.exh .pd-sub{margin:40px 0 4px;font-family:var(--exh-sans) !important;letter-spacing:.06em !important}
+html.exh .exh-h3+.pd-sub{margin-top:0}
+.pd-sub~.mc-scroll td:first-child,.exh-bloque>.cu-nota+.mc-scroll td:first-child{min-width:150px}
 .mc-form{display:grid;gap:12px;max-width:620px}
 .mc-form label{display:grid;gap:6px;font:500 15px var(--exh-sans);color:var(--exh-carbon)}
 .mc-form :is(input,select,textarea){font:400 16px var(--exh-sans) !important;color:var(--exh-carbon);background:transparent;border:1px solid var(--exh-metal);padding:11px 12px;width:100%;box-sizing:border-box}

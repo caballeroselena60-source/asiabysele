@@ -19,6 +19,27 @@
 } catch (e) {} })();
 
 (function () { try {
+  // 2b) registro de fallas: solo el mensaje, el archivo y la sección. nunca quién fue ni qué escribió (la base vuelve a limpiar el texto).
+  //     hasta 3 por visita, y solo de los archivos de esta web
+  if (location.hostname === 'asiabysele.com.ar' || window.__probarFallas) {
+    var van = 0, vistas = {};
+    var avisar = function (men, url, linea) {
+      men = String(men || '').slice(0, 300); var u = String(url || ''), arch = u.indexOf(location.origin) === 0 ? (u.slice(location.origin.length).split(/[?#]/)[0].split('/').pop() || 'index.html') : '';
+      if (!men || !arch || van >= 3 || vistas[men]) return; vistas[men] = 1; van++;
+      if (!/\.(js|html)$/.test(arch)) arch = 'index.html';
+      fetch('https://kjnvcwpqegoqtjfawrks.supabase.co/rest/v1/rpc/registrar_error', { method: 'POST', keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer',
+        headers: { 'content-type': 'application/json', apikey: 'sb_publishable_NuGSm2WIHENHHwGiKyS0-w_-sJitW5c' },
+        body: JSON.stringify({ p_mensaje: men, p_archivo: arch, p_linea: linea || 0, p_ruta: location.pathname, p_equipo: matchMedia('(max-width: 820px)').matches ? 'celular' : 'computadora' }) }).catch(function () {});
+    };
+    window.addEventListener('error', function (e) { if (e.message) avisar(e.message, e.filename, e.lineno); });
+    window.addEventListener('unhandledrejection', function (e) {
+      var r = e.reason; if (!r || !r.stack || /Failed to fetch|NetworkError|Load failed|AbortError/i.test(String(r))) return; // sin conexión no es una falla de la web
+      var m = /(https?:\/\/[^\s)]+?):(\d+):\d+/.exec(r.stack); if (m) avisar(r.message, m[1], +m[2]);
+    });
+  }
+} catch (e) {} })();
+
+(function () { try {
   // 3) Las animaciones se pausan cuando no se ven (ahorra batería y hace que todo ande más fluido)
   var html = document.documentElement;
   document.addEventListener('visibilitychange', function () { html.classList.toggle('is-hidden', document.hidden); });
@@ -72,7 +93,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261231c';
+  var v = '?v=20261231d';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   // index.html ya la trae en la cabecera; esto cubre una copia vieja guardada en el dispositivo
