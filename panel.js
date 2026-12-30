@@ -50,7 +50,7 @@
     // si la base ya tiene los estados (actualización 03), el editor suma revisión, programación, historial y ficha. si no, funciona como antes
     // con la actualización 05, las fichas (idol closet y beauty library) pueden publicarse sin foto, siempre con fuentes
     var nuevo = false, sinFoto = false, lugar = el('div'); caja.appendChild(lugar);
-    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1), window.__selePanelIcon ? 0 : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/panel-icon.js?v=20261231b'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); })]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { lugar.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar el editor completo. revisá tu conexión y recargá la página.' })); });
+    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1), window.__selePanelIcon ? 0 : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/panel-icon.js?v=20261231c'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); })]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { lugar.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar el editor completo. revisá tu conexión y recargá la página.' })); });
     function montar() {
     var tipos = nuevo ? TIPOS.concat(TIPOS_NUEVOS) : TIPOS;
     var filtros = { tipo: '', estado: '' }, todos = [], vencidas = {}, temasUsados = [];

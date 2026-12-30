@@ -63,6 +63,12 @@
     function pintar() {
       var t = plano(q.value).split(/\s+/).filter(Boolean);
       var ys = xs.filter(function (x) { var h = plano([x.c.titulo, x.c.bajada, x.temas.join(' '), NOM[x.c.tipo]].join(' ')); return (texto[x.c.id] || t.every(function (p) { return h.indexOf(p) >= 0; })) && F.every(function (f, i) { return !val[i] || f[1](x).indexOf(val[i]) >= 0; }) && (!solo.checked || x.fav); });
+      // con una palabra escrita, primero lo que coincide en el título, después en el tema, la bajada y el texto; a igual resultado, lo más nuevo
+      if (t.length) ys = ys.map(function (x, i) {
+        var ti = ' ' + plano(x.c.titulo), te = plano(x.temas.join(' ')), ba = plano(x.c.bajada), n = 0;
+        t.forEach(function (p) { n += ti.indexOf(' ' + p) >= 0 ? 12 : ti.indexOf(p) >= 0 ? 8 : te.indexOf(p) >= 0 ? 5 : ba.indexOf(p) >= 0 ? 3 : 0; });
+        return { x: x, n: n, i: i };
+      }).sort(function (a, b) { return b.n - a.n || a.i - b.i; }).map(function (o) { return o.x; });
       cuenta.textContent = ys.length + (ys.length === 1 ? ' resultado' : ' resultados'); res.innerHTML = '';
       ys.forEach(function (x) { res.appendChild(el('li', null, [el('a', { href: '/club/' + x.c.slug, text: x.c.titulo }), el('span', { text: [NOM[x.c.tipo] || x.c.tipo, P[x.c.pais], x.temas.join(', '), new Date(x.c.publicado_at).toLocaleDateString('es-AR', { month: 'long', year: 'numeric', timeZone: 'America/Argentina/Buenos_Aires' })].filter(Boolean).join(' · ') })])); });
       if (!ys.length) res.appendChild(el('li', null, [el('p', { 'class': 'exh-vacio', text: 'no encontramos nada con esa búsqueda.' })]));

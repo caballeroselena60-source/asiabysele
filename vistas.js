@@ -58,7 +58,7 @@
     '.vista-volver{position:fixed;left:18px;bottom:76px;z-index:58;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 12px;border-radius:999px;border:1px solid #DCCBF2;background:rgba(255,255,255,.92);color:#4A2C5F;font:600 13px Poppins,system-ui,sans-serif;text-decoration:none;box-shadow:0 6px 18px rgba(74,44,95,.14);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .3s ease,transform .3s ease}' +
     '.vista-volver:hover,.vista-volver:focus-visible{background:#4A2C5F;color:#FFFFFF;outline:none}' +
     'html[data-vista]:not([data-vista="inicio"]) .vista-volver{opacity:1;transform:none;pointer-events:auto}' +
-    '.vista-volver .vv-sep{opacity:.45}.vista-volver .vv-nom{font-weight:500;text-transform:lowercase}' +
+    'html[data-vista="inicio"] .vista-volver{visibility:hidden}.vista-volver .vv-sep{opacity:.45}.vista-volver .vv-nom{font-weight:500;text-transform:lowercase}' +
     '@media (max-width:520px){.vista-volver .vv-sep,.vista-volver .vv-nom{display:none}}' +
     // marca en el menú la opción activa
     '.nv-links a.vista-activa,.nv-links button.vista-activa{color:#7A2E5C !important;box-shadow:inset 0 -2px 0 #7A2E5C}' +
@@ -500,6 +500,46 @@
     artSec.appendChild(caja);
   }
 
+  /* ---------- accesibilidad: cada vista tiene una región principal y un título de nivel 1 ---------- */
+  function fijar(n, k, v) { (n.__fijos || (n.__fijos = {}))[k] = 1; n.setAttribute(k, v); } // __fijos: el redibujo de index.html los respeta
+  function soltar(n, k) { if (n.__fijos && n.__fijos[k]) { delete n.__fijos[k]; n.removeAttribute(k); } }
+  var TIT = 'h1,h2,[role="heading"]';
+  function secDe(vista) { var ids = vista === 'inicio' ? ['inicio'] : VISTAS[vista].ids, i, s; for (i = 0; i < ids.length; i++) if ((s = document.getElementById(ids[i])) && s.querySelector(TIT)) return s; return null; }
+  function principal(vista) {
+    var s = secDe(vista); if (!s) return null;
+    Array.prototype.forEach.call(document.querySelectorAll('[role="main"]'), function (n) { if (n !== s) soltar(n, 'role'); });
+    if (s.getAttribute('role') !== 'main') fijar(s, 'role', 'main');
+    var h = s.querySelector('h1') || s.querySelector(TIT);
+    if (h && h.tagName === 'H2' && h.getAttribute('aria-level') !== '1') { fijar(h, 'role', 'heading'); fijar(h, 'aria-level', '1'); }
+    // las otras secciones de la misma vista quedan como regiones con nombre
+    (vista === 'inicio' ? [] : VISTAS[vista].ids).forEach(function (id) {
+      var o = document.getElementById(id), t = o && o !== s && o.querySelector('h1,h2,h3');
+      if (o && o !== s && !o.hasAttribute('aria-labelledby') && !o.hasAttribute('aria-label')) { fijar(o, 'role', 'region'); fijar(o, 'aria-label', t ? t.textContent.trim() : VISTAS[vista].nom); }
+    });
+    // en estas páginas el título era h2 y los bloques h3: al subir el título, los bloques suben con él
+    if (/^(archivo|beauty|entretenimiento|experiencias|quizz|argentina)$/.test(vista)) Array.prototype.forEach.call(s.querySelectorAll('h3:not([aria-level]),h4:not([aria-level])'), function (x) { fijar(x, 'role', 'heading'); fijar(x, 'aria-level', x.tagName === 'H3' ? '2' : '3'); });
+    return h;
+  }
+  // al cambiar de sección, el teclado y el lector de pantalla siguen desde el título nuevo
+  function enfocar(vista) {
+    var h = principal(vista), a = document.activeElement; if (!h) return;
+    if (a && a !== document.body && a.matches && a.matches('input,textarea,select') && a.getClientRects().length) return;
+    fijar(h, 'tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) {}
+  }
+  // las secciones del club se arman cuando llegan: se revisa al insertarlas
+  function cuidar(vista) {
+    clearInterval(cuidar.t); var n = 0;
+    cuidar.t = setInterval(function () { principal(actual); if (++n > 20) clearInterval(cuidar.t); }, 300);
+  }
+  // en una dirección directa el contenido se muestra recién con su sección armada
+  function mostrar(vista) {
+    mostrar.t0 = mostrar.t0 || Date.now(); // si la sección depende de la base (una nota del club), no se espera más de 0,7 s
+    if (!html.classList.contains('espera')) return;
+    var s = secDe(vista), armado = !html.classList.contains('exh') || html.classList.contains('exh-listo');
+    if ((s || Date.now() - mostrar.t0 > 700) && armado) { html.classList.remove('espera'); return; }
+    setTimeout(function () { mostrar(actual); }, 40);
+  }
+
   /* ---------- aplicar una ruta ---------- */
   var TITULO = document.title;
   function irA(r, sinAnim) {
@@ -518,6 +558,8 @@
       marcarMenu(vista); ubicarVolver();
       if (vista === 'quizz') { armarQuizz(); if (r.quiz && QUIZZES.some(function (q) { return q.k === r.quiz; })) { if (qz.tema !== r.quiz) empezar(r.quiz, true); } else if (juego) { juego.hidden = true; qz.tema = null; Array.prototype.forEach.call(cont.querySelectorAll('.qz-tema'), function (b) { b.setAttribute('aria-pressed', 'false'); }); } }
       try { window.dispatchEvent(new CustomEvent('sele:vista', { detail: { v: vista, id: r.sub || '' } })); } catch (e) {}
+      principal(vista); cuidar(vista); mostrar(vista);
+      if (cambia && !sinAnim && !dentroIdols && !r.ancla) setTimeout(function () { if (actual === vista) enfocar(vista); }, 60);
       var destino = r.ancla ? document.getElementById(r.ancla) : (vista === 'quizz' && r.quiz && juego && !juego.hidden ? juego : null);
       if (destino) requestAnimationFrame(function () { sivOrig.call(destino, { behavior: cambia ? 'auto' : 'smooth', block: destino === juego ? 'center' : 'start' }); });
       else if (cambia && !dentroIdols) window.scrollTo(0, 0);
@@ -600,7 +642,7 @@
 
   function arrancar() {
     if (!document.getElementById('corea')) { if ((arrancar.n = (arrancar.n || 0) + 1) < 200) return setTimeout(arrancar, 50); }
-    document.body.appendChild(volver);
+    var navVolver = el('nav', { 'aria-label': 'volver' }, [volver]); document.body.appendChild(navVolver);
     armarQuizz();
     marcarTarjetas();
     var raiz = document.getElementById('root');

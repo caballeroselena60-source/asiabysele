@@ -83,7 +83,7 @@
     s.appendChild(el('p', { 'class': 'exh-fecha', role: 'status', text: vis.length + ' señales' }));
     if (!vis.length) { s.appendChild(el('p', { 'class': 'exh-vacio', text: 'no hay señales con ese filtro esta semana.' })); return; }
     s.appendChild(el('ol', { 'class': 'exh-lista e2-radar' }, vis.map(function (x) {
-      return el('li', null, [el('p', { 'class': 'exh-meta', text: x.area + ' · ' + PAISES[x.pais] + (x.badge ? ' · ' + x.badge : '') }), el('h4', { text: x.t }), x.d ? el('p', { text: x.d }) : null,
+      return el('li', null, [el('p', { 'class': 'exh-meta', text: x.area + ' · ' + PAISES[x.pais] + (x.badge ? ' · ' + x.badge : '') }), el('h4', { 'aria-level': '2', role: 'heading', text: x.t }), x.d ? el('p', { text: x.d }) : null,
         x.url ? fuenteLink(x.src, x.url) : fuentesLista(x.fuentes)]);
     })));
   }
@@ -112,7 +112,7 @@
     var tarjeta = el('div', { 'class': 'e2-look' }, partes.map(function (p, i) {
       var it = p[1];
       return el('div', { 'class': 'e2-pieza' }, [el('p', { 'class': 'exh-k' }, [el('span', { 'class': 'exh-num', text: '0' + (i + 1) }), p[0]]),
-        el('h4', { text: (it.idol ? it.idol + ' — ' : '') + (it.t || '').replace(/:$/, '') }), it.d ? el('p', { text: it.d }) : null, fuentesLista(it.fuentes || p[2])]);
+        el('h4', { 'aria-level': '2', role: 'heading', text: (it.idol ? it.idol + ' — ' : '') + (it.t || '').replace(/:$/, '') }), it.d ? el('p', { text: it.d }) : null, fuentesLista(it.fuentes || p[2])]);
     }));
     s.appendChild(tarjeta);
     var guardar = el('button', { type: 'button', 'class': 'exh-btn sec', text: 'guardar este look ♡' });
@@ -209,7 +209,7 @@
   var pedidos = {}, abierta = '';
   function aparte(v) {
     var a = APARTE[v], id = IDS[v], h = { bajar: bajar, el: el, seccion: seccion, cab: cab, cliente: cliente }; abierta = v;
-    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261231b'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
+    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261231c'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
     pedidos[a[0]].then(function () { if (abierta === v) a[1](h); }, function () { var s = seccion(id, id); if (s) { s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta página. revisá tu conexión y recargá.' })); } });
   }
 

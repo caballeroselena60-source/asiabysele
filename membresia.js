@@ -298,7 +298,7 @@
 
   // archivos que se piden recién cuando hacen falta: club-lector.js (guías, ediciones, moodboards) y club-ficha.js (fichas)
   function pieza(n, ya) {
-    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261231b'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
+    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261231c'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
   }
   /* ---------- una nota del club: /club/<slug> ---------- */
   function pintarContenido() {
@@ -446,7 +446,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261231b'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261231c'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }

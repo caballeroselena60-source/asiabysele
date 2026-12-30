@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>/* al actualizar una dirección como /corea, 404.html la guarda y vuelve al inicio: acá se restaura */(function(){try{var r=sessionStorage.getItem("asb-ruta");if(r){sessionStorage.removeItem("asb-ruta");history.replaceState(null,"",r);}}catch(e){}})();</script>
+<script>/* el diseño se elige antes de dibujar, para que nada salte. en una dirección directa (/corea) el contenido espera a que su sección esté armada: vistas.js saca "espera"; si algo falla, se saca sola */(function(){var h=document.documentElement,c=false;try{var q=location.search;if(/[?&]clasico\b/.test(q))localStorage.setItem("asb-clasico","1");if(/[?&]exhibicion\b/.test(q))localStorage.removeItem("asb-clasico");c=localStorage.getItem("asb-clasico")==="1";}catch(e){}if(!c)h.classList.add("exh");if(!/^\/(index\.html)?$/.test(location.pathname)){h.classList.add("espera");setTimeout(function(){h.classList.remove("espera")},5000);}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Asia by Sele — The New Asian Perspective · moda, belleza y cultura de Corea del Sur, Japón y China</title>
 <meta name="description" content="asia by sele: publicación editorial de moda, belleza, entretenimiento y cultura de corea del sur, japón y china, curada desde argentina. tendencias de la semana con fuentes, members club y eventos asiáticos en argentina.">
@@ -282,7 +283,9 @@ header[aria-label="Encabezado"]{background:rgba(250,247,253,.9) !important;borde
 .art:not(:has(.art-foto)):hover{transform:translateY(-3px);box-shadow:0 12px 26px rgba(74,44,95,.10)}
 @media (prefers-reduced-motion:reduce){.art:not(:has(.art-foto)){transition:none}.art:not(:has(.art-foto)):hover{transform:none}}
 
+html.espera body{visibility:hidden}html.espera body>#inicio{display:none}html.espera header[aria-label="Encabezado"]{visibility:visible}
 </style>
+<link rel="stylesheet" href="/exhibicion.css?v=20261231c" id="exh-css-link">
 </head>
 <body>
 <section id="inicio" class="portada" aria-labelledby="portada-t">
@@ -966,7 +969,7 @@ header[aria-label="Encabezado"]{background:rgba(250,247,253,.9) !important;borde
 </section>
 
 <section id="legal" style="position: relative; z-index: 1; scroll-margin-top: 80px; background: rgba(255,255,255,0.72); border: 1px solid #E7D9DE; border-radius: 0; padding: 22px 24px; box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; font-size: 12px; line-height: 1.6; color: #4A4641">
-<p style="margin: 0; font-size: 14px; font-weight: 800; color: #2E2238">aviso legal y privacidad</p>
+<p role="heading" aria-level="1" style="margin: 0; font-size: 14px; font-weight: 800; color: #2E2238">aviso legal y privacidad</p>
 <p style="margin: 0;"><strong>contenido:</strong> esta web es informativa y de entretenimiento. la info sobre tendencias, idols, marcas, eventos y aduana sale de fuentes públicas que están linkeadas en cada sección y puede cambiar; chequeala en la fuente oficial antes de tomar una decisión. no es asesoramiento legal, impositivo ni médico.</p>
 <p style="margin: 0;"><strong>marcas e idols:</strong> todas las marcas, nombres de artistas, grupos y eventos pertenecen a sus dueños. no tengo relación con ellos ni con sus agencias, salvo que lo diga expresamente. cuando un contenido sea pago o con producto regalado, lo marco como publicidad.</p>
 <p style="margin: 0;"><strong>fotos de referencia:</strong> las fotos de estilos y lugares no son mías: son de wikimedia commons, con licencias libres creative commons que permiten usarlas nombrando a quien las sacó. debajo de cada foto figura su autor y su licencia, con link al original. los derechos siguen siendo de cada autor. si sos autor de alguna y querés que la saque, escribime a asiabysele@gmail.com.</p>
@@ -1063,6 +1066,7 @@ function __proc(node, ctx) {
       }
       return;
     }
+    if (a.name === 'data-src-hueco') { var dir = __interp(a.value, ctx); node.removeAttribute(a.name); if (dir) node.setAttribute('src', dir); return; }
     if (a.value.indexOf('{{') >= 0) node.setAttribute(a.name, __interp(a.value, ctx));
   });
   Array.prototype.slice.call(node.childNodes).forEach(function (c) { __proc(c, ctx); });
@@ -1070,7 +1074,7 @@ function __proc(node, ctx) {
 
 var __tplEl = null;
 function __armar(ctx) {
-  if (!__tplEl) { __tplEl = document.createElement('template'); __tplEl.innerHTML = __tpl; }
+  if (!__tplEl) { __tplEl = document.createElement('template'); __tplEl.innerHTML = __tpl.replace(/(<img[^>]*?) src="\{\{/g, '$1 data-src-hueco="{{'); } // el src va recién con la dirección completa: si no, el navegador pide "{{it.img}}"
   var frag = __tplEl.content.cloneNode(true); Array.prototype.slice.call(frag.childNodes).forEach(function (c) { __proc(c, ctx); });
   return frag;
 }
@@ -1082,7 +1086,7 @@ function __clave(n) {
 function __parchar(o, n) {
   if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
   var oa = o.attributes, na = n.attributes, i;
-  for (i = oa.length - 1; i >= 0; i--) if (!n.hasAttribute(oa[i].name)) o.removeAttribute(oa[i].name);
+  for (i = oa.length - 1; i >= 0; i--) if (!n.hasAttribute(oa[i].name) && !(o.__fijos && o.__fijos[oa[i].name])) o.removeAttribute(oa[i].name);
   for (i = 0; i < na.length; i++) if (o.getAttribute(na[i].name) !== na[i].value) o.setAttribute(na[i].name, na[i].value);
   o.__ev = n.__ev;
   var tag = o.tagName;
@@ -1693,7 +1697,7 @@ class Component extends DCLogic {
     // ===== BUSCADOR =====
     const searchOpen = !!hs.searchOpen;
     const q = String(hs.q || '');
-    const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '');
+    const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     const nq = norm(q).trim();
     const closeSearch = () => this.setState({ searchOpen: false });
     const idx = [];
@@ -1719,6 +1723,16 @@ class Component extends DCLogic {
     sec('K-dramas', 'lo más visto', '#kr-dramas', 'drama dramas kdrama k-drama cdrama c-drama jdrama j-drama doramas series coreanas chinas japonesas netflix');
     sec('Anime', 'tendencias y recomendaciones', '#jp-anime', 'anime otaku estrenos crunchyroll netflix manga tendencias recomendaciones');
     sec('Aviso legal y privacidad', 'datos y fuentes', '#legal', 'legal privacidad datos');
+    sec('Members Club', 'niveles y beneficios', '/members-club', 'members club membresia insider icon visitor niveles beneficios planes');
+    sec('Radar', 'tendencias de la semana', '/radar', 'radar tendencias semana novedades');
+    sec('Style Generator', 'tu look con tendencias reales', '/style-generator', 'style generator look outfit estilo');
+    sec('Quizz', 'tests de cultura asiática', '/quizz', 'quizz quiz trivia test cultura');
+    sec('What your idol wears', 'qué usa tu idol, por escena', '/idol-wears', 'idol wears que usa ropa aeropuerto escenario');
+    sec('Digital Museum', 'exposiciones digitales', '/digital-museum', 'museo museum exposicion exposiciones arte');
+    sec('Fashion Archive', 'moda por país', '/fashion-archive', 'fashion archive archivo moda historia');
+    sec('Beauty Lab', 'maquillaje y skincare', '/beauty', 'beauty lab belleza maquillaje skincare');
+    sec('Entertainment', 'anime, dramas y música', '/entertainment', 'entertainment entretenimiento anime dramas musica');
+    arr(raw.events).forEach((e) => idx.push({ kind: 'evento', title: e.t || e.name, sub: e.date, href: '/eventos', keys: (e.what || '') + ' ' + (e.tag || '') + ' ' + (e.where || ''), go: closeSearch }));
     groupList.forEach((g, gi) => {
       idx.push({ kind: 'grupo', title: g.group, sub: 'qué usan', href: '#idols', keys: g.group, go: () => this.setState({ gi, mi: 0, searchOpen: false }) });
       arr(g.members).forEach((m, mi) => {
@@ -1729,7 +1743,15 @@ class Component extends DCLogic {
     arr(raw.calendar).forEach((c) => idx.push({ kind: 'evento', title: c.name, sub: c.date, href: '#calendario', keys: c.name + ' ' + c.kind + ' ' + c.what, go: () => this.setState({ calf: 'todo', searchOpen: false }) }));
     arr(raw.dupes).forEach((d) => idx.push({ kind: 'dupe', title: d.dupe, sub: 'en vez de ' + d.orig, href: '#dupes', keys: d.dupe + ' ' + d.orig + ' ' + d.kind, go: closeSearch }));
     cList.forEach((c) => [['fashion', 'moda'], ['beauty', 'maquillaje'], ['skincare', 'skincare'], ['brands', 'marcas']].forEach(([k, lbl]) => arr(c[k]).forEach((it) => idx.push({ kind: lbl, title: String(it.t || '').replace(/:$/, ''), sub: c.name, href: '#' + c.key + (k === 'fashion' ? '-moda' : k === 'brands' ? '-disenio' : '-belleza'), keys: it.t + ' ' + it.d + ' ' + c.name, go: () => this.setState({ tab: k, searchOpen: false }) }))));
-    const searchResults = nq.length >= 2 ? idx.filter((r) => norm(r.title + ' ' + r.sub + ' ' + r.keys).indexOf(nq) > -1).slice(0, 12) : [];
+    const searchResults = nq.length >= 2 ? idx.map((r, i) => {
+      // todas las palabras tienen que aparecer. primero lo que coincide en el título, después en el resto
+      const ti = norm(r.title), to = ti + ' ' + norm(r.sub + ' ' + r.keys);
+      const ps = nq.split(/\s+/);
+      if (!ps.every((p) => to.indexOf(p) > -1)) return null;
+      let n = ti === nq ? 100 : ti.indexOf(nq) === 0 ? 60 : 0;
+      ps.forEach((p) => { n += (' ' + ti).indexOf(' ' + p) > -1 ? 20 : ti.indexOf(p) > -1 ? 8 : (' ' + to).indexOf(' ' + p) > -1 ? 3 : 0; });
+      return { r, n: n + (r.kind === 'sección' ? 4 : 0), i };
+    }).filter(Boolean).sort((a, b) => b.n - a.n || a.i - b.i).slice(0, 12).map((x) => x.r) : [];
     const tab = (this.state && this.state.tab) || 'fashion';
     const countries = data.countries.map((c) => ({ ...c, items: c[tab] || c.fashion }));
     const tabs = [['fashion', 'moda ✧'], ['beauty', 'maquillaje ♡'], ['skincare', 'skincare ⋆.˚'], ['brands', 'marcas ✧˖°']].map(([k, label]) => ({ label, pick: () => this.setState({ tab: k }), bg: tab === k ? '#2E2238' : '#FFFFFF', fg: tab === k ? '#FFFFFF' : '#2E2238' }));

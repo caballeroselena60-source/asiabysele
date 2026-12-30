@@ -72,11 +72,11 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261231b';
+  var v = '?v=20261231c';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
-  var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';
-  document.head.appendChild(l);
+  // index.html ya la trae en la cabecera; esto cubre una copia vieja guardada en el dispositivo
+  if (!document.getElementById('exh-css-link')) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link'; document.head.appendChild(l); }
   if (!clasico) {
     var h = document.documentElement; h.classList.add('exh');
     setTimeout(function () { h.classList.add('exh-listo'); }, 2500); // por si exhibicion.js no llega a cargar
