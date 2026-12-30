@@ -27,7 +27,7 @@
       V.caja.appendChild(el('ul', { 'class': 'in-espacios' }, ESPACIOS.map(function (e) {
         var n = e[3] ? cs.filter(function (c) { return c.tipo === e[3]; }).length : ev;
         return el('li', null, [el('h3', null, [el('a', { href: e[0], text: e[1] })]), el('p', { text: e[2] }), el('span', { text: n >= e[4] ? 'abierto' : 'próximamente' })]);
-      }).concat([el('li', null, [el('h3', null, [el('a', { href: '/insider-archive', text: 'insider archive' })]), el('p', { text: 'un buscador para encontrar todo lo que podés leer con tu cuenta.' }), el('span', { text: 'abierto' })])])));
+      }).concat([el('li', null, [el('h3', null, [el('a', { href: '/insider-archive', text: 'insider archive' })]), el('p', { text: 'un buscador para encontrar todo lo que podés leer con tu cuenta.' }), el('span', { text: cs.length ? 'abierto' : 'próximamente' })])])));
     }).catch(V.falla);
   }
 
@@ -38,6 +38,7 @@
         var u = g.data && g.data.session && g.data.session.user;
         return Promise.all([sb.from('contenidos').select('id,slug,tipo,titulo,bajada,pais,publicado_at').eq('publicado', true).lte('publicado_at', new Date().toISOString()).order('publicado_at', { ascending: false }).limit(1000), sb.from('contenidos_cuerpo').select('contenido_id,temas:datos->temas,tema:datos->>tema').limit(1000), u ? sb.from('favoritos').select('clave').eq('user_id', u.id).eq('tipo', 'contenido') : { data: [] }]).then(function (r) {
           if (!V.vale()) return; if (r[0].error || r[1].error) throw r[0].error || r[1].error;
+          if (!(r[0].data || []).length) { V.caja.innerHTML = ''; V.caja.appendChild(el('p', { 'class': 'exh-vacio', text: 'próximamente. este espacio abre con los primeros contenidos del club.' })); return; }
           var de = {}, fav = {}; (r[1].data || []).forEach(function (x) { de[x.contenido_id] = x; }); (r[2].data || []).forEach(function (f) { fav[f.clave] = 1; });
           var xs = (r[0].data || []).filter(function (c) { return de[c.id]; }).map(function (c) { var d = de[c.id]; return { c: c, temas: (Array.isArray(d.temas) ? d.temas : []).concat(d.tema ? [d.tema] : []).filter(function (v, i, l) { return l.indexOf(v) === i; }), fav: fav['contenido:' + c.slug] }; });
           buscador(H, V.caja, sb, xs, !!u);

@@ -1,5 +1,5 @@
 // Copia guardada de asiabysele.com.ar para que abra rápido y no se caiga si falla la conexión.
-var V = 'asb-v19';
+var V = 'asb-v20';
 var BASE = ['./', './index.html', './datos.js', './extra.js', './selena.jpg', './vistas.js', './cuenta.js', './404.html', './idols.js', './exhibicion.js', './exhibicion.css', './membresia.js', './etapa2.js', './entrada.js', './visitor.js'];
 self.addEventListener('install', function (e) {
   self.skipWaiting();
