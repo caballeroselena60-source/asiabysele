@@ -1,12 +1,12 @@
 /* club-experiencia.js · vip experiences (etapa 3). un paso por pantalla, sin puntos ni premios; se puede salir y retomar.
-   datos: finalidad, instrucciones, minutos, campos [3 nombres], opciones [{id,titulo,c1,c2,c3,fuente,url}],
+   datos: finalidad, instrucciones, minutos, campos [3 nombres], opciones [{id,titulo,c1,c2,c3,fuente,url,img}],
    pasos [{id,tipo:'leer'|'elegir'|'comparar'|'ordenar'|'escribir',titulo,texto,cantidad}], cierres [{cuando:id de opción,texto}].
    lo elegido y lo escrito va a la tabla "progreso". necesita club-lector.js */
 (function () {
   'use strict';
   if (window.__seleExperiencia) return;
   function experiencia(caja, sb, uid, c, b, U) {
-    var el = U.el, L = window.__seleLector, d = b.datos, p = L.progreso(sb, uid, c.id), parr = L.crearParrafos(el);
+    var el = U.el, L = window.__seleLector, d = b.datos, p = L.progreso(sb, uid, c.id), parr = L.crearParrafos(el), F = L.fotos(caja, sb);
     var ops = d.opciones.filter(function (o) { return o && o.titulo; }), pasos = d.pasos.filter(function (x) { return x && x.tipo; }), campos = (d.campos || []).map(function (n, i) { return [n, 'c' + (i + 1)]; }).filter(function (k) { return k[0]; });
     var st, actual = -1, hoja = el('div', { 'class': 'ex-hoja', tabindex: '-1', role: 'group' }), donde = el('p', { 'class': 'rv-donde', role: 'status' }), falta = el('p', { 'class': 'pn-ayuda', role: 'status' });
     function leer() { try { st = JSON.parse(p.nota('estado')) || {}; } catch (e) { st = {}; } st.sel = (st.sel || []).filter(function (id) { return op(id); }); st.txt = st.txt || {}; }
@@ -15,6 +15,8 @@
     function elegidas() { return st.sel.map(op); }
     function fuente(o) { return /^https:\/\//.test(o.url || '') ? el('p', { 'class': 'exh-fuente' }, ['fuente: ', el('a', { href: o.url, target: '_blank', rel: 'noopener', text: o.fuente || 'ver' })]) : null; }
     function datos(o) { return el('dl', { 'class': 'sa-ficha' }, campos.filter(function (k) { return o[k[1]]; }).map(function (k) { return el('div', null, [el('dt', { text: k[0] }), el('dd', { text: o[k[1]] })]); })); }
+    // la foto es opcional: sin foto, la ficha queda como antes
+    function imagen(o) { return o.img ? F.foto(o.img) : null; }
     function tope() { var x = pasos.filter(function (y) { return y.tipo === 'elegir'; })[0]; return x ? Math.max(1, +x.cantidad || 3) : 0; }
 
     var PASO = {
@@ -23,12 +25,12 @@
         return [el('ul', { 'class': 'ex-ops' }, ops.map(function (o) {
           var ch = el('input', { type: 'checkbox' }); ch.checked = st.sel.indexOf(o.id) >= 0;
           ch.addEventListener('change', function () { if (ch.checked) { if (st.sel.length >= tope()) { ch.checked = false; falta.textContent = 'ya elegiste ' + tope() + '. sacá una para cambiarla.'; return; } st.sel.push(o.id); } else st.sel = st.sel.filter(function (i) { return i !== o.id; }); guardar(); estado(); });
-          return el('li', null, [el('label', null, [ch, el('b', { text: o.titulo })]), datos(o), fuente(o)]);
+          return el('li', null, [el('label', null, [ch, el('b', { text: o.titulo })]), imagen(o), datos(o), fuente(o)]);
         }))];
       },
       comparar: function () {
         var t = el('div'), s = [0, 1].map(function (n) { var v = (st.par || [])[n] || (elegidas()[n] || ops[n] || ops[0]).id, x = el('select', { 'aria-label': n ? 'segunda' : 'primera', on: { change: ver } }, ops.map(function (o) { return el('option', { value: o.id, text: o.titulo, selected: o.id === v || null }); })); return x; });
-        function ver() { st.par = [s[0].value, s[1].value]; guardar(); var A = op(s[0].value), B = op(s[1].value); t.innerHTML = ''; t.appendChild(el('table', { 'class': 'lg-tabla' }, [el('thead', null, [el('tr', null, ['dato', A.titulo, B.titulo].map(function (h) { return el('th', { scope: 'col', text: h }); }))]), el('tbody', null, campos.map(function (k) { return el('tr', null, [el('th', { scope: 'row', text: k[0] }), el('td', { 'data-t': A.titulo, text: A[k[1]] || 'sin dato' }), el('td', { 'data-t': B.titulo, text: B[k[1]] || 'sin dato' })]); }))])); }
+        function ver() { st.par = [s[0].value, s[1].value]; guardar(); var A = op(s[0].value), B = op(s[1].value); t.innerHTML = ''; t.appendChild(el('table', { 'class': 'lg-tabla' }, [el('thead', null, [el('tr', null, ['dato', A.titulo, B.titulo].map(function (h) { return el('th', { scope: 'col', text: h }); }))]), el('tbody', null, (A.img || B.img ? [el('tr', { 'class': 'ex-fotos' }, [el('th', { scope: 'row', text: 'foto' }), el('td', { 'data-t': A.titulo }, [imagen(A) || 'sin foto']), el('td', { 'data-t': B.titulo }, [imagen(B) || 'sin foto'])])] : []).concat(campos.map(function (k) { return el('tr', null, [el('th', { scope: 'row', text: k[0] }), el('td', { 'data-t': A.titulo, text: A[k[1]] || 'sin dato' }), el('td', { 'data-t': B.titulo, text: B[k[1]] || 'sin dato' })]); })))])); }
         ver(); return [el('div', { 'class': 'ex-par' }, s), t];
       },
       ordenar: function () {
@@ -68,7 +70,7 @@
       var ci = cierre(), es = elegidas(), rei = el('button', { type: 'button', 'class': 'cu-link', text: 'empezar de nuevo' });
       rei.addEventListener('click', function () { if (rei.dataset.ok !== '1') { rei.dataset.ok = '1'; rei.textContent = 'Tocá de nuevo para borrar este resultado'; return; } st = { sel: [], txt: {} }; guardar(); p.marcar('fin', false); ir(-1); });
       var tx = c.titulo + '\n\n' + es.map(function (o, i) { return (i + 1) + '. ' + o.titulo + '\n' + campos.map(function (k) { return o[k[1]] ? k[0] + ': ' + o[k[1]] + '\n' : ''; }).join('') + (st.txt[o.id] ? 'mi motivo: ' + st.txt[o.id] + '\n' : '') + (o.url ? 'fuente: ' + (o.fuente || '') + ' ' + o.url : ''); }).join('\n\n') + (ci ? '\n\n' + ci.texto : '');
-      return [el('h3', { text: 'tu selección' })].concat(ci ? parr(ci.texto) : [], [el('ol', { 'class': 'ex-final' }, es.map(function (o) { return el('li', null, [el('h4', { text: o.titulo }), st.txt[o.id] ? el('p', { 'class': 'ex-motivo', 'data-crudo': '1', text: st.txt[o.id] }) : null, datos(o), fuente(o)]); })),
+      return [el('h3', { text: 'tu selección' })].concat(ci ? parr(ci.texto) : [], [el('ol', { 'class': 'ex-final' }, es.map(function (o) { return el('li', null, [el('h4', { text: o.titulo }), imagen(o), st.txt[o.id] ? el('p', { 'class': 'ex-motivo', 'data-crudo': '1', text: st.txt[o.id] }) : null, datos(o), fuente(o)]); })),
         el('div', { 'class': 'exh-acciones' }, [el('button', { type: 'button', 'class': 'exh-btn', text: 'descargar mi resultado', on: { click: function () { L.bajarTexto(c.slug + '.txt', tx); } } }), el('button', { type: 'button', 'class': 'exh-btn sec', text: 'imprimir', on: { click: function () { window.print(); } } }), rei])]);
     }
     leer(); caja.className = 'ex'; caja.innerHTML = '';

@@ -201,7 +201,7 @@
   var pedidos = {}, abierta = '';
   function aparte(v) {
     var a = APARTE[v], id = IDS[v], h = { bajar: bajar, el: el, seccion: seccion, cab: cab, cliente: cliente }; abierta = v;
-    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261230g'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
+    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261231a'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
     pedidos[a[0]].then(function () { if (abierta === v) a[1](h); }, function () { var s = seccion(id, id); if (s) { s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta página. revisá tu conexión y recargá.' })); } });
   }
 

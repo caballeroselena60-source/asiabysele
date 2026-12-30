@@ -50,7 +50,7 @@
     // si la base ya tiene los estados (actualización 03), el editor suma revisión, programación, historial y ficha. si no, funciona como antes
     // con la actualización 05, las fichas (idol closet y beauty library) pueden publicarse sin foto, siempre con fuentes
     var nuevo = false, sinFoto = false, lugar = el('div'); caja.appendChild(lugar);
-    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1), window.__selePanelIcon ? 0 : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/panel-icon.js?v=20261230g'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); })]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { lugar.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar el editor completo. revisá tu conexión y recargá la página.' })); });
+    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1), window.__selePanelIcon ? 0 : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/panel-icon.js?v=20261231a'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); })]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { lugar.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar el editor completo. revisá tu conexión y recargá la página.' })); });
     function montar() {
     var tipos = nuevo ? TIPOS.concat(TIPOS_NUEVOS) : TIPOS;
     var filtros = { tipo: '', estado: '' }, todos = [], vencidas = {}, temasUsados = [];
@@ -444,7 +444,7 @@
         if (g('portada') && !https(g('portada'))) return aviso(form, 'error', 'la dirección de la imagen tiene que empezar con https.');
         if (g('tipo') === 'nota_breve' && /^(insider|icon)$/.test(g('nivel'))) return aviso(form, 'error', 'una nota breve no puede ser contenido exclusivo. elegí otro espacio u otro nivel.');
         if (!leerPag().every(function (x) { return !x.img || galOk(x.img); })) return aviso(form, 'error', 'a la imagen de una página le falta algún dato. completalo o quitala.');
-        if (g('tipo') === 'exposicion' && !IC.imagenes().every(galOk)) return aviso(form, 'error', 'a la imagen de una pieza le falta algún dato. completalo o quitala.');
+        if (/^(exposicion|experiencia)$/.test(g('tipo')) && !IC.imagenes(g('tipo')).every(galOk)) return aviso(form, 'error', 'a la imagen de una pieza u opción le falta algún dato. completalo o quitala.');
         if (!gs.every(galOk)) return aviso(form, 'error', 'a una imagen de la galería le falta algún dato. completalo o quitala.');
         var ant = g('anticipado');
         var fila = { titulo: titulo, slug: slug, tipo: g('tipo'), seccion: g('seccion'), pais: g('pais') || null, nivel_acceso: g('nivel'), anticipado_hasta: ant ? new Date(ant + 'T23:59:59-03:00').toISOString() : null, bajada: g('bajada') || null, vista_previa: g('previa') || null,
