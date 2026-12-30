@@ -54,7 +54,7 @@
         lado.appendChild(el('label', { 'class': 'sa-nota' }, [el('span', { text: z.pregunta }), ta]));
       }
       if (piezas.length > 1) {
-        var s = el('select', { 'aria-label': 'comparar con otra pieza' }, [el('option', { value: '', text: 'comparar con…' })].concat(piezas.filter(function (y) { return y !== z; }).map(function (y) { return el('option', { value: y.id, text: y.titulo }); })));
+        var s = el('select', { 'aria-label': 'comparar con otra pieza' }, [el('option', { value: '', text: 'Comparar con…' })].concat(piezas.filter(function (y) { return y !== z; }).map(function (y) { return el('option', { value: y.id, text: y.titulo }); })));
         s.addEventListener('change', function () { var o = piezas.filter(function (y) { return y.id === s.value; })[0]; if (o) comparar(z, o, s); }); lado.appendChild(s);
       }
       return [z.img ? F.foto(z.img) : null, lado];

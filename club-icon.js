@@ -77,7 +77,7 @@
     var zona = el('div', { 'class': 'fj-cols' }, TIPO.map(function (t) { var xs = d.afirmaciones.filter(function (x) { return x.tipo === t[0] && x.texto && (t[0] !== 'hecho' || /^https:\/\//.test(x.url || '')); }); return cols[t[0]] = el('section', { 'class': 'fj-' + t[0], hidden: !xs.length || null }, [el('h3', { text: t[1] })].concat(xs.map(item))); }));
     function filtrar(k) { TIPO.forEach(function (t) { cols[t[0]].hidden = !!k && k !== t[0] || cols[t[0]].children.length < 2; }); zona.classList.toggle('una', !!k); bots.forEach(function (x) { x[1].setAttribute('aria-pressed', String(x[0] === k)); }); }
     var barra = el('div', { 'class': 'mc-periodo', role: 'group', 'aria-label': 'tipo de afirmación' }, [['', 'todo']].concat(TIPO).map(function (t) { var x = el('button', { type: 'button', 'aria-pressed': String(!t[0]), text: t[1], on: { click: function () { filtrar(t[0]); } } }); bots.push([t[0], x]); return x; }));
-    var RES = { acertada: 'se cumplió', errada: 'no se cumplió', abierta: 'todavía no se sabe' }, rs = (d.repaso || []).filter(function (x) { return x.texto; });
+    var RES = { acertada: 'Se cumplió', errada: 'No se cumplió', abierta: 'Todavía no se sabe' }, rs = (d.repaso || []).filter(function (x) { return x.texto; });
     caja.className = 'fj'; caja.innerHTML = '';
     parr(b.cuerpo).concat([barra, zona, rs.length ? el('section', { 'class': 'fj-repaso' }, [el('h3', { text: 'qué pasó con el informe anterior' }), el('table', { 'class': 'lg-tabla' }, [el('thead', null, [el('tr', null, ['dijimos', 'resultado', 'por qué'].map(function (h) { return el('th', { scope: 'col', text: h }); }))]), el('tbody', null, rs.map(function (x) { return el('tr', null, [el('th', { scope: 'row', text: x.texto }), el('td', { 'data-t': 'resultado', text: RES[x.resultado] }), el('td', { 'data-t': 'por qué', text: x.porque })]); }))])]) : null]).forEach(function (k) { if (k) caja.appendChild(k); });
     var h = location.hash.slice(1), m = h && document.getElementById(h); if (m && caja.contains(m)) m.scrollIntoView({ block: 'center' });
@@ -88,10 +88,10 @@
     var el = H.el, V = inicio('icon-history', H, '', 'icon history', 'tu recorrido por el club: lo que visitaste, descargaste y terminaste. solo lo ves vos.'); if (!V) return;
     H.cliente().then(function (sb) {
       return usuario(sb).then(function (u) {
-        if (!u) { V.aviso('iniciá sesión para ver tu recorrido.'); return; }
-        return Promise.all([publicados(sb), sb.rpc('nivel_usuario')]).then(function (r) {
+        return Promise.all([publicados(sb), u ? sb.rpc('nivel_usuario') : { data: 0 }]).then(function (r) {
           var cs = r[0], nivel = r[1].data; if (Array.isArray(nivel)) nivel = nivel[0];
           if (!cs.some(function (c) { return c.tipo === 'exposicion'; }) || !cs.some(function (c) { return c.tipo === 'coleccion'; })) return V.aviso('próximamente. este espacio abre con la primera exposición y el primer dossier.');
+          if (!u) return V.aviso('iniciá sesión para ver tu recorrido.');
           if (!(nivel >= 3)) return V.aviso('icon history es parte de icon.');
           return Promise.all([sb.from('historial_lectura').select('clave,titulo,url,visto_at').eq('user_id', u.id).order('visto_at', { ascending: false }).limit(1000), sb.from('progreso').select('contenido_id,datos,actualizado_at').eq('user_id', u.id).limit(1000)]).then(function (q) { if (V.vale()) pintar(sb, u, cs, q[0].data || [], q[1].data || []); });
         });
@@ -104,7 +104,7 @@
       V.caja.innerHTML = '';
       if (!xs.length) return V.aviso('todavía no hay nada en tu recorrido. empieza con la primera pieza de icon que abras.');
       function anio(x) { return String(new Date(new Date(x.f).getTime() - 10800000).getUTCFullYear()); }
-      var as = xs.map(anio).filter(function (a, i, l) { return l.indexOf(a) === i; }), l = el('ol', { 'class': 'in-lista ic-hist' }), s = el('select', { on: { change: ver } }, [el('option', { value: '', text: 'todos' })].concat(as.map(function (a) { return el('option', { value: a, text: a }); })));
+      var as = xs.map(anio).filter(function (a, i, l) { return l.indexOf(a) === i; }), l = el('ol', { 'class': 'in-lista ic-hist' }), s = el('select', { on: { change: ver } }, [el('option', { value: '', text: 'Todos' })].concat(as.map(function (a) { return el('option', { value: a, text: a }); })));
       function ver() { l.innerHTML = ''; xs.filter(function (x) { return !s.value || anio(x) === s.value; }).forEach(function (x) { l.appendChild(el('li', null, [el('a', { href: '/club/' + x.c.slug, text: x.c.titulo }), el('span', { text: x.q + ' · ' + ICON[x.c.tipo] + ' · ' + fecha(x.f) })])); }); }
       var est = el('p', { 'class': 'pn-ayuda', role: 'status' }), bo = el('button', { type: 'button', 'class': 'cu-link', text: 'borrar mi historial' });
       bo.addEventListener('click', function () {

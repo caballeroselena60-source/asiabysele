@@ -72,7 +72,7 @@
         el('div', { 'class': 'exh-acciones' }, [el('button', { type: 'button', 'class': 'exh-btn', text: 'descargar mi resultado', on: { click: function () { L.bajarTexto(c.slug + '.txt', tx); } } }), el('button', { type: 'button', 'class': 'exh-btn sec', text: 'imprimir', on: { click: function () { window.print(); } } }), rei])]);
     }
     leer(); caja.className = 'ex'; caja.innerHTML = '';
-    [el('div', { 'class': 'ex-barra' }, [donde, el('a', { href: '/vip-experiences', text: 'salir y seguir después' })]), hoja, falta, el('div', { 'class': 'exh-acciones ex-nav' }, [ant, sig])].forEach(function (k) { caja.appendChild(k); }); ir(-1, true);
+    [el('div', { 'class': 'ex-barra' }, [donde, el('a', { href: '/vip-experiences', text: 'Salir y seguir después' })]), hoja, falta, el('div', { 'class': 'exh-acciones ex-nav' }, [ant, sig])].forEach(function (k) { caja.appendChild(k); }); ir(-1, true);
     p.abrir().then(function () { leer(); var id = p.cap(), i = id === 'fin' && p.hecho('fin') ? pasos.length : pasos.map(function (x) { return x.id; }).indexOf(id); if (i > 0) ir(i, true); });
     window.addEventListener('pagehide', p.ya); document.addEventListener('visibilitychange', function () { if (document.hidden) p.ya(); });
   }
