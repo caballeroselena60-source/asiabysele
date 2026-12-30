@@ -133,16 +133,31 @@
     museo: { id: 'digital-museum', num: '12', k: 'digital museum', t: 'museo digital', tipos: ['exposicion'], bajada: 'exposiciones digitales sobre la historia de la moda y la belleza en asia, con imágenes de archivo con licencia y sus créditos completos.', vacio: 'todavía no hay exposiciones abiertas. la primera se anuncia en el members club.' },
     // abre recién con 3 guías publicadas (mínimo aprobado); antes dice próximamente
     guias: { id: 'insider-guides', num: '14', k: 'insider guides', t: 'insider guides', tipos: ['guia'], min: 3, bajada: 'guías para resolver algo concreto: elegir, comprar, combinar o entender. con pasos para marcar, fuentes y fecha de revisión.', vacio: 'próximamente. este espacio abre con sus primeras guías publicadas.' },
+    moodboards: { id: 'moodboard-studio', num: '15', k: 'moodboard studio', t: 'moodboard studio', tipos: ['moodboard'], min: 3, filtros: 1, bajada: 'referencias visuales listas para armar un look, una foto o un proyecto, con su paleta y los créditos de cada imagen.', vacio: 'próximamente. este espacio abre con sus primeros moodboards publicados.' },
     atelier: { id: 'atelier', num: '13', k: 'atelier virtual', t: 'atelier', tipos: ['coleccion', 'moodboard', 'idol_closet', 'beauty_library', 'guia'], bajada: 'colecciones, moodboards descargables, guías e idol closet del club, ordenados como un atelier.', vacio: 'el atelier abre con las primeras colecciones del club.' }
   };
+  // filtros por país, tema y temporada. tema y temporada son parte del contenido: la base solo se los manda a quien puede leerlo
+  function filtrar(sb, cont, cs, dibujar) {
+    dibujar(cs);
+    sb.from('contenidos_cuerpo').select('contenido_id,datos').in('contenido_id', cs.map(function (c) { return c.id; })).then(function (r) { return (r && r.data) || []; }, function () { return []; }).then(function (ds) {
+      var de = {}; ds.forEach(function (x) { de[x.contenido_id] = x.datos || {}; });
+      var P = { kr: 'corea del sur', jp: 'japón', cn: 'china' }, val = {}, F = [['pais', 'país', function (c) { return P[c.pais]; }], ['tema', 'tema', function (c) { return (de[c.id] || {}).tema; }], ['temporada', 'temporada', function (c) { return (de[c.id] || {}).temporada; }]];
+      var fila = el('div', { 'class': 'e2-filtros' }, F.map(function (f) {
+        var op = cs.map(f[2]).filter(function (v, i, l) { return v && l.indexOf(v) === i; }).sort(); if (op.length < 2) return null;
+        var s = el('select', { on: { change: function () { val[f[0]] = s.value; dibujar(cs.filter(function (c) { return F.every(function (g) { return !val[g[0]] || g[2](c) === val[g[0]]; }); })); } } }, [el('option', { value: '', text: 'todos' })].concat(op.map(function (v) { return el('option', { value: v, text: v }); })));
+        return el('label', null, [f[1], s]);
+      }));
+      if (fila.children.length && document.contains(cont)) cont.parentNode.insertBefore(fila, cont);
+    });
+  }
   function pintarSala(k) {
     var sala = SALAS[k], s = seccion(sala.id, sala.t); if (!s) return;
     s.innerHTML = '';
     s.appendChild(cab(sala.num, sala.k, sala.t, sala.bajada));
     var cont = el('div', { 'class': 'mc-tarjetas' }, [el('p', { 'class': 'exh-vacio', text: 'cargando…' })]);
     s.appendChild(cont);
-    cliente().then(function (sb) {
-      return sb.from('contenidos').select('slug,tipo,titulo,bajada,portada_url,portada_credito,nivel_acceso,anticipado_hasta,publicado_at').eq('publicado', true).lte('publicado_at', new Date().toISOString()).in('tipo', sala.tipos).order('publicado_at', { ascending: false }).limit(60);
+    var base; cliente().then(function (sb) {
+      base = sb; return sb.from('contenidos').select('id,pais,slug,tipo,titulo,bajada,portada_url,portada_credito,nivel_acceso,anticipado_hasta,publicado_at').eq('publicado', true).lte('publicado_at', new Date().toISOString()).in('tipo', sala.tipos).order('publicado_at', { ascending: false }).limit(60);
     }).then(function (r) {
       cont.innerHTML = '';
       var cs = (r && r.data) || [];
@@ -152,13 +167,14 @@
         cont.appendChild(el('div', { 'class': 'exh-acciones' }, [el('a', { 'class': 'exh-btn sec', href: '/members-club', text: 'conocé el members club' })]));
         return;
       }
-      cs.forEach(function (c) {
+      if (sala.filtros) filtrar(base, cont, cs, dibujar); else dibujar(cs);
+    function dibujar(cs) { cont.innerHTML = ''; if (!cs.length) cont.appendChild(el('p', { 'class': 'exh-vacio', text: 'no hay nada con ese filtro. probá con otro.' })); cs.forEach(function (c) {
         cont.appendChild(el('a', { 'class': 'mc-tarjeta', href: '/club/' + c.slug }, [
           seguro(c.portada_url) ? el('img', { src: c.portada_url, alt: '', loading: 'lazy' }) : el('div', { 'class': 'e2-sin-foto', text: 'pendiente de material visual' }),
           seguro(c.portada_url) && c.portada_credito ? el('p', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null,
           el('p', { 'class': 'exh-meta', text: (NIVEL[c.nivel_acceso] || c.nivel_acceso) + ' · ' + ({ edicion: 'the asian edit', guia: 'insider guide', exposicion: 'exposición', coleccion: 'colección' }[c.tipo] || c.tipo.replace('_', ' ')) }),
           el('h4', { text: c.titulo }), c.bajada ? el('p', { text: c.bajada }) : null]));
-      });
+      }); }
     }).catch(function () { cont.innerHTML = ''; cont.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta sala. revisá tu conexión.' })); });
   }
 
@@ -170,6 +186,7 @@
     '.e2-pieza h4{margin:0 0 8px;font:400 22px/1.15 var(--exh-serif,Georgia,serif);text-transform:lowercase}.e2-pieza p{margin:0;font:400 14px/1.55 var(--exh-sans,system-ui,sans-serif)}' +
     '@media (max-width:640px){.e2-pieza+.e2-pieza{border-left:0;border-top:1px solid var(--exh-linea,rgba(28,26,27,.14))}}' +
     '.e2-sin-foto{aspect-ratio:4/5;display:grid;place-items:center;margin-bottom:12px;background:var(--exh-marfil,#F4EFE6);color:var(--exh-taupe,#8B7F76);font:italic 400 14px var(--exh-serif,Georgia,serif);text-align:center;padding:12px}' +
+    '.e2-filtros{display:flex;flex-wrap:wrap;gap:16px 28px;margin:32px 0}.e2-filtros label{display:grid;gap:6px;font:500 15px var(--exh-sans,system-ui,sans-serif)}.e2-filtros label::first-letter{text-transform:uppercase}.e2-filtros select{min-height:46px;min-width:180px;padding:0 12px;border:1px solid var(--exh-metal,#8A847C);background:transparent;font-size:16px;color:var(--exh-carbon,#252323)}' +
     '.e2-radar{margin-top:24px}';
   document.head.appendChild(st);
 

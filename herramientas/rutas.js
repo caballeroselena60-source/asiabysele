@@ -21,6 +21,7 @@ const R = {
   'the-asian-edit': ['The Asian Edit', 'La revista digital del Members Club.'],
   'digital-museum': ['Digital Museum', 'Exposiciones digitales de moda y cultura de Corea del Sur, Japón y China.'],
   'insider-guides': ['Insider Guides', 'Guías paso a paso del Members Club sobre moda y belleza de Corea del Sur, Japón y China.'],
+  'moodboard-studio': ['Moodboard Studio', 'Moodboards del Members Club sobre moda y cultura de Corea del Sur, Japón y China, con paleta y créditos.'],
   atelier: ['Atelier', 'Colecciones, moodboards y guías del Members Club.'],
   legal: ['Legales y privacidad', 'Condiciones de uso, privacidad y créditos de Asia by Sele.'],
   suscripcion: ['Novedades por mail', 'Suscribite gratis para recibir las tendencias de la semana por mail.'],

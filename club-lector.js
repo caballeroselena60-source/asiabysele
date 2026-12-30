@@ -1,9 +1,10 @@
-/* club-lector.js · lectura de insider guides (por capítulos) y the asian edit (por páginas) · etapa 2
-   lo carga membresia.js solo cuando se abre una guía o una edición que la persona puede leer: la base ya decidió el permiso antes de mandar el texto.
+/* club-lector.js · lectura de insider guides (por capítulos), the asian edit (por páginas) y moodboard studio · etapa 2
+   lo carga membresia.js solo cuando se abre una guía, una edición o un moodboard que la persona puede leer: la base ya decidió el permiso antes de mandar el texto.
    - índice lateral, resumen, capítulos, pasos que se marcan, tabla de decisión, fecha de revisión, retomar e imprimir
    - el progreso va a la tabla "progreso" y se conserva entre dispositivos. sin cuenta, o si esa tabla no existe, queda en este dispositivo
    datos de una guía (contenidos_cuerpo.datos): capitulos [{id,titulo,texto,pasos[]}], decision [{si,elegi,porque}], revisada, revisar (fechas aaaa-mm-dd)
-   datos de una edición: paginas [{id,tipo,titulo,texto,autor,img{url|ruta,credito,original,alt}}]. portada, índice y créditos se arman solos */
+   datos de una edición: paginas [{id,tipo,titulo,texto,autor,img{url|ruta,credito,original,alt}}]. portada, índice y créditos se arman solos
+   datos de un moodboard: paleta [{hex,nombre}], tema, temporada. las imágenes son la galería. la descarga se arma en el navegador de quien puede verlas */
 (function () {
   'use strict';
   if (window.__seleLector) return;
@@ -101,17 +102,9 @@
     window.addEventListener('pagehide', p.ya); document.addEventListener('visibilitychange', function () { if (document.hidden) p.ya(); });
     return texto;
   }
-  /* ---------- the asian edit: revista por páginas ---------- */
-  function revista(caja, sb, uid, c, b, U) {
-    el = U.el;
-    var firmas = {}, p = progreso(sb, uid, c.id), actual = 0, slug = c.slug;
-    var pags = [{ id: 'portada', tipo: 'portada', titulo: 'portada' }, { id: 'indice', tipo: 'indice', titulo: 'índice' }].concat(b.datos.paginas.filter(function (x) { return x && x.id && (x.titulo || x.texto || x.img); }), [{ id: 'creditos', tipo: 'creditos', titulo: 'Créditos' }]);
-    var partes = pags.filter(function (x) { return x.titulo && /^(carta|articulo|creditos)$/.test(x.tipo); });
-    function lugar(id) { for (var i = 0; i < pags.length; i++) if (pags[i].id === id) return i; return -1; }
-    function doble() { return window.innerWidth > 900; }
-    // en computadora la portada va sola y después de a dos, como una revista abierta; en celular, de a una
-    function inicio(i) { return !doble() || i === 0 ? i : i - (i - 1) % 2; }
-    function cuantas(i) { return doble() && i > 0 && i + 1 < pags.length ? 2 : 1; }
+  /* ---------- imágenes con su crédito, que se amplían (revista y moodboard) ---------- */
+  function fotos(caja, sb) {
+    var firmas = {};
     // las imágenes son privadas: el enlace dura una hora y se pide recién cuando se muestra la página
     function direccion(im) {
       if (!im.ruta) return Promise.resolve(/^https:\/\//i.test(im.url || '') ? im.url : null);
@@ -129,6 +122,21 @@
       d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); });
       caja.appendChild(d); d.showModal();
     }
+    return { foto: foto, direccion: direccion };
+  }
+
+  /* ---------- the asian edit: revista por páginas ---------- */
+  function revista(caja, sb, uid, c, b, U) {
+    el = U.el;
+    var p = progreso(sb, uid, c.id), actual = 0, slug = c.slug;
+    var pags = [{ id: 'portada', tipo: 'portada', titulo: 'portada' }, { id: 'indice', tipo: 'indice', titulo: 'índice' }].concat(b.datos.paginas.filter(function (x) { return x && x.id && (x.titulo || x.texto || x.img); }), [{ id: 'creditos', tipo: 'creditos', titulo: 'Créditos' }]);
+    var partes = pags.filter(function (x) { return x.titulo && /^(carta|articulo|creditos)$/.test(x.tipo); });
+    function lugar(id) { for (var i = 0; i < pags.length; i++) if (pags[i].id === id) return i; return -1; }
+    function doble() { return window.innerWidth > 900; }
+    // en computadora la portada va sola y después de a dos, como una revista abierta; en celular, de a una
+    function inicio(i) { return !doble() || i === 0 ? i : i - (i - 1) % 2; }
+    function cuantas(i) { return doble() && i > 0 && i + 1 < pags.length ? 2 : 1; }
+    var foto = fotos(caja, sb).foto;
     function enlace(x, txt) { var a = el('a', { href: '#' + x.id }, [txt || x.titulo]); a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); menu.open = false; ir(lugar(x.id), true); }); return a; }
     function lista() { return el('ol', { 'class': 'rv-lista' }, partes.map(function (x) { return el('li', null, [enlace(x), el('span', { text: String(lugar(x.id) + 1) })]); })); }
     function pagina(x, n) {
@@ -178,5 +186,58 @@
     window.addEventListener('resize', function r() { if (!document.contains(caja)) return window.removeEventListener('resize', r); if (doble() !== ancho) { ancho = doble(); ir(actual); } });
     window.addEventListener('pagehide', p.ya); document.addEventListener('visibilitychange', function () { if (document.hidden) p.ya(); });
   }
-  window.__seleLector = { guia: guia, revista: revista, parrafos: parrafos, progreso: progreso };
+  /* ---------- moodboard studio: composición, paleta y archivo con créditos ---------- */
+  function moodboard(caja, sb, uid, c, b, U) {
+    el = U.el;
+    var d = b.datos || {}, im = b.galeria.filter(function (x) { return x && (x.ruta || x.url); }), F = fotos(caja, sb), est = el('p', { 'class': 'pn-ayuda', role: 'status' });
+    var paleta = (Array.isArray(d.paleta) ? d.paleta : []).filter(function (x) { return /^#[0-9a-f]{6}$/i.test(x.hex || ''); });
+    caja.className = 'mb'; caja.innerHTML = '';
+    var intro = el('div', { 'class': 'mb-intro' }, parrafos(b.cuerpo).concat([d.tema || d.temporada ? el('p', { 'class': 'pn-ayuda', text: [d.tema, d.temporada].filter(Boolean).join(' · ') }) : null]));
+    var colores = el('ul', { 'class': 'mb-paleta', 'aria-label': 'paleta' }, paleta.map(function (x) {
+      var cod = x.hex.toUpperCase(), t = el('span', { text: cod }), bt = el('button', { type: 'button', 'aria-label': 'copiar el color ' + (x.nombre || '') + ' ' + cod }, [el('i', { style: 'background:' + cod, 'aria-hidden': 'true' }), x.nombre ? el('b', { text: x.nombre }) : null, t]);
+      bt.addEventListener('click', function () { (navigator.clipboard ? navigator.clipboard.writeText(cod) : Promise.reject()).then(function () { t.textContent = 'copiado'; est.textContent = 'copiaste ' + cod + '.'; }, function () { est.textContent = 'no se pudo copiar. el código es ' + cod + '.'; }).then(function () { setTimeout(function () { t.textContent = cod; }, 1600); }); });
+      return el('li', null, [bt]);
+    }));
+    var baja = el('button', { type: 'button', 'class': 'exh-btn', text: 'descargar el moodboard' });
+    baja.addEventListener('click', function () {
+      baja.disabled = true; est.textContent = 'preparando el archivo…';
+      lamina(c, d, paleta, im, F).then(function (blob) {
+        var a = el('a', { href: URL.createObjectURL(blob), download: c.slug + '.jpg' }); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000);
+        est.textContent = 'listo. el archivo incluye la paleta y los créditos de cada imagen.';
+      }, function () { est.textContent = 'no pudimos preparar el archivo. revisá tu conexión y probá de nuevo.'; }).then(function () { baja.disabled = false; });
+    });
+    [intro, el('div', { 'class': 'mb-lienzo' }, im.map(F.foto)), paleta.length ? colores : null, el('div', { 'class': 'exh-acciones' }, [baja]), est].forEach(function (k) { if (k) caja.appendChild(k); });
+  }
+  // arma un jpg con las imágenes enteras y, debajo, paleta y créditos. si falta una sola imagen no entrega nada: el archivo nunca sale incompleto
+  function lamina(c, d, paleta, im, F) {
+    var A = 2400, M = 110, G = 36, cols = im.length > 8 ? 4 : 3, w = (A - 2 * M - G * (cols - 1)) / cols;
+    return Promise.all(im.map(function (x) {
+      return F.direccion(x).then(function (u) { if (!u) throw 0; return fetch(u); }).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (bl) {
+        return new Promise(function (ok, mal) { var i = new Image(), u = URL.createObjectURL(bl); i.onload = function () { ok(i); }; i.onerror = mal; i.src = u; });
+      });
+    }).concat([document.fonts ? Promise.all([document.fonts.load('180px "Libre Caslon Condensed"'), document.fonts.load('30px Figtree')]).catch(function () {}) : null])).then(function (is) {
+      is.pop();
+      var cv = document.createElement('canvas'), x = cv.getContext('2d'), SE = '"Libre Caslon Condensed",Georgia,serif', SA = 'Figtree,Arial,sans-serif';
+      function renglones(t, ancho) { var r = [], l = ''; String(t).split(/\s+/).forEach(function (p) { if (l && x.measureText(l + ' ' + p).width > ancho) { r.push(l); l = p; } else l = l ? l + ' ' + p : p; }); if (l) r.push(l); return r; }
+      function dibujar(ya) {
+        function texto(t, X, Y, f, color) { x.font = f; if (ya) { x.fillStyle = color; x.fillText(t, X, Y); } }
+        var y = M + 130; x.font = '170px ' + SE; renglones(c.titulo, A - 2 * M).forEach(function (l) { texto(l, M, y, '170px ' + SE, '#75002D'); y += 160; });
+        texto([d.tema, d.temporada].filter(Boolean).join(' · ').replace(/^./, function (l) { return l.toUpperCase(); }), M, y - 60, '34px ' + SA, '#252323');
+        var alto = []; for (var k = 0; k < cols; k++) alto.push(y);
+        is.forEach(function (i) { var k = alto.indexOf(Math.min.apply(null, alto)), h = w * i.naturalHeight / i.naturalWidth; if (ya) x.drawImage(i, M + k * (w + G), alto[k], w, h); alto[k] += h + G; });
+        y = Math.max.apply(null, alto) + 40;
+        var pw = paleta.length ? (A - 2 * M) / paleta.length : 0;
+        paleta.forEach(function (p, k) { if (ya) { x.fillStyle = p.hex; x.fillRect(M + k * pw, y, pw, 150); x.strokeStyle = '#8A847C'; x.strokeRect(M + k * pw, y, pw, 150); } texto(p.hex.toUpperCase(), M + k * pw, y + 200, '30px ' + SA, '#252323'); });
+        y += paleta.length ? 330 : 60;
+        texto('Créditos', M, y, '60px ' + SE, '#75002D'); y += 56;
+        x.font = '28px ' + SA;
+        im.forEach(function (g, k) { x.font = '28px ' + SA; renglones((k + 1) + '. ' + (g.credito || '') + (g.original ? ' · ' + g.original : ''), A - 2 * M).forEach(function (l) { texto(l, M, y, '28px ' + SA, '#252323'); y += 40; }); });
+        y += 30; texto('Asia by Sele · asiabysele.com.ar/club/' + c.slug, M, y, '28px ' + SA, '#5B5654');
+        return y + M;
+      }
+      cv.width = A; cv.height = Math.ceil(dibujar(false)); x.fillStyle = '#F3F0E8'; x.fillRect(0, 0, A, cv.height); dibujar(true);
+      return new Promise(function (ok, mal) { cv.toBlob(function (bl) { if (bl) ok(bl); else mal(); }, 'image/jpeg', 0.9); });
+    });
+  }
+  window.__seleLector = { guia: guia, revista: revista, moodboard: moodboard, parrafos: parrafos, progreso: progreso };
 })();

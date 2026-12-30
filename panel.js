@@ -22,7 +22,7 @@
     articulo: { galeria: 1 }, nota_breve: {}, novedad: {}, fashion_archive: { galeria: 1, ficha: ['prenda o pieza', 'época o temporada', 'colección o archivo'] },
     designer_spotlight: { galeria: 1, ficha: ['nombre', 'ciudad', 'desde', 'sitio oficial'] }, beauty_finder: { ficha: ['producto', 'marca', 'para qué se usa, según la marca', 'dónde se consigue'] },
     shopping_guide: { galeria: 1, ficha: ['dónde comprar', 'envío a argentina', 'precio de referencia y fecha'] }, edicion: { paginas: 1, ficha: ['número', 'tema'] },
-    idol_closet: { galeria: 1, ficha: ['idol', 'ocasión y fecha', 'prenda', 'marca confirmada por'] }, moodboard: { galeria: 1, descargas: 1, ficha: ['paleta', 'materiales'] },
+    idol_closet: { galeria: 1, ficha: ['idol', 'ocasión y fecha', 'prenda', 'marca confirmada por'] }, moodboard: { galeria: 1, moodboard: 1, ficha: ['materiales'] },
     beauty_library: { ficha: ['ingrediente o producto', 'marca', 'modo de uso, según la marca'] }, guia: { galeria: 1, descargas: 1, capitulos: 1 }, exposicion: { galeria: 1, ficha: ['curaduría', 'desde', 'hasta'] },
     coleccion: { galeria: 1, descargas: 1, ficha: ['cantidad de piezas'] }, informe: { descargas: 1, ficha: ['período'] }, experiencia: { galeria: 1, ficha: ['duración'] }, edicion_icon: { galeria: 1, descargas: 1, ficha: ['número'] }
   };
@@ -152,11 +152,17 @@
         (u.ficha || []).concat(Object.keys(datos).filter(function (t2) { return datos[t2] && (u.ficha || []).indexOf(t2) < 0; })).forEach(function (t2) {
           fic.appendChild(campo(t2, el('input', { 'data-t': t2, value: datos[t2] || '', maxlength: '300', on: { input: function (e) { datos[t2] = e.target.value; } } })));
         });
-        ver('ficha', nuevo && fic.children.length); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
+        ver('ficha', nuevo && fic.children.length); ver('moodboard', nuevo && (u.moodboard || pal.children.length)); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
       }
 
       /* capítulos, tabla de decisión y vigencia de una guía */
-      var d0 = cu.datos || {}, cap = el('div', { 'class': 'pn-filas' }), dec = el('div', { 'class': 'pn-filas' }), pag = el('div', { 'class': 'pn-filas' });
+      var d0 = cu.datos || {}, cap = el('div', { 'class': 'pn-filas' }), dec = el('div', { 'class': 'pn-filas' }), pag = el('div', { 'class': 'pn-filas' }), pal = el('div', { 'class': 'pn-filas' });
+      function filaPal(x) {
+        x = x || {};
+        var f = el('div', { 'class': 'pn-fuente pn-pal' }, [el('input', { type: 'color', 'data-k': 'hex', value: /^#[0-9a-f]{6}$/i.test(x.hex || '') ? x.hex : '#75002d', 'aria-label': 'color' }), el('input', { 'data-k': 'nombre', value: x.nombre || '', maxlength: '40', placeholder: 'nombre del color (opcional)', 'aria-label': 'nombre del color' }), el('button', { type: 'button', 'class': 'cu-link', text: 'quitar', on: { click: function () { f.remove(); cambio(); } } })]);
+        pal.appendChild(f);
+      }
+      function leerPal() { return Array.prototype.map.call(pal.children, function (f) { return { hex: f.querySelector('[data-k="hex"]').value, nombre: f.querySelector('[data-k="nombre"]').value.trim() }; }); }
       function mover(f, n) { var o = n < 0 ? f.previousElementSibling : f.nextElementSibling; if (!o) return; f.parentNode.insertBefore(f, n < 0 ? o : o.nextSibling); numerar(); cambio(); }
       // las páginas arrancan en la 3: la portada y el índice se arman solos
       function numerar() { [[cap, 'capítulo ', 1], [pag, 'página ', 3]].forEach(function (q) { Array.prototype.forEach.call(q[0].children, function (f, i) { f.querySelector('.pn-num').textContent = q[1] + (i + q[2]); f.querySelector('[data-m="-1"]').disabled = !i; f.querySelector('[data-m="1"]').disabled = i === q[0].children.length - 1; }); }); }
@@ -288,6 +294,10 @@
           nuevo ? campo('quién entra antes', sel('anticipo', [['2', 'insider e icon'], ['3', 'solo icon']], String(c.nivel_anticipo || 2))) : null,
           campo('adelanto para quien no tiene acceso', el('textarea', { name: 'previa', maxlength: '1200' }, [c.vista_previa || '']), 'este texto es público. hasta 1200 caracteres.')]),
         grupo('contenido completo', [campo('texto', el('textarea', { name: 'cuerpo', 'class': 'pn-cuerpo' }, [cu.cuerpo || '']), 'separá los párrafos con una línea en blanco. solo lo recibe quien tiene acceso.')]),
+        conG('moodboard', grupo('moodboard', [campo('tema', el('input', { name: 'tema', value: d0.tema || '', maxlength: '60' }), 'corto, para poder filtrar. usá siempre las mismas palabras.'), campo('temporada', sel('temporada', [['', 'elegí una']].concat(['primavera', 'verano', 'otoño', 'invierno', 'todo el año'].map(function (x) { return [x, x]; })), d0.temporada)),
+          el('strong', { text: 'paleta' }), pal, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar color', on: { click: function () { filaPal(); cambio(); } } }),
+          el('p', { 'class': 'pn-ayuda', text: 'cargá entre 6 y 12 imágenes en la galería, en el orden en que querés verlas. el archivo para descargar se arma solo, con la paleta y los créditos.' }),
+          tilde('descargable', d0.descargable, 'revisé que la licencia de cada imagen permita incluirla en un archivo para descargar')])),
         conG('paginas', grupo('páginas de la edición', [el('p', { 'class': 'pn-ayuda', text: 'la portada sale de la imagen principal y el título. el índice y los créditos se arman solos con lo que cargues acá. para un enlace dentro del texto: [texto](https://…).' }), pag, el('p', { 'class': 'pn-ayuda pn-cuantas', role: 'status' }), el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar página', on: { click: function () { filaPag({ tipo: pag.children.length ? 'texto' : 'carta' }); cambio(); pag.lastChild.querySelector('select').focus(); } } })])),
         conG('capitulos', el('div', null, [
           grupo('capítulos', [el('p', { 'class': 'pn-ayuda', text: 'el texto de arriba es el resumen que abre la guía. acá van los capítulos, en el orden en que se leen.' }), cap, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar capítulo', on: { click: function () { filaCap(); cambio(); cap.lastChild.querySelector('input').focus(); } } })]),
@@ -313,6 +323,7 @@
           c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function (ev) { borrar(ev.target); } } }) : null]), nuevo && c.id ? historial() : null])
       ].forEach(function (k) { if (k) form.appendChild(k); });
 
+      (Array.isArray(d0.paleta) ? d0.paleta : []).forEach(filaPal);
       (Array.isArray(d0.paginas) ? d0.paginas : []).forEach(function (x) { filaPag(x); });
       (Array.isArray(d0.capitulos) ? d0.capitulos : []).forEach(filaCap); (Array.isArray(d0.decision) ? d0.decision : []).forEach(filaDec);
       (Array.isArray(cu.galeria) ? cu.galeria : []).forEach(function (x) { filaGal(x); });
@@ -356,6 +367,9 @@
           r.push(['texto alternativo de 15 caracteres o más', g('alt').length >= 15]); r.push(['revisión editorial de la imagen', t('revision')]);
         }
         var ps = leerPag(); form.querySelector('.pn-cuantas').textContent = ps.length ? 'van ' + (ps.length + 3) + ' páginas, contando portada, índice y créditos.' : 'todavía no hay páginas cargadas.';
+        if (nuevo && g('tipo') === 'moodboard') {
+          r.push(['tema y temporada', !!(g('tema') && g('temporada'))]); r.push(['3 colores o más en la paleta', pal.children.length >= 3]); r.push(['entre 6 y 12 imágenes en la galería', gs.length >= 6 && gs.length <= 12]); r.push(['licencias que permiten la descarga', t('descargable')]);
+        }
         if (nuevo && g('tipo') === 'edicion') {
           r.push(['12 páginas o más, contando portada, índice y créditos', ps.length >= 9]); r.push(['una carta editorial y al menos 3 artículos', ps.some(function (x) { return x.tipo === 'carta'; }) && ps.filter(function (x) { return x.tipo === 'articulo'; }).length >= 3]);
           r.push(['cada página completa, y sus imágenes con atribución', ps.length > 0 && ps.every(pagOk)]);
@@ -398,7 +412,7 @@
           if (publicar) fila.publicado_at = (momento() || (c.publicado && new Date(c.publicado_at) <= new Date() ? new Date(c.publicado_at) : new Date())).toISOString();
         }
         var datosFila = { cuerpo: form.querySelector('[name="cuerpo"]').value, galeria: gs, descargas: descargas };
-        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha() }, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec(), revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {});
+        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha() }, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec(), revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {}, usa().moodboard || pal.children.length ? { paleta: leerPal(), tema: g('tema') || null, temporada: g('temporada') || null, descargable: t('descargable') } : {});
         // la base anula la revisión si cambia la imagen o las fuentes: primero se guarda como borrador y después con la revisión nueva
         var cambioImg = (c.portada_url || null) !== fila.portada_url, cambioFue = JSON.stringify(fs) !== fuentes0;
         var previo = !c.id || cambioImg || cambioFue, parcial = '';

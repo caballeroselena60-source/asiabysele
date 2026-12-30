@@ -488,3 +488,18 @@ html.exh .rv-hoja:focus-visible,html.exh .lg-cap h3:focus-visible{outline:0 !imp
 @media (min-width:901px){.rv-portada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px clamp(24px,4vw,64px);align-items:start;align-content:start}.rv-portada .exh-cab{margin:0}.rv-portada figure{margin:0 !important;grid-column:2;grid-row:1/3}.rv-portada .lg-retomar{align-self:end}.rv-portada .mc-foto{max-height:calc(100vh - 270px)}}
 @media (max-width:900px){.rv-pag{padding-inline:0 !important}}
 @media (max-width:640px){.rv{scroll-margin-top:101px}.rv-barra{top:101px}}
+
+/* ---------- moodboard studio (club-lector.js) ---------- */
+.mb{margin-top:40px;font:400 17px/1.75 var(--exh-sans)}
+.mb [hidden]{display:none}
+.mb-intro{max-width:62ch}.mb-intro p{margin:0 0 1.1em}
+.mb-lienzo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:clamp(28px,5vw,80px) clamp(14px,2vw,32px);align-items:end;margin:40px 0 64px}
+.mb-lienzo figure{margin:0;grid-column:span 5}
+.mb-lienzo figure:nth-child(6n+1){grid-column:1/8}.mb-lienzo figure:nth-child(6n+2){grid-column:9/13}
+.mb-lienzo figure:nth-child(6n+3){grid-column:2/6}.mb-lienzo figure:nth-child(6n+4){grid-column:7/13}
+.mb-lienzo figure:nth-child(6n+5){grid-column:1/6}.mb-lienzo figure:nth-child(6n){grid-column:7/11}
+.mb-paleta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));list-style:none;margin:0 0 40px;padding:0}
+.mb-paleta button{display:block;width:100%;padding:0 10px 10px 0;border:0;background:none;color:inherit;text-align:left;font:400 15px/1.4 var(--exh-sans);cursor:pointer}
+.mb-paleta i{display:block;height:120px;margin:0 -10px 10px 0;box-shadow:inset 0 0 0 1px var(--exh-linea)}.mb-paleta b{display:block;font-weight:500}.mb-paleta b::first-letter{text-transform:uppercase}
+.pn-pal{grid-template-columns:64px 1fr auto !important}.pn-pal input[type=color]{height:46px;padding:4px}
+@media (max-width:640px){.mb-lienzo figure:nth-child(n){grid-column:1/-1}.mb-lienzo figure:nth-child(3n+2){grid-column:5/-1}.mb-lienzo figure:nth-child(3n){grid-column:1/10}}

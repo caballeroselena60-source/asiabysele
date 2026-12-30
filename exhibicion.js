@@ -136,7 +136,7 @@
   function marcar() {
     var v = html.getAttribute('data-vista') || 'inicio';
     var mio = v === 'articulo' ? '/' + (location.pathname.split('/')[1] || '') : RUTA_DE[v];
-    var mas = /^(comunidad|eventos|tienda|quizz|idols|radar|estilo|edit|museo|guias|atelier)$/.test(v);
+    var mas = /^(comunidad|eventos|tienda|quizz|idols|radar|estilo|edit|museo|guias|moodboards|atelier)$/.test(v);
     Array.prototype.forEach.call(document.querySelectorAll('.exh-nav > a.nv-link'), function (a) {
       var on = a.getAttribute('href') === mio; a.classList.toggle('vista-activa', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
