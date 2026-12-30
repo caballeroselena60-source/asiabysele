@@ -26,6 +26,8 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
+  var ESPACIO = { edicion: 'the asian edit', guia: 'insider guide', articulo: 'artículo', nota_breve: 'nota breve', exposicion: 'exposición', coleccion: 'colección', edicion_icon: 'edición icon' };
+  function nomTipo(t) { return ESPACIO[t] || String(t || '').replace('_', ' '); }
   function pesos(n) { return '$' + Number(n || 0).toLocaleString('es-AR'); }
   function fecha(s) { if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   function seguro(u) { return /^https:\/\//i.test(u || '') ? u : null; }
@@ -279,7 +281,7 @@
   function tarjeta(c) {
     return el('a', { 'class': 'mc-tarjeta', href: '/club/' + c.slug }, [
       seguro(c.portada_url) ? el('img', { src: c.portada_url, alt: '', loading: 'lazy' }) : null,
-      el('p', { 'class': 'exh-meta', text: (NOM_NIVEL[c.nivel_acceso] || c.nivel_acceso) + (c.anticipado_hasta && new Date(c.anticipado_hasta) > new Date() ? ' · acceso anticipado' : '') + ' · ' + c.tipo.replace('_', ' ') }),
+      el('p', { 'class': 'exh-meta', text: (NOM_NIVEL[c.nivel_acceso] || c.nivel_acceso) + (c.anticipado_hasta && new Date(c.anticipado_hasta) > new Date() ? ' · acceso anticipado' : '') + ' · ' + nomTipo(c.tipo) }),
       el('h4', { text: c.titulo }), c.bajada ? el('p', { text: c.bajada }) : null]);
   }
   function llenarSlots() {
@@ -295,7 +297,7 @@
   }
 
   function lector() {
-    return una('lector', function () { return window.__seleLector ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/club-lector.js?v=20261230c'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); });
+    return una('lector', function () { return window.__seleLector ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/club-lector.js?v=20261230d'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); });
   }
   /* ---------- una nota del club: /club/<slug> ---------- */
   function pintarContenido() {
@@ -313,18 +315,18 @@
         var c = r.data; s.innerHTML = '';
         if (!c) { s.appendChild(cab('', 'members club', 'no encontramos esta nota')); s.appendChild(el('p', null, [el('a', { href: '/club', text: 'ver todas las notas del club' })])); return; }
         document.title = c.titulo + ' · Asia by Sele';
-        s.appendChild(cab('', (NOM_NIVEL[c.nivel_acceso] || '') + ' · ' + c.tipo.replace('_', ' '), c.titulo, c.bajada));
+        s.appendChild(cab('', (NOM_NIVEL[c.nivel_acceso] || '') + ' · ' + nomTipo(c.tipo), c.titulo, c.bajada));
         if (seguro(c.portada_url)) s.appendChild(el('figure', { style: 'margin:24px 0' }, [el('img', { src: c.portada_url, alt: c.portada_alt || '', 'class': 'mc-foto' }), c.portada_credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null]));
         var cuerpo = el('div', { 'class': 'mc-cuerpo' }); s.appendChild(cuerpo);
         sb.from('contenidos_cuerpo').select('*').eq('contenido_id', c.id).maybeSingle().then(function (rb) {
           if (mi !== turno.nota) return;
           var b = rb.data;
           if (b && b.cuerpo != null) {
-            // una guía con capítulos usa el lector; el resto (y la guía, si el lector no llega a cargar) se lee como texto corrido
-            var caps = c.tipo === 'guia' && b.datos && Array.isArray(b.datos.capitulos) ? b.datos.capitulos : [];
+            // las guías con capítulos y las ediciones con páginas usan el lector; el resto (y también ellas, si el lector no llega a cargar) se lee como texto corrido
+            var modo = { guia: ['guia', 'capitulos'], edicion: ['revista', 'paginas'] }[c.tipo], caps = modo && b.datos && Array.isArray(b.datos[modo[1]]) ? b.datos[modo[1]] : [];
             if (caps.length) {
               var lec = el('div'); cuerpo.className = ''; cuerpo.appendChild(lec); var resto = cuerpo.appendChild(el('div', { 'class': 'mc-cuerpo' })); cuerpo = resto;
-              Promise.all([lector(), sesion() ? conSesion() : null]).then(function (x) { window.__seleLector.guia(lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, b, { el: el }); }).catch(function () {
+              Promise.all([lector(), sesion() ? conSesion() : null]).then(function (x) { if (mi !== turno.nota) return; window.__seleLector[modo[0]](lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, b, { el: el, guardar: botonGuardar, portada: [s.querySelector('.exh-cab'), s.querySelector('.exh-cab + figure')].filter(Boolean) }); }).catch(function () {
                 lec.className = 'mc-cuerpo'; lec.innerHTML = ''; [{ texto: b.cuerpo }].concat(caps).forEach(function (k) { if (k.titulo) lec.appendChild(el('h3', { text: k.titulo })); String(k.texto || '').split(/\n{2,}/).concat(k.pasos || []).forEach(function (t) { if (t.trim()) lec.appendChild(el('p', { text: t.trim() })); }); });
               });
             } else String(b.cuerpo).split(/\n{2,}/).forEach(function (par) { if (par.trim()) cuerpo.appendChild(el('p', { text: par.trim() })); });
@@ -440,7 +442,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261230c'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261230d'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }

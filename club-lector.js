@@ -1,8 +1,9 @@
-/* club-lector.js · lectura por capítulos de insider guides (etapa 2)
-   lo carga membresia.js solo cuando se abre una guía que la persona puede leer: la base ya decidió el permiso antes de mandar el texto.
+/* club-lector.js · lectura de insider guides (por capítulos) y the asian edit (por páginas) · etapa 2
+   lo carga membresia.js solo cuando se abre una guía o una edición que la persona puede leer: la base ya decidió el permiso antes de mandar el texto.
    - índice lateral, resumen, capítulos, pasos que se marcan, tabla de decisión, fecha de revisión, retomar e imprimir
    - el progreso va a la tabla "progreso" y se conserva entre dispositivos. sin cuenta, o si esa tabla no existe, queda en este dispositivo
-   datos de una guía (contenidos_cuerpo.datos): capitulos [{id,titulo,texto,pasos[]}], decision [{si,elegi,porque}], revisada, revisar (fechas aaaa-mm-dd) */
+   datos de una guía (contenidos_cuerpo.datos): capitulos [{id,titulo,texto,pasos[]}], decision [{si,elegi,porque}], revisada, revisar (fechas aaaa-mm-dd)
+   datos de una edición: paginas [{id,tipo,titulo,texto,autor,img{url|ruta,credito,original,alt}}]. portada, índice y créditos se arman solos */
 (function () {
   'use strict';
   if (window.__seleLector) return;
@@ -100,5 +101,82 @@
     window.addEventListener('pagehide', p.ya); document.addEventListener('visibilitychange', function () { if (document.hidden) p.ya(); });
     return texto;
   }
-  window.__seleLector = { guia: guia, parrafos: parrafos, progreso: progreso };
+  /* ---------- the asian edit: revista por páginas ---------- */
+  function revista(caja, sb, uid, c, b, U) {
+    el = U.el;
+    var firmas = {}, p = progreso(sb, uid, c.id), actual = 0, slug = c.slug;
+    var pags = [{ id: 'portada', tipo: 'portada', titulo: 'portada' }, { id: 'indice', tipo: 'indice', titulo: 'índice' }].concat(b.datos.paginas.filter(function (x) { return x && x.id && (x.titulo || x.texto || x.img); }), [{ id: 'creditos', tipo: 'creditos', titulo: 'Créditos' }]);
+    var partes = pags.filter(function (x) { return x.titulo && /^(carta|articulo|creditos)$/.test(x.tipo); });
+    function lugar(id) { for (var i = 0; i < pags.length; i++) if (pags[i].id === id) return i; return -1; }
+    function doble() { return window.innerWidth > 900; }
+    // en computadora la portada va sola y después de a dos, como una revista abierta; en celular, de a una
+    function inicio(i) { return !doble() || i === 0 ? i : i - (i - 1) % 2; }
+    function cuantas(i) { return doble() && i > 0 && i + 1 < pags.length ? 2 : 1; }
+    // las imágenes son privadas: el enlace dura una hora y se pide recién cuando se muestra la página
+    function direccion(im) {
+      if (!im.ruta) return Promise.resolve(/^https:\/\//i.test(im.url || '') ? im.url : null);
+      var f = firmas[im.ruta]; if (f && Date.now() - f[1] < 3000000) return f[0];
+      firmas[im.ruta] = [sb.storage.from('exclusivo').createSignedUrl(im.ruta, 3600).then(function (r) { if (!r.data) { delete firmas[im.ruta]; return null; } return r.data.signedUrl; }), Date.now()]; return firmas[im.ruta][0];
+    }
+    function foto(im) {
+      var i = el('img', { alt: im.alt || '' }), bot = el('button', { type: 'button', 'class': 'rv-zoom', 'aria-label': 'ampliar imagen: ' + (im.alt || '') }, [i]);
+      direccion(im).then(function (u) { if (u) i.src = u; else bot.replaceWith(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta imagen. recargá la página.' })); });
+      bot.addEventListener('click', function () { ampliar(im, i.src); });
+      return el('figure', null, [bot, im.credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + im.credito }) : null]);
+    }
+    function ampliar(im, src) {
+      var d = el('dialog', { 'class': 'rv-dialogo', 'aria-label': 'imagen ampliada' }, [el('button', { type: 'button', 'class': 'exh-btn sec', text: 'cerrar', on: { click: function () { d.close(); } } }), el('img', { src: src, alt: im.alt || '' }), el('p', { 'class': 'exh-fuente' }, ['imagen: ' + (im.credito || ''), /^https:\/\//i.test(im.original || '') ? ' · ' : null, /^https:\/\//i.test(im.original || '') ? el('a', { href: im.original, target: '_blank', rel: 'noopener', text: 'ver original' }) : null])]);
+      d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); d.addEventListener('close', function () { d.remove(); });
+      caja.appendChild(d); d.showModal();
+    }
+    function enlace(x, txt) { var a = el('a', { href: '#' + x.id }, [txt || x.titulo]); a.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); menu.open = false; ir(lugar(x.id), true); }); return a; }
+    function lista() { return el('ol', { 'class': 'rv-lista' }, partes.map(function (x) { return el('li', null, [enlace(x), el('span', { text: String(lugar(x.id) + 1) })]); })); }
+    function pagina(x, n) {
+      var a = el('article', { 'class': 'rv-pag rv-' + x.tipo, 'aria-label': 'página ' + (n + 1) }), kids = [];
+      if (x.tipo === 'portada') kids = U.portada.concat([seguir]);
+      else if (x.tipo === 'indice') kids = [el('h3', { text: 'índice' })].concat(parrafos(b.cuerpo), [lista()]);
+      else if (x.tipo === 'creditos') {
+        var fotos = pags.filter(function (y) { return y.img; });
+        kids = [el('h3', { text: 'créditos' }), el('ul', { 'class': 'rv-creditos' }, [c.portada_credito ? el('li', { text: 'portada: ' + c.portada_credito }) : null].concat(pags.filter(function (y) { return y.autor && y.titulo; }).map(function (y) { return el('li', { text: '«' + y.titulo + '», texto de ' + y.autor }); }), fotos.map(function (y) { return el('li', { text: 'página ' + (lugar(y.id) + 1) + ', imagen: ' + (y.img.credito || '') }); })))];
+      } else if (x.tipo === 'cita') kids = [el('blockquote', null, parrafos(x.texto).concat([x.titulo ? el('cite', { text: x.titulo }) : null]))];
+      else kids = [x.tipo === 'foto' && x.img ? foto(x.img) : null, x.titulo ? el('h3', { text: x.titulo }) : null, x.autor ? el('p', { 'class': 'rv-autor', text: 'texto de ' + x.autor }) : null, x.tipo !== 'foto' && x.img ? foto(x.img) : null].concat(parrafos(x.texto), [
+        x.tipo === 'articulo' ? U.guardar({ tipo: 'articulo', clave: ('edicion:' + slug + ':' + x.id).slice(0, 200), titulo: x.titulo.slice(0, 200), url: '/club/' + slug + '#' + x.id }) : null]);
+      kids.forEach(function (k) { if (k) a.appendChild(k); });
+      if (n) a.appendChild(el('p', { 'class': 'rv-num', 'aria-hidden': 'true', text: String(n + 1) }));
+      return a;
+    }
+    var seguir = el('p', { 'class': 'lg-retomar', hidden: true }), hoja = el('div', { 'class': 'rv-hoja', tabindex: '-1', role: 'group', 'aria-label': 'páginas' }), donde = el('p', { 'class': 'rv-donde', role: 'status' });
+    var ant = el('button', { type: 'button', 'class': 'rv-paso', 'aria-label': 'página anterior', text: '← anterior', on: { click: function () { pasar(-1); } } }), sig = el('button', { type: 'button', 'class': 'rv-paso', 'aria-label': 'página siguiente', text: 'siguiente →', on: { click: function () { pasar(1); } } });
+    var menu = el('details', { 'class': 'rv-menu' }, [el('summary', { text: 'índice' }), lista()]), barra = el('div', { 'class': 'rv-barra' }, [menu, donde, el('div', { 'class': 'rv-pasos' }, [ant, sig])]);
+    function pasar(n) { ir(n > 0 ? actual + cuantas(actual) : actual - 1, true); }
+    function ir(i, conFoco) {
+      if (i < 0 || i >= pags.length) return; actual = inicio(i); var n = cuantas(actual), k;
+      hoja.innerHTML = ''; hoja.className = 'rv-hoja' + (n === 2 ? ' doble' : '');
+      for (k = 0; k < n; k++) hoja.appendChild(pagina(pags[actual + k], actual + k));
+      donde.textContent = (n === 2 ? 'páginas ' + (actual + 1) + ' y ' + (actual + 2) : 'página ' + (actual + 1)) + ' de ' + pags.length;
+      // si el foco estaba en el botón que se apaga, pasa a la hoja: con el teclado no se pierde el lugar
+      ant.disabled = actual === 0; sig.disabled = actual + n >= pags.length;
+      if (!conFoco) return;
+      p.ir(pags[i].id); if (document.activeElement !== ant && document.activeElement !== sig || document.activeElement.disabled) hoja.focus({ preventScroll: true });
+      if (caja.getBoundingClientRect().top < 0) caja.scrollIntoView({ block: 'start' });
+    }
+    caja.className = 'rv'; caja.innerHTML = ''; caja.appendChild(barra); caja.appendChild(hoja);
+    var h = lugar(decodeURIComponent(location.hash.slice(1))); ir(h > 0 ? h : 0);
+    p.abrir().then(function () { var j = lugar(p.cap()); if (j > 0) { seguir.hidden = false; seguir.appendChild(document.createTextNode('quedaste en ')); seguir.appendChild(enlace(pags[j], 'la página ' + (j + 1))); } });
+
+    function viva() { return document.contains(caja) && caja.offsetParent !== null && !caja.querySelector('dialog[open]'); }
+    function tecla(e) {
+      if (!document.contains(caja)) return document.removeEventListener('keydown', tecla);
+      if (!viva() || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+      if (e.key === 'ArrowRight') pasar(1); else if (e.key === 'ArrowLeft') pasar(-1); else return; e.preventDefault();
+    }
+    document.addEventListener('keydown', tecla);
+    var x0 = null, y0 = 0;
+    hoja.addEventListener('touchstart', function (e) { x0 = e.touches.length === 1 ? e.touches[0].clientX : null; y0 = e.touches[0].clientY; }, { passive: true });
+    hoja.addEventListener('touchend', function (e) { if (x0 === null) return; var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) pasar(dx < 0 ? 1 : -1); }, { passive: true });
+    var ancho = doble();
+    window.addEventListener('resize', function r() { if (!document.contains(caja)) return window.removeEventListener('resize', r); if (doble() !== ancho) { ancho = doble(); ir(actual); } });
+    window.addEventListener('pagehide', p.ya); document.addEventListener('visibilitychange', function () { if (document.hidden) p.ya(); });
+  }
+  window.__seleLector = { guia: guia, revista: revista, parrafos: parrafos, progreso: progreso };
 })();

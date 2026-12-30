@@ -60,7 +60,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261230c';
+  var v = '?v=20261230d';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';

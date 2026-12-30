@@ -21,7 +21,7 @@
   var USA = {
     articulo: { galeria: 1 }, nota_breve: {}, novedad: {}, fashion_archive: { galeria: 1, ficha: ['prenda o pieza', 'época o temporada', 'colección o archivo'] },
     designer_spotlight: { galeria: 1, ficha: ['nombre', 'ciudad', 'desde', 'sitio oficial'] }, beauty_finder: { ficha: ['producto', 'marca', 'para qué se usa, según la marca', 'dónde se consigue'] },
-    shopping_guide: { galeria: 1, ficha: ['dónde comprar', 'envío a argentina', 'precio de referencia y fecha'] }, edicion: { galeria: 1, descargas: 1, ficha: ['número', 'tema'] },
+    shopping_guide: { galeria: 1, ficha: ['dónde comprar', 'envío a argentina', 'precio de referencia y fecha'] }, edicion: { paginas: 1, ficha: ['número', 'tema'] },
     idol_closet: { galeria: 1, ficha: ['idol', 'ocasión y fecha', 'prenda', 'marca confirmada por'] }, moodboard: { galeria: 1, descargas: 1, ficha: ['paleta', 'materiales'] },
     beauty_library: { ficha: ['ingrediente o producto', 'marca', 'modo de uso, según la marca'] }, guia: { galeria: 1, descargas: 1, capitulos: 1 }, exposicion: { galeria: 1, ficha: ['curaduría', 'desde', 'hasta'] },
     coleccion: { galeria: 1, descargas: 1, ficha: ['cantidad de piezas'] }, informe: { descargas: 1, ficha: ['período'] }, experiencia: { galeria: 1, ficha: ['duración'] }, edicion_icon: { galeria: 1, descargas: 1, ficha: ['número'] }
@@ -152,19 +152,43 @@
         (u.ficha || []).concat(Object.keys(datos).filter(function (t2) { return datos[t2] && (u.ficha || []).indexOf(t2) < 0; })).forEach(function (t2) {
           fic.appendChild(campo(t2, el('input', { 'data-t': t2, value: datos[t2] || '', maxlength: '300', on: { input: function (e) { datos[t2] = e.target.value; } } })));
         });
-        ver('ficha', nuevo && fic.children.length); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
+        ver('ficha', nuevo && fic.children.length); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
       }
 
       /* capítulos, tabla de decisión y vigencia de una guía */
-      var d0 = cu.datos || {}, cap = el('div', { 'class': 'pn-filas' }), dec = el('div', { 'class': 'pn-filas' });
+      var d0 = cu.datos || {}, cap = el('div', { 'class': 'pn-filas' }), dec = el('div', { 'class': 'pn-filas' }), pag = el('div', { 'class': 'pn-filas' });
       function mover(f, n) { var o = n < 0 ? f.previousElementSibling : f.nextElementSibling; if (!o) return; f.parentNode.insertBefore(f, n < 0 ? o : o.nextSibling); numerar(); cambio(); }
-      function numerar() { Array.prototype.forEach.call(cap.children, function (f, i) { f.querySelector('.pn-num').textContent = 'capítulo ' + (i + 1); f.querySelector('[data-m="-1"]').disabled = !i; f.querySelector('[data-m="1"]').disabled = i === cap.children.length - 1; }); }
-      function filaCap(x) {
-        x = x || {};
+      // las páginas arrancan en la 3: la portada y el índice se arman solos
+      function numerar() { [[cap, 'capítulo ', 1], [pag, 'página ', 3]].forEach(function (q) { Array.prototype.forEach.call(q[0].children, function (f, i) { f.querySelector('.pn-num').textContent = q[1] + (i + q[2]); f.querySelector('[data-m="-1"]').disabled = !i; f.querySelector('[data-m="1"]').disabled = i === q[0].children.length - 1; }); }); }
+      function filaOrden(x) {
         var f = el('div', { 'class': 'pn-item', 'data-id': x.id || 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
         function mov(n, t) { return el('button', { type: 'button', 'class': 'cu-link', 'data-m': String(n), text: t, on: { click: function (e) { mover(f, n); (e.target.disabled ? f.querySelector('[data-m]:not(:disabled)') || e.target : e.target).focus(); } } }); }
-        [el('div', { 'class': 'mc-fila' }, [el('strong', { 'class': 'pn-num' }), mov(-1, 'subir'), mov(1, 'bajar'), el('button', { type: 'button', 'class': 'cu-link', text: 'quitar', on: { click: function () { f.remove(); numerar(); cambio(); } } })]),
-          campo('título del capítulo', el('input', { 'data-k': 'titulo', value: x.titulo || '', maxlength: '120' })),
+        f.appendChild(el('div', { 'class': 'mc-fila' }, [el('strong', { 'class': 'pn-num' }), mov(-1, 'subir'), mov(1, 'bajar'), el('button', { type: 'button', 'class': 'cu-link', text: 'quitar', on: { click: function () { f.remove(); numerar(); cambio(); fijarSlug(); } } })]));
+        return f;
+      }
+      /* páginas de the asian edit. qué pide cada tipo: [nombre, título, texto, lleva firma] */
+      var PAG = { carta: ['carta editorial', 'título', 'texto', 1], articulo: ['artículo: primera página', 'título del artículo', 'texto', 1], texto: ['artículo: continuación', 'subtítulo (opcional)', 'texto', 0], foto: ['fotografía', 'título (opcional)', 'epígrafe (opcional)', 0], cita: ['frase destacada', 'de quién es', 'frase', 0] };
+      function filaPag(x) {
+        x = x || {};
+        var f = filaOrden(x), tp = el('select', { 'data-k': 'tipo' }, Object.keys(PAG).map(function (k) { return el('option', { value: k, text: PAG[k][0], selected: k === x.tipo || null }); }));
+        var lt = el('span'), lx = el('span'), firma = campo('texto de', el('input', { 'data-k': 'firma', value: x.autor || '', maxlength: '120' }), 'opcional. quién lo escribió.'), im = el('div', { 'class': 'pn-filas' });
+        var mas = el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar imagen a esta página', on: { click: function () { filaGal({}, im); ver(); cambio(); } } });
+        function ver() { var q = PAG[tp.value]; lt.textContent = may(q[1]); lx.textContent = may(q[2]); firma.hidden = !q[3]; mas.hidden = im.children.length > 0 || tp.value === 'cita'; }
+        [campo('tipo de página', tp), el('label', null, [lt, el('input', { 'data-k': 'titulo', value: x.titulo || '', maxlength: '160' })]), firma, el('label', null, [lx, el('textarea', { 'data-k': 'texto' }, [x.texto || ''])]), im, mas].forEach(function (k) { f.appendChild(k); });
+        tp.addEventListener('change', ver); im.addEventListener('quitada', ver);
+        if (x.img) filaGal(x.img, im);
+        ver(); pag.appendChild(f); numerar();
+      }
+      function leerPag() {
+        return Array.prototype.map.call(pag.children, function (f) {
+          var v = function (k) { return f.querySelector('[data-k="' + k + '"]').value.trim(); }, i = f.querySelector('.pn-img'), o = { id: f.getAttribute('data-id'), tipo: v('tipo'), titulo: v('titulo'), texto: v('texto') };
+          if (PAG[o.tipo][3] && v('firma')) o.autor = v('firma'); if (i) o.img = leerImg(i); return o;
+        }).filter(function (x) { return x.titulo || x.texto || x.img; });
+      }
+      function pagOk(x) { return (!x.img || galOk(x.img)) && (x.tipo === 'foto' ? !!x.img : x.tipo === 'texto' ? !!x.texto : x.tipo === 'cita' ? !!(x.texto && x.titulo) : !!(x.titulo && x.texto)); }
+      function filaCap(x) {
+        x = x || {}; var f = filaOrden(x);
+        [          campo('título del capítulo', el('input', { 'data-k': 'titulo', value: x.titulo || '', maxlength: '120' })),
           campo('texto', el('textarea', { 'data-k': 'texto' }, [x.texto || '']), 'separá los párrafos con una línea en blanco. para un enlace: [texto](https://…) o [tiendas](/tiendas-asiaticas).'),
           campo('pasos para marcar', el('textarea', { 'data-k': 'pasos' }, [(x.pasos || []).join('\n')]), 'opcional. un paso por renglón.')].forEach(function (k) { f.appendChild(k); });
         cap.appendChild(f); numerar();
@@ -184,14 +208,14 @@
 
       /* galería */
       var gal = el('div', { 'class': 'pn-filas' });
-      function filaGal(x) {
+      function filaGal(x, donde) {
         x = x || {};
         var im = el('img', { 'class': 'pn-prev', alt: '', src: U.seguro(x.url), hidden: !x.url || null }), ruta = x.ruta || '';
         function verPrivada() { sb.storage.from('exclusivo').createSignedUrl(ruta, 3600).then(function (r) { if (r.data) { im.src = r.data.signedUrl; im.hidden = false; } }); }
         if (ruta) verPrivada();
         var priv = el('input', { type: 'hidden', 'data-k': 'ruta', value: ruta });
         var url = el('input', { 'data-k': 'url', value: x.url || '', placeholder: 'https://…', on: { input: function () { im.hidden = !https(url.value); if (https(url.value)) im.src = url.value; } } });
-        var f = el('div', { 'class': 'pn-item' }, [im, botonSubir('subir imagen', 'image/jpeg,image/png,image/webp,image/avif', function (a) {
+        var f = el('div', { 'class': 'pn-item pn-img' }, [im, botonSubir('subir imagen', 'image/jpeg,image/png,image/webp,image/avif', function (a) {
             // en un contenido insider o icon, las imágenes de la galería van a la carpeta privada
             if (nuevo && /^(insider|icon)$/.test(g('nivel'))) {
               if (!c.id) return Promise.reject(new Error('guardá primero el borrador: la carpeta privada lleva su dirección'));
@@ -201,14 +225,15 @@
             return subirImagen(a).then(function (u) { url.value = u; ruta = priv.value = ''; im.src = u; im.hidden = false; cambio(); });
           }),
           priv, campo('dirección de la imagen', url, 'si la subiste a la carpeta privada, queda vacío.')].concat([['autor', 'autor'], ['fuente', 'fuente'], ['licencia', 'licencia'], ['original', 'enlace al original'], ['alt', 'texto alternativo']].map(function (k) { return campo(k[1], el('input', { 'data-k': k[0], value: x[k[0]] || '' })); }),
-          [el('button', { type: 'button', 'class': 'cu-link', text: 'quitar de la galería', on: { click: function () { f.remove(); cambio(); } } })]));
-        gal.appendChild(f);
+          [el('button', { type: 'button', 'class': 'cu-link', text: donde ? 'quitar imagen' : 'quitar de la galería', on: { click: function () { f.remove(); if (donde) donde.dispatchEvent(new Event('quitada')); fijarSlug(); cambio(); } } })]));
+        (donde || gal).appendChild(f);
       }
       function leerGal() {
-        return Array.prototype.map.call(gal.children, function (f) {
+        return Array.prototype.map.call(gal.children, leerImg);
+      }
+      function leerImg(f) {
           var o = {}; Array.prototype.forEach.call(f.querySelectorAll('[data-k]'), function (i) { o[i.getAttribute('data-k')] = i.value.trim(); });
           if (!o.ruta) delete o.ruta; if (!o.url) delete o.url; o.credito = [o.autor, o.fuente, o.licencia].filter(Boolean).join(' · '); return o;
-        });
       }
 
       /* fuentes */
@@ -241,7 +266,7 @@
       }
 
       // la carpeta privada lleva el nombre de la dirección: con archivos adentro, no se cambia
-      function fijarSlug() { var i = form.querySelector('[name="slug"]'); if (i) i.readOnly = descargas.length > 0 || leerGal().some(function (x) { return x.ruta; }); }
+      function fijarSlug() { var i = form.querySelector('[name="slug"]'); if (i) i.readOnly = descargas.length > 0 || leerGal().concat(leerPag().map(function (x) { return x.img || {}; })).some(function (x) { return x.ruta; }); }
 
       var check = el('ul', { 'class': 'pn-check', 'aria-label': 'antes de publicar' });
       var bBorr = el('button', { type: 'button', 'class': 'cu-btn sec', text: c.publicado ? 'pasar a borrador' : 'guardar borrador', on: { click: function () { guardar('borrador'); } } });
@@ -263,6 +288,7 @@
           nuevo ? campo('quién entra antes', sel('anticipo', [['2', 'insider e icon'], ['3', 'solo icon']], String(c.nivel_anticipo || 2))) : null,
           campo('adelanto para quien no tiene acceso', el('textarea', { name: 'previa', maxlength: '1200' }, [c.vista_previa || '']), 'este texto es público. hasta 1200 caracteres.')]),
         grupo('contenido completo', [campo('texto', el('textarea', { name: 'cuerpo', 'class': 'pn-cuerpo' }, [cu.cuerpo || '']), 'separá los párrafos con una línea en blanco. solo lo recibe quien tiene acceso.')]),
+        conG('paginas', grupo('páginas de la edición', [el('p', { 'class': 'pn-ayuda', text: 'la portada sale de la imagen principal y el título. el índice y los créditos se arman solos con lo que cargues acá. para un enlace dentro del texto: [texto](https://…).' }), pag, el('p', { 'class': 'pn-ayuda pn-cuantas', role: 'status' }), el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar página', on: { click: function () { filaPag({ tipo: pag.children.length ? 'texto' : 'carta' }); cambio(); pag.lastChild.querySelector('select').focus(); } } })])),
         conG('capitulos', el('div', null, [
           grupo('capítulos', [el('p', { 'class': 'pn-ayuda', text: 'el texto de arriba es el resumen que abre la guía. acá van los capítulos, en el orden en que se leen.' }), cap, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar capítulo', on: { click: function () { filaCap(); cambio(); cap.lastChild.querySelector('input').focus(); } } })]),
           grupo('tabla de decisión', [el('p', { 'class': 'pn-ayuda', text: 'opcional. una fila por cada caso: si buscás esto, elegí esto, y por qué.' }), dec, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar fila', on: { click: function () { filaDec(); cambio(); } } })]),
@@ -287,8 +313,9 @@
           c.id ? el('button', { type: 'button', 'class': 'cu-link', text: 'borrar', on: { click: function (ev) { borrar(ev.target); } } }) : null]), nuevo && c.id ? historial() : null])
       ].forEach(function (k) { if (k) form.appendChild(k); });
 
+      (Array.isArray(d0.paginas) ? d0.paginas : []).forEach(function (x) { filaPag(x); });
       (Array.isArray(d0.capitulos) ? d0.capitulos : []).forEach(filaCap); (Array.isArray(d0.decision) ? d0.decision : []).forEach(filaDec);
-      (Array.isArray(cu.galeria) ? cu.galeria : []).forEach(filaGal);
+      (Array.isArray(cu.galeria) ? cu.galeria : []).forEach(function (x) { filaGal(x); });
       normal(c.fuentes).forEach(filaFue); if (!fue.children.length) filaFue();
       if (actual) { c = actual; fuentes0 = JSON.stringify(normal(actual.fuentes)); desmarcar('revision'); desmarcar('verificadas'); }
       pintarDes(); segunTipo(); verPrev(); revisar();
@@ -328,6 +355,11 @@
           r.push(['imagen principal', https(g('portada'))]); r.push(['autor, fuente y licencia', !!(g('autor') && g('ifuente') && g('licencia'))]); r.push(['enlace a la imagen original', https(g('original'))]);
           r.push(['texto alternativo de 15 caracteres o más', g('alt').length >= 15]); r.push(['revisión editorial de la imagen', t('revision')]);
         }
+        var ps = leerPag(); form.querySelector('.pn-cuantas').textContent = ps.length ? 'van ' + (ps.length + 3) + ' páginas, contando portada, índice y créditos.' : 'todavía no hay páginas cargadas.';
+        if (nuevo && g('tipo') === 'edicion') {
+          r.push(['12 páginas o más, contando portada, índice y créditos', ps.length >= 9]); r.push(['una carta editorial y al menos 3 artículos', ps.some(function (x) { return x.tipo === 'carta'; }) && ps.filter(function (x) { return x.tipo === 'articulo'; }).length >= 3]);
+          r.push(['cada página completa, y sus imágenes con atribución', ps.length > 0 && ps.every(pagOk)]);
+        }
         if (nuevo && g('tipo') === 'guia') {
           var cs = leerCap(), ds = leerDec();
           r.push(['al menos un capítulo, cada uno con título y texto o pasos', cs.length > 0 && cs.every(function (x) { return x.titulo && (x.texto || x.pasos.length); })]);
@@ -354,6 +386,7 @@
         if (/^(insider|icon|visitor)$/.test(slug)) return aviso(form, 'error', 'esa dirección está reservada. usá otra.');
         if (g('portada') && !https(g('portada'))) return aviso(form, 'error', 'la dirección de la imagen tiene que empezar con https.');
         if (g('tipo') === 'nota_breve' && /^(insider|icon)$/.test(g('nivel'))) return aviso(form, 'error', 'una nota breve no puede ser contenido exclusivo. elegí otro espacio u otro nivel.');
+        if (!leerPag().every(function (x) { return !x.img || galOk(x.img); })) return aviso(form, 'error', 'a la imagen de una página le falta algún dato. completalo o quitala.');
         if (!gs.every(galOk)) return aviso(form, 'error', 'a una imagen de la galería le falta algún dato. completalo o quitala.');
         var ant = g('anticipado');
         var fila = { titulo: titulo, slug: slug, tipo: g('tipo'), seccion: g('seccion'), pais: g('pais') || null, nivel_acceso: g('nivel'), anticipado_hasta: ant ? new Date(ant + 'T23:59:59-03:00').toISOString() : null, bajada: g('bajada') || null, vista_previa: g('previa') || null,
@@ -365,7 +398,7 @@
           if (publicar) fila.publicado_at = (momento() || (c.publicado && new Date(c.publicado_at) <= new Date() ? new Date(c.publicado_at) : new Date())).toISOString();
         }
         var datosFila = { cuerpo: form.querySelector('[name="cuerpo"]').value, galeria: gs, descargas: descargas };
-        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha() }, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec(), revisada: g('revisada') || null, revisar: g('revisar') || null } : {});
+        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha() }, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec(), revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {});
         // la base anula la revisión si cambia la imagen o las fuentes: primero se guarda como borrador y después con la revisión nueva
         var cambioImg = (c.portada_url || null) !== fila.portada_url, cambioFue = JSON.stringify(fs) !== fuentes0;
         var previo = !c.id || cambioImg || cambioFue, parcial = '';

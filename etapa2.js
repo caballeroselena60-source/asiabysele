@@ -156,7 +156,7 @@
         cont.appendChild(el('a', { 'class': 'mc-tarjeta', href: '/club/' + c.slug }, [
           seguro(c.portada_url) ? el('img', { src: c.portada_url, alt: '', loading: 'lazy' }) : el('div', { 'class': 'e2-sin-foto', text: 'pendiente de material visual' }),
           seguro(c.portada_url) && c.portada_credito ? el('p', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null,
-          el('p', { 'class': 'exh-meta', text: (NIVEL[c.nivel_acceso] || c.nivel_acceso) + ' · ' + c.tipo.replace('_', ' ') }),
+          el('p', { 'class': 'exh-meta', text: (NIVEL[c.nivel_acceso] || c.nivel_acceso) + ' · ' + ({ edicion: 'the asian edit', guia: 'insider guide', exposicion: 'exposición', coleccion: 'colección' }[c.tipo] || c.tipo.replace('_', ' ')) }),
           el('h4', { text: c.titulo }), c.bajada ? el('p', { text: c.bajada }) : null]));
       });
     }).catch(function () { cont.innerHTML = ''; cont.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta sala. revisá tu conexión.' })); });
