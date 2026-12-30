@@ -98,7 +98,7 @@
     ['/tienda', 'Shop', 'tiendas, comprar desde asia, dupes'], ['/quizz', 'Quizz', 'tests de cultura asiática'],
     ['/idol-wears', 'What your idol wears', 'qué usa tu idol'], ['/radar', 'Radar', 'todas las tendencias de la semana'],
     ['/style-generator', 'Style Generator', 'tu look con tendencias reales'], ['/insider', 'Insider', 'los espacios del club y su archivo'], ['/the-asian-edit', 'The Asian Edit', 'la revista digital del club'],
-    ['/digital-museum', 'Digital Museum', 'exposiciones digitales'], ['/atelier', 'Atelier', 'colecciones, moodboards y guías']
+    ['/icon', 'Icon', 'el club cultural y sus espacios'], ['/digital-museum', 'The Exhibition Room', 'exposiciones digitales'], ['/atelier', 'Atelier', 'colecciones, moodboards y guías']
   ];
   function navNuevo() {
     return '<nav class="nv-links exh-nav" aria-label="Navegación principal">' +
@@ -136,7 +136,7 @@
   function marcar() {
     var v = html.getAttribute('data-vista') || 'inicio';
     var mio = v === 'articulo' ? '/' + (location.pathname.split('/')[1] || '') : RUTA_DE[v];
-    var mas = /^(comunidad|eventos|tienda|quizz|idols|radar|estilo|edit|museo|guias|moodboards|atelier|insider|beauty_library|closet|agenda|archivo_insider)$/.test(v);
+    var mas = /^(comunidad|eventos|tienda|quizz|idols|radar|estilo|edit|museo|guias|moodboards|atelier|insider|beauty_library|closet|agenda|archivo_insider|icon|coleccionistas|forecast|vip|ediciones_icon|historia_icon)$/.test(v);
     Array.prototype.forEach.call(document.querySelectorAll('.exh-nav > a.nv-link'), function (a) {
       var on = a.getAttribute('href') === mio; a.classList.toggle('vista-activa', on);
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -240,7 +240,7 @@
   }
 
   /* ---------- escritura: nombres propios y comienzo de oración en mayúscula ---------- */
-  var PROPIOS = 'corea del sur,insider,visitor,icon,members club,the asian edit,insider guides,moodboard studio,insider calendar,insider archive,first read,google calendar,iphone,idol closet,beauty library,disney,crunchyroll,bangkok,pinamar,constitución,yesstyle,stylevana,cosrx,missha,innisfree,numbuzin,fenty beauty,huda beauty,estée lauder,sk-ii,skinceuticals,bottega veneta,kim seon ho,suzy,iu,jyp,lngshot,corea,japón,china,argentina,asia,seúl,tokio,kioto,osaka,shanghái,beijing,pekín,hong kong,harajuku,shibuya,seongsu,hongdae,buenos aires,palermo,belgrano,villa crespo,musinsa,zozotown,olive young,amazon,douyin,tiktok,instagram,netflix,youtube,spotify,billboard,mercado pago,shiseido,romand,peripera,colorgram,lacka,torriden,illiyoon,aestura,medicube,mao geping,uniqlo,gucci,chanel,dior,prada,vogue,jung kook,jimin,jin,suga,j-hope,rm,jennie,rosé,lisa,jisoo,wonyoung,karina,blackpink,seventeen,stray kids,twice,aespa,enhypen,le sserafim,jay park,bts,txt,ive,gs25,k-pop,j-pop,c-pop,k-beauty,j-beauty,c-beauty,k-drama,k-dramas,c-drama,c-dramas,j-drama,j-dramas,selena,sele,gmail,wikimedia commons,arirang'.split(',');
+  var PROPIOS = 'corea del sur,insider,visitor,icon,members club,the asian edit,insider guides,moodboard studio,insider calendar,insider archive,first read,the exhibition room,exhibition room,collector\'s archive,forecast journal,vip experiences,first access,icon editions,icon history,the inner circle,google calendar,iphone,idol closet,beauty library,disney,crunchyroll,bangkok,pinamar,constitución,yesstyle,stylevana,cosrx,missha,innisfree,numbuzin,fenty beauty,huda beauty,estée lauder,sk-ii,skinceuticals,bottega veneta,kim seon ho,suzy,iu,jyp,lngshot,corea,japón,china,argentina,asia,seúl,tokio,kioto,osaka,shanghái,beijing,pekín,hong kong,harajuku,shibuya,seongsu,hongdae,buenos aires,palermo,belgrano,villa crespo,musinsa,zozotown,olive young,amazon,douyin,tiktok,instagram,netflix,youtube,spotify,billboard,mercado pago,shiseido,romand,peripera,colorgram,lacka,torriden,illiyoon,aestura,medicube,mao geping,uniqlo,gucci,chanel,dior,prada,vogue,jung kook,jimin,jin,suga,j-hope,rm,jennie,rosé,lisa,jisoo,wonyoung,karina,blackpink,seventeen,stray kids,twice,aespa,enhypen,le sserafim,jay park,bts,txt,ive,gs25,k-pop,j-pop,c-pop,k-beauty,j-beauty,c-beauty,k-drama,k-dramas,c-drama,c-dramas,j-drama,j-dramas,selena,sele,gmail,wikimedia commons,arirang'.split(',');
   var SIGLAS = { rm: 'RM', bts: 'BTS', txt: 'TXT', ive: 'IVE', gs25: 'GS25', 'corea del sur': 'Corea del Sur', 'sk-ii': 'SK-II', skinceuticals: 'SkinCeuticals', yesstyle: 'YesStyle', iu: 'IU', jyp: 'JYP', lngshot: 'LNGSHOT', enhypen: 'ENHYPEN', cosrx: 'COSRX', 'j-hope': 'j-hope', aespa: 'aespa', tiktok: 'TikTok', iphone: 'iPhone', youtube: 'YouTube' };
   var reProp = new RegExp('(^|[^\\wáéíóúñü@./#-])(' + PROPIOS.sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?![\\wáéíóúñü@-]|\\.[a-z])', 'g');
   function mayus(w) { return SIGLAS[w] || w.replace(/(^|[\s-])([a-záéíóúñ])/g, function (m, a, b) { return a + b.toUpperCase(); }); }

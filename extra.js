@@ -53,6 +53,12 @@
     closet: { nom: 'idol closet', ruta: '/idol-closet', ids: ['idol-closet'] },
     agenda: { nom: 'insider calendar', ruta: '/insider-calendar', ids: ['insider-calendar'] },
     archivo_insider: { nom: 'insider archive', ruta: '/insider-archive', ids: ['insider-archive'] },
+    icon: { nom: 'icon', ruta: '/icon', ids: ['icon'] },
+    coleccionistas: { nom: "collector's archive", ruta: '/collectors-archive', ids: ['collectors-archive'] },
+    forecast: { nom: 'forecast journal', ruta: '/forecast-journal', ids: ['forecast-journal'] },
+    vip: { nom: 'vip experiences', ruta: '/vip-experiences', ids: ['vip-experiences'] },
+    ediciones_icon: { nom: 'icon editions', ruta: '/icon-editions', ids: ['icon-editions'] },
+    historia_icon: { nom: 'icon history', ruta: '/icon-history', ids: ['icon-history'] },
     atelier: { nom: 'atelier', ruta: '/atelier', ids: ['atelier'] }
   };
 } catch (e) {} })();
@@ -66,7 +72,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261230f';
+  var v = '?v=20261230g';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';

@@ -130,7 +130,10 @@
   /* ---------- salas que se llenan desde el panel ---------- */
   var SALAS = {
     edit: { id: 'the-asian-edit', num: '11', k: 'the asian edit · revista digital del club', t: 'the asian edit', tipos: ['edicion'], bajada: 'la revista digital del members club: cada edición reúne moda, belleza y cultura de asia curadas por sele. la portada y el adelanto son públicos; la edición completa es para insider e icon.', vacio: 'la primera edición está en preparación. cuando se publique, aparece acá.' },
-    museo: { id: 'digital-museum', num: '12', k: 'digital museum', t: 'museo digital', tipos: ['exposicion'], bajada: 'exposiciones digitales sobre la historia de la moda y la belleza en asia, con imágenes de archivo con licencia y sus créditos completos.', vacio: 'todavía no hay exposiciones abiertas. la primera se anuncia en el members club.' },
+    museo: { id: 'digital-museum', num: '12', k: 'digital museum', t: 'the exhibition room', tipos: ['exposicion'], bajada: 'exposiciones digitales sobre la historia de la moda y la belleza en asia, con imágenes de archivo con licencia y sus créditos completos.', vacio: 'próximamente. este espacio abre con su primera exposición.' },
+    forecast: { id: 'forecast-journal', num: '21', k: 'forecast journal', t: 'forecast journal', tipos: ['informe'], bajada: 'hacia dónde pueden ir la moda, la belleza y la cultura en corea, japón y china. los hechos, la interpretación y las predicciones van siempre separados.', vacio: 'próximamente. este espacio abre con su primer informe.' },
+    vip: { id: 'vip-experiences', num: '22', k: 'vip experiences', t: 'vip experiences', tipos: ['experiencia'], bajada: 'actividades para aprender haciendo. cada una termina en un resultado tuyo, que se guarda.', vacio: 'próximamente. este espacio abre con su primera experiencia.' },
+    ediciones_icon: { id: 'icon-editions', num: '23', k: 'icon editions', t: 'icon editions', tipos: ['edicion_icon'], bajada: 'una idea por número, con diseño propio y versión de colección.', vacio: 'próximamente. este espacio abre con su primera edición.' },
     // abre recién con 3 guías publicadas (mínimo aprobado); antes dice próximamente
     guias: { id: 'insider-guides', num: '14', k: 'insider guides', t: 'insider guides', tipos: ['guia'], min: 3, bajada: 'guías para resolver algo concreto: elegir, comprar, combinar o entender. con pasos para marcar, fuentes y fecha de revisión.', vacio: 'próximamente. este espacio abre con sus primeras guías publicadas.' },
     moodboards: { id: 'moodboard-studio', num: '15', k: 'moodboard studio', t: 'moodboard studio', tipos: ['moodboard'], min: 3, filtros: 1, bajada: 'referencias visuales listas para armar un look, una foto o un proyecto, con su paleta y los créditos de cada imagen.', vacio: 'próximamente. este espacio abre con sus primeros moodboards publicados.' },
@@ -172,7 +175,7 @@
         cont.appendChild(el('a', { 'class': 'mc-tarjeta', href: '/club/' + c.slug }, [
           seguro(c.portada_url) ? el('img', { src: c.portada_url, alt: '', loading: 'lazy' }) : /^(idol_closet|beauty_library)$/.test(c.tipo) ? null : el('div', { 'class': 'e2-sin-foto', text: 'pendiente de material visual' }),
           seguro(c.portada_url) && c.portada_credito ? el('p', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null,
-          el('p', { 'class': 'exh-meta', text: (NIVEL[c.nivel_acceso] || c.nivel_acceso) + ' · ' + ({ edicion: 'the asian edit', guia: 'insider guide', exposicion: 'exposición', coleccion: 'colección' }[c.tipo] || c.tipo.replace('_', ' ')) }),
+          el('p', { 'class': 'exh-meta', text: (NIVEL[c.nivel_acceso] || c.nivel_acceso) + ' · ' + ({ edicion: 'the asian edit', guia: 'insider guide', exposicion: 'the exhibition room', coleccion: "collector's archive", informe: 'forecast journal', experiencia: 'vip experiences', edicion_icon: 'icon editions' }[c.tipo] || c.tipo.replace('_', ' ')) }),
           el('h4', { text: c.titulo }), c.bajada ? el('p', { text: c.bajada }) : null]));
       }); }
     }).catch(function () { cont.innerHTML = ''; cont.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta sala. revisá tu conexión.' })); });
@@ -191,12 +194,14 @@
   document.head.appendChild(st);
 
   /* ---------- espacios con archivo propio: se cargan recién al abrirlos ---------- */
-  var APARTE = { insider: ['club-archivo', function (h) { window.__seleArchivo.entrada(h); }], archivo_insider: ['club-archivo', function (h) { window.__seleArchivo.archivo(h); }], agenda: ['club-agenda', function (h) { window.__seleAgenda.pintar(h); }],
+  var IDS = { insider: 'insider', archivo_insider: 'insider-archive', agenda: 'insider-calendar', beauty_library: 'beauty-library', closet: 'idol-closet', icon: 'icon', coleccionistas: 'collectors-archive', historia_icon: 'icon-history' };
+  function bajar(n, t, tipo) { var a = el('a', { href: URL.createObjectURL(new Blob([t], { type: tipo + ';charset=utf-8' })), download: n }); document.body.appendChild(a); a.click(); a.remove(); }
+  var APARTE = { icon: ['club-icon', function (h) { window.__seleIcon.entrada(h); }], coleccionistas: ['club-icon', function (h) { window.__seleIcon.estante(h); }], historia_icon: ['club-icon', function (h) { window.__seleIcon.historia(h); }], insider: ['club-archivo', function (h) { window.__seleArchivo.entrada(h); }], archivo_insider: ['club-archivo', function (h) { window.__seleArchivo.archivo(h); }], agenda: ['club-agenda', function (h) { window.__seleAgenda.pintar(h); }],
     beauty_library: ['club-ficha', function (h) { window.__seleFicha.espacio('beauty', h); }], closet: ['club-ficha', function (h) { window.__seleFicha.espacio('closet', h); }] };
   var pedidos = {}, abierta = '';
   function aparte(v) {
-    var a = APARTE[v], id = { insider: 'insider', archivo_insider: 'insider-archive', agenda: 'insider-calendar', beauty_library: 'beauty-library', closet: 'idol-closet' }[v], h = { el: el, seccion: seccion, cab: cab, cliente: cliente }; abierta = v;
-    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261230f'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
+    var a = APARTE[v], id = IDS[v], h = { bajar: bajar, el: el, seccion: seccion, cab: cab, cliente: cliente }; abierta = v;
+    if (!pedidos[a[0]]) pedidos[a[0]] = new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + a[0] + '.js?v=20261230g'; j.onload = ok; j.onerror = function () { delete pedidos[a[0]]; mal(); }; document.head.appendChild(j); });
     pedidos[a[0]].then(function () { if (abierta === v) a[1](h); }, function () { var s = seccion(id, id); if (s) { s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar esta página. revisá tu conexión y recargá.' })); } });
   }
 

@@ -10,12 +10,12 @@
   var TIPOS = [
     ['articulo', 'artículo editorial'], ['nota_breve', 'nota breve (puede ir sin foto)'], ['fashion_archive', 'fashion archive'], ['designer_spotlight', 'designer spotlight'],
     ['beauty_finder', 'beauty finder'], ['shopping_guide', 'shopping guide'], ['edicion', 'the asian edit · edición'], ['idol_closet', 'idol closet · ficha'], ['moodboard', 'moodboard studio'],
-    ['beauty_library', 'beauty library · ficha'], ['guia', 'insider guide'], ['exposicion', 'exhibition room · exposición'], ['coleccion', "collector's archive · colección"], ['novedad', 'novedad']
+    ['beauty_library', 'beauty library · ficha'], ['guia', 'insider guide'], ['exposicion', 'exhibition room · exposición'], ['coleccion', "collector's archive · dossier"], ['novedad', 'novedad']
   ];
   var SECCIONES = [['editorial', 'editorial'], ['archivo', 'fashion archive'], ['beauty', 'beauty'], ['entretenimiento', 'entertainment'], ['experiencias', 'experiences'], ['corea', 'corea del sur'], ['japon', 'japón'], ['china', 'china'], ['argentina', 'argentina'], ['comunidad', 'comunidad']];
   var PAISES = [['', 'sin país'], ['kr', 'corea del sur'], ['jp', 'japón'], ['cn', 'china'], ['ar', 'argentina']];
   var NIVELES = [['public', 'todo el mundo'], ['visitor', 'visitor (cuenta gratis)'], ['insider', 'insider'], ['icon', 'icon']];
-  var TIPOS_NUEVOS = [['informe', 'monthly report · informe'], ['experiencia', 'experiencia'], ['edicion_icon', 'edición icon']]; // necesitan la actualización 03 de la base
+  var TIPOS_NUEVOS = [['informe', 'forecast journal · informe'], ['experiencia', 'vip experiences · experiencia'], ['edicion_icon', 'icon editions · edición']]; // necesitan la actualización 03 de la base
   var ESTADOS = [['borrador', 'borrador'], ['revision', 'en revisión'], ['programado', 'programado'], ['publicado', 'publicado'], ['archivado', 'archivado']];
   // cada espacio muestra solo lo que usa. "ficha" son los datos cortos que se ven arriba del texto
   var USA = {
@@ -23,8 +23,8 @@
     designer_spotlight: { galeria: 1, ficha: ['nombre', 'ciudad', 'desde', 'sitio oficial'] }, beauty_finder: { ficha: ['producto', 'marca', 'para qué se usa, según la marca', 'dónde se consigue'] },
     shopping_guide: { galeria: 1, ficha: ['dónde comprar', 'envío a argentina', 'precio de referencia y fecha'] }, edicion: { paginas: 1, ficha: ['número', 'tema'] },
     idol_closet: { galeria: 1, closet: 1 }, moodboard: { galeria: 1, moodboard: 1, ficha: ['materiales'] },
-    beauty_library: { beauty: 1 }, guia: { galeria: 1, descargas: 1, capitulos: 1 }, exposicion: { galeria: 1, ficha: ['curaduría', 'desde', 'hasta'] },
-    coleccion: { galeria: 1, descargas: 1, ficha: ['cantidad de piezas'] }, informe: { descargas: 1, ficha: ['período'] }, experiencia: { galeria: 1, ficha: ['duración'] }, edicion_icon: { galeria: 1, descargas: 1, ficha: ['número'] }
+    beauty_library: { beauty: 1 }, guia: { galeria: 1, descargas: 1, capitulos: 1 }, exposicion: { ficha: ['curaduría', 'desde', 'hasta'] },
+    coleccion: { galeria: 1, descargas: 1 }, informe: { descargas: 1, ficha: ['período'] }, experiencia: {}, edicion_icon: { paginas: 1, descargas: 1, ficha: ['número', 'tema'] }
   };
   var LICENCIAS = ['dominio público', 'CC0 1.0', 'CC BY 4.0', 'CC BY-SA 4.0', 'autorización por escrito de quien la hizo', 'foto propia', 'kit de prensa oficial, uso editorial'];
   var MB = 1048576, IMG = /^image\/(jpeg|png|webp|avif)$/;
@@ -50,7 +50,7 @@
     // si la base ya tiene los estados (actualización 03), el editor suma revisión, programación, historial y ficha. si no, funciona como antes
     // con la actualización 05, las fichas (idol closet y beauty library) pueden publicarse sin foto, siempre con fuentes
     var nuevo = false, sinFoto = false, lugar = el('div'); caja.appendChild(lugar);
-    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1)]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { caja = lugar; montar(); });
+    Promise.all([sb.from('contenidos').select('estado').limit(1), sb.from('eventos').select('hora').limit(1), window.__selePanelIcon ? 0 : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/panel-icon.js?v=20261230g'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); })]).then(function (r) { nuevo = !r[0].error; sinFoto = nuevo && !r[1].error; caja = lugar; montar(); }, function () { lugar.appendChild(el('p', { 'class': 'exh-vacio', text: 'no pudimos cargar el editor completo. revisá tu conexión y recargá la página.' })); });
     function montar() {
     var tipos = nuevo ? TIPOS.concat(TIPOS_NUEVOS) : TIPOS;
     var filtros = { tipo: '', estado: '' }, todos = [], vencidas = {}, temasUsados = [];
@@ -134,7 +134,7 @@
       var descargas = (Array.isArray(cu.descargas) ? cu.descargas : []).slice();
       var fuentes0 = JSON.stringify(normal(c.fuentes));
       function normal(fs) { return (Array.isArray(fs) ? fs : []).map(function (f) { return { nombre: f.nombre || f.name || '', url: f.url || '' }; }); }
-      function cambio() { sucio = true; aviso2 = 0; revisar(); }
+      function cambio() { sucio = true; aviso2 = 0; IC.refrescar(); revisar(); }
 
       /* imagen principal */
       var prev = el('img', { 'class': 'pn-prev', alt: '' });
@@ -154,7 +154,7 @@
         (u.ficha || []).concat(Object.keys(datos).filter(function (t2) { return datos[t2] && (u.ficha || []).indexOf(t2) < 0; })).forEach(function (t2) {
           fic.appendChild(campo(t2, el('input', { 'data-t': t2, value: datos[t2] || '', maxlength: '300', on: { input: function (e) { datos[t2] = e.target.value; } } })));
         });
-        ver('ficha', nuevo && fic.children.length); ver('closet', nuevo && (u.closet || d0.closet)); ver('beauty', nuevo && (u.beauty || d0.beauty)); ver('temas', nuevo && !breveTipo()); ver('vigencia', nuevo && (u.capitulos || u.beauty || d0.revisada)); ver('moodboard', nuevo && (u.moodboard || pal.children.length)); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
+        ver('ficha', nuevo && fic.children.length); ver('closet', nuevo && (u.closet || d0.closet)); ver('beauty', nuevo && (u.beauty || d0.beauty)); ver('temas', nuevo && !breveTipo()); ver('vigencia', nuevo && (u.capitulos || u.beauty || d0.revisada)); IC.tipos.forEach(function (k) { ver('icon-' + k, nuevo && g('tipo') === k); }); ver('moodboard', nuevo && (u.moodboard || pal.children.length)); ver('paginas', nuevo && (u.paginas || pag.children.length)); ver('capitulos', nuevo && (u.capitulos || cap.children.length)); ver('galeria', u.galeria || gal.children.length); ver('descargas', u.descargas || descargas.length);
       }
 
       /* capítulos, tabla de decisión y vigencia de una guía */
@@ -189,7 +189,8 @@
       function leerPal() { return Array.prototype.map.call(pal.children, function (f) { return { hex: f.querySelector('[data-k="hex"]').value, nombre: f.querySelector('[data-k="nombre"]').value.trim() }; }); }
       function mover(f, n) { var o = n < 0 ? f.previousElementSibling : f.nextElementSibling; if (!o) return; f.parentNode.insertBefore(f, n < 0 ? o : o.nextSibling); numerar(); cambio(); }
       // las páginas arrancan en la 3: la portada y el índice se arman solos
-      function numerar() { [[cap, 'capítulo ', 1], [pag, 'página ', 3]].forEach(function (q) { Array.prototype.forEach.call(q[0].children, function (f, i) { f.querySelector('.pn-num').textContent = q[1] + (i + q[2]); f.querySelector('[data-m="-1"]').disabled = !i; f.querySelector('[data-m="1"]').disabled = i === q[0].children.length - 1; }); }); }
+      var listas = [[cap, 'capítulo ', 1], [pag, 'página ', 3]];
+      function numerar() { listas.forEach(function (q) { Array.prototype.forEach.call(q[0].children, function (f, i) { f.querySelector('.pn-num').textContent = q[1] + (i + q[2]); f.querySelector('[data-m="-1"]').disabled = !i; f.querySelector('[data-m="1"]').disabled = i === q[0].children.length - 1; }); }); }
       function filaOrden(x) {
         var f = el('div', { 'class': 'pn-item', 'data-id': x.id || 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6) });
         function mov(n, t) { return el('button', { type: 'button', 'class': 'cu-link', 'data-m': String(n), text: t, on: { click: function (e) { mover(f, n); (e.target.disabled ? f.querySelector('[data-m]:not(:disabled)') || e.target : e.target).focus(); } } }); }
@@ -215,6 +216,7 @@
           if (PAG[o.tipo][3] && v('firma')) o.autor = v('firma'); if (i) o.img = leerImg(i); return o;
         }).filter(function (x) { return x.titulo || x.texto || x.img; });
       }
+      var IC = window.__selePanelIcon({ el: el, campo: campo, grupo: grupo, sel: sel, tilde: tilde, g: g, t: t, d0: d0, https: https, may: may, cambio: cambio, numerar: numerar, listas: listas, filaOrden: filaOrden, filaGal: function (x, y) { filaGal(x, y); }, leerImg: leerImg, galOk: galOk });
       function pagOk(x) { return (!x.img || galOk(x.img)) && (x.tipo === 'foto' ? !!x.img : x.tipo === 'texto' ? !!x.texto : x.tipo === 'cita' ? !!(x.texto && x.titulo) : !!(x.titulo && x.texto)); }
       function filaCap(x) {
         x = x || {}; var f = filaOrden(x);
@@ -296,7 +298,7 @@
       }
 
       // la carpeta privada lleva el nombre de la dirección: con archivos adentro, no se cambia
-      function fijarSlug() { var i = form.querySelector('[name="slug"]'); if (i) i.readOnly = descargas.length > 0 || leerGal().concat(leerPag().map(function (x) { return x.img || {}; })).some(function (x) { return x.ruta; }); }
+      function fijarSlug() { var i = form.querySelector('[name="slug"]'); if (i) i.readOnly = descargas.length > 0 || leerGal().concat(IC.imagenes(), leerPag().map(function (x) { return x.img || {}; })).some(function (x) { return x.ruta; }); }
 
       var check = el('ul', { 'class': 'pn-check', 'aria-label': 'antes de publicar' });
       var bBorr = el('button', { type: 'button', 'class': 'cu-btn sec', text: c.publicado ? 'pasar a borrador' : 'guardar borrador', on: { click: function () { guardar('borrador'); } } });
@@ -322,6 +324,7 @@
         conG('closet', grupo('idol closet', CL.map(function (k) { return campo(k[1], el('input', { name: 'cl_' + k[0], type: k[2] || 'text', value: (d0.closet || {})[k[0]] || '', maxlength: k[2] ? null : '160' })); }).concat([campo('certeza', sel('cl_certeza', CERT, (d0.closet || {}).certeza), 'se ve siempre, también para quien no es miembro. si dudás entre dos, elegí la menos segura.')]))),
         conG('beauty', el('div', null, [grupo('beauty library', [campo('ficha de', sel('be_clase', [['producto', 'producto'], ['ingrediente', 'ingrediente'], ['marca', 'marca'], ['rutina', 'rutina']], (d0.beauty || {}).clase)), beF]),
           grupo('datos con su fuente', [el('p', { 'class': 'pn-ayuda', text: 'cada dato dice quién lo afirma. lo que declara la marca se muestra aparte de lo que dice una fuente independiente. no se prometen resultados.' }), dichos, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar dato', on: { click: function () { filaDicho(); cambio(); } } })])])),
+        el('div', null, IC.nodos),
         conG('moodboard', grupo('moodboard', [campo('tema', el('input', { name: 'tema', value: d0.tema || '', maxlength: '60' }), 'corto, para poder filtrar. usá siempre las mismas palabras.'), campo('temporada', sel('temporada', [['', 'elegí una']].concat(['primavera', 'verano', 'otoño', 'invierno', 'todo el año'].map(function (x) { return [x, x]; })), d0.temporada)),
           el('strong', { text: 'paleta' }), pal, el('button', { type: 'button', 'class': 'cu-btn sec', text: 'agregar color', on: { click: function () { filaPal(); cambio(); } } }),
           el('p', { 'class': 'pn-ayuda', text: 'cargá entre 6 y 12 imágenes en la galería, en el orden en que querés verlas. el archivo para descargar se arma solo, con la paleta y los créditos.' }),
@@ -359,7 +362,7 @@
       (Array.isArray(cu.galeria) ? cu.galeria : []).forEach(function (x) { filaGal(x); });
       normal(c.fuentes).forEach(filaFue); if (!fue.children.length) filaFue();
       if (actual) { c = actual; fuentes0 = JSON.stringify(normal(actual.fuentes)); desmarcar('revision'); desmarcar('verificadas'); }
-      verTemas(); pintarDes(); segunTipo(); verPrev(); revisar();
+      IC.iniciar(); verTemas(); pintarDes(); segunTipo(); verPrev(); revisar();
       form.oninput = cambio; form.onchange = cambio;
       form.querySelector('[name="tipo"]').addEventListener('change', segunTipo);
       if (actual) { sucio = true; aviso(form, 'ok', 'recuperaste una versión anterior. revisala y guardala: hasta entonces no cambia nada.'); }
@@ -407,6 +410,9 @@
         if (nuevo && g('tipo') === 'moodboard') {
           r.push(['tema y temporada', !!(g('tema') && g('temporada'))]); r.push(['3 colores o más en la paleta', pal.children.length >= 3]); r.push(['entre 6 y 12 imágenes en la galería', gs.length >= 6 && gs.length <= 12]); r.push(['licencias que permiten la descarga', t('descargable')]);
         }
+        if (nuevo) IC.faltan(g('tipo'), r, { galeria: gs.length, descargas: descargas.length, numero: leerFicha().some(function (x) { return x.t === 'número'; }) });
+        if (nuevo && /^(exposicion|coleccion|informe|experiencia|edicion_icon)$/.test(g('tipo'))) r.push(['nivel icon', g('nivel') === 'icon' || !!g('anticipado') && g('anticipo') === '3']);
+        if (nuevo && g('tipo') === 'edicion_icon') { r.push(['12 páginas o más, contando portada, índice y créditos', ps.length >= 9]); r.push(['un ensayo: al menos una página de artículo', ps.some(function (x) { return x.tipo === 'articulo'; })]); r.push(['cada página completa, y sus imágenes con atribución', ps.length > 0 && ps.every(pagOk)]); }
         if (nuevo && g('tipo') === 'edicion') {
           r.push(['12 páginas o más, contando portada, índice y créditos', ps.length >= 9]); r.push(['una carta editorial y al menos 3 artículos', ps.some(function (x) { return x.tipo === 'carta'; }) && ps.filter(function (x) { return x.tipo === 'articulo'; }).length >= 3]);
           r.push(['cada página completa, y sus imágenes con atribución', ps.length > 0 && ps.every(pagOk)]);
@@ -438,6 +444,7 @@
         if (g('portada') && !https(g('portada'))) return aviso(form, 'error', 'la dirección de la imagen tiene que empezar con https.');
         if (g('tipo') === 'nota_breve' && /^(insider|icon)$/.test(g('nivel'))) return aviso(form, 'error', 'una nota breve no puede ser contenido exclusivo. elegí otro espacio u otro nivel.');
         if (!leerPag().every(function (x) { return !x.img || galOk(x.img); })) return aviso(form, 'error', 'a la imagen de una página le falta algún dato. completalo o quitala.');
+        if (g('tipo') === 'exposicion' && !IC.imagenes().every(galOk)) return aviso(form, 'error', 'a la imagen de una pieza le falta algún dato. completalo o quitala.');
         if (!gs.every(galOk)) return aviso(form, 'error', 'a una imagen de la galería le falta algún dato. completalo o quitala.');
         var ant = g('anticipado');
         var fila = { titulo: titulo, slug: slug, tipo: g('tipo'), seccion: g('seccion'), pais: g('pais') || null, nivel_acceso: g('nivel'), anticipado_hasta: ant ? new Date(ant + 'T23:59:59-03:00').toISOString() : null, bajada: g('bajada') || null, vista_previa: g('previa') || null,
@@ -451,7 +458,9 @@
         var datosFila = { cuerpo: form.querySelector('[name="cuerpo"]').value, galeria: gs, descargas: descargas };
         // la certeza va también en la bajada, que es pública: nunca se ve una ficha sin ella
         if (nuevo && g('tipo') === 'idol_closet' && g('cl_certeza')) fila.bajada = ('certeza: ' + nombre(CERT, g('cl_certeza')) + '. ' + g('bajada').replace(/^certeza: [^.]*\.\s*/i, '')).trim().slice(0, 400);
-        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha(), temas: leerTemas() }, usa().closet ? { closet: leerCloset() } : {}, usa().beauty ? { beauty: leerBeauty() } : {}, usa().beauty || usa().capitulos || d0.revisada ? { revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec() } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {}, usa().moodboard || pal.children.length ? { paleta: leerPal(), tema: g('tema') || null, temporada: g('temporada') || null, descargable: t('descargable') } : {});
+        // el número, la versión y el índice de un dossier son públicos: van en la bajada y en el adelanto
+        if (nuevo && g('tipo') === 'coleccion' && g('do_numero')) { var ds0 = IC.datos('coleccion').dossier; fila.bajada = ('n.º ' + ds0.numero + (ds0.version ? ', versión ' + ds0.version : '') + '. ' + g('bajada').replace(/^n\.º [^.]*(\.\d+)*\.\s+/i, '')).trim().slice(0, 400); if (ds0.indice.length && (!g('previa') || /^índice: /i.test(g('previa')))) fila.vista_previa = ('índice: ' + ds0.indice.join('; ') + '.').slice(0, 1200); }
+        if (nuevo) datosFila.datos = Object.assign({}, cu.datos || {}, { ficha: leerFicha(), temas: leerTemas() }, usa().closet ? { closet: leerCloset() } : {}, usa().beauty ? { beauty: leerBeauty() } : {}, usa().beauty || usa().capitulos || d0.revisada ? { revisada: g('revisada') || null, revisar: g('revisar') || null } : {}, usa().capitulos || cap.children.length || d0.capitulos ? { capitulos: leerCap(), decision: leerDec() } : {}, usa().paginas || pag.children.length ? { paginas: leerPag() } : {}, usa().moodboard || pal.children.length ? { paleta: leerPal(), tema: g('tema') || null, temporada: g('temporada') || null, descargable: t('descargable') } : {}, IC.datos(g('tipo')));
         // la base anula la revisión si cambia la imagen o las fuentes: primero se guarda como borrador y después con la revisión nueva
         var cambioImg = (c.portada_url || null) !== fila.portada_url, cambioFue = JSON.stringify(fs) !== fuentes0;
         var previo = !c.id || cambioImg || cambioFue, parcial = '';

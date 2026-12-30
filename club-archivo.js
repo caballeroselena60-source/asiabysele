@@ -17,11 +17,11 @@
     var el = H.el, V = inicio('insider', H, '', 'insider', 'la revista privada del club, con sus herramientas. cada espacio abre cuando tiene contenido propio y verificado.'); if (!V) return;
     H.cliente().then(function (sb) {
       var ya = new Date().toISOString();
-      return Promise.all([sb.from('contenidos').select('slug,tipo,titulo,bajada,nivel_acceso,anticipado_hasta').eq('publicado', true).lte('publicado_at', ya).order('publicado_at', { ascending: false }).limit(1000), sb.from('eventos').select('desde,hasta').eq('publicado', true).limit(500)]);
+      return Promise.all([sb.from('contenidos').select('slug,tipo,titulo,bajada,nivel_acceso,anticipado_hasta,nivel_anticipo').eq('publicado', true).lte('publicado_at', ya).order('publicado_at', { ascending: false }).limit(1000), sb.from('eventos').select('desde,hasta').eq('publicado', true).limit(500)]);
     }).then(function (r) {
       if (!V.vale()) return; if (r[0].error) throw r[0].error;
       var cs = r[0].data || [], h = hoy(), ev = (r[1].data || []).filter(function (e) { return !e.desde || (e.hasta || e.desde) >= h; }).length;
-      var antes = cs.filter(function (c) { return /^(public|visitor)$/.test(c.nivel_acceso) && c.anticipado_hasta && new Date(c.anticipado_hasta) > new Date(); });
+      var antes = cs.filter(function (c) { return /^(public|visitor)$/.test(c.nivel_acceso) && c.nivel_anticipo !== 3 && c.anticipado_hasta && new Date(c.anticipado_hasta) > new Date(); });
       V.caja.innerHTML = '';
       if (antes.length) V.caja.appendChild(el('section', { 'class': 'in-first', 'aria-label': 'first read' }, [el('h3', { text: 'first read' }), el('p', { text: 'notas que el club lee antes. después se abren.' }), el('ul', null, antes.map(function (c) { return el('li', null, [el('a', { href: '/club/' + c.slug, text: c.titulo }), el('span', { text: 'se abre ' + (c.nivel_acceso === 'visitor' ? 'a las cuentas gratis' : 'a todo el público') + ' después del ' + fecha(c.anticipado_hasta) })]); }))]));
       V.caja.appendChild(el('ul', { 'class': 'in-espacios' }, ESPACIOS.map(function (e) {

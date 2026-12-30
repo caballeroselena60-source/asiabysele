@@ -24,9 +24,13 @@
   function fechaCorta(s) { var p = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return p ? p[3] + '/' + p[2] + '/' + p[1] : ''; }
   function hoy() { return new Date(Date.now() - 10800000).toISOString().slice(0, 10); } // fecha en argentina
 
+  function crearParrafos(e) { return function (t) { el = e; return parrafos(t); }; }
+  function bajarTexto(nombre, t, tipo) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: (tipo || 'text/plain') + ';charset=utf-8' })); a.download = nombre; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 60000); }
+  // notas: {clave:[texto, momento]}. gana la última que se escribió, en cualquier dispositivo
   /* ---------- progreso: {hechos:{clave: momento, negativo si se desmarcó}, cap:[id, momento]} ---------- */
   function unir(a, b) {
-    var r = { hechos: Object.assign({}, a.hechos), cap: a.cap || null };
+    var r = { hechos: Object.assign({}, a.hechos), cap: a.cap || null }, n = Object.assign({}, a.notas);
+    Object.keys(b.notas || {}).forEach(function (k) { if (!n[k] || b.notas[k][1] > n[k][1]) n[k] = b.notas[k]; }); if (Object.keys(n).length) r.notas = n;
     Object.keys(b.hechos || {}).forEach(function (k) { if (!r.hechos[k] || Math.abs(b.hechos[k]) > Math.abs(r.hechos[k])) r.hechos[k] = b.hechos[k]; });
     if (b.cap && (!r.cap || b.cap[1] > r.cap[1])) r.cap = b.cap;
     return r;
@@ -43,6 +47,7 @@
       hecho: function (k) { return est.hechos[k] > 0; }, cap: function () { return est.cap && est.cap[0]; },
       marcar: function (k, si) { est.hechos[k] = si ? Date.now() : -Date.now(); this.guardar(); },
       ir: function (c) { if (est.cap && est.cap[0] === c) return; est.cap = [c, Date.now()]; this.guardar(); },
+      nota: function (k) { return est.notas && est.notas[k] ? est.notas[k][0] : ''; }, escribir: function (k, t) { (est.notas = est.notas || {})[k] = [String(t), Date.now()]; this.guardar(); },
       guardar: function () { local(); if (uid) { clearTimeout(reloj); reloj = setTimeout(subir, 700); } },
       ya: function () { if (reloj) { clearTimeout(reloj); subir(); } }, enNube: function () { return nube; }
     };
@@ -154,7 +159,7 @@
       return a;
     }
     var seguir = el('p', { 'class': 'lg-retomar', hidden: true }), hoja = el('div', { 'class': 'rv-hoja', tabindex: '-1', role: 'group', 'aria-label': 'páginas' }), donde = el('p', { 'class': 'rv-donde', role: 'status' });
-    var ant = el('button', { type: 'button', 'class': 'rv-paso', 'aria-label': 'página anterior', text: '← anterior', on: { click: function () { pasar(-1); } } }), sig = el('button', { type: 'button', 'class': 'rv-paso', 'aria-label': 'página siguiente', text: 'siguiente →', on: { click: function () { pasar(1); } } });
+    var ant = el('button', { type: 'button', 'class': 'rv-paso', 'aria-label': 'página anterior', text: '← Anterior', on: { click: function () { pasar(-1); } } }), sig = el('button', { type: 'button', 'class': 'rv-paso', 'aria-label': 'página siguiente', text: 'siguiente →', on: { click: function () { pasar(1); } } });
     var menu = el('details', { 'class': 'rv-menu' }, [el('summary', { text: 'índice' }), lista()]), barra = el('div', { 'class': 'rv-barra' }, [menu, donde, el('div', { 'class': 'rv-pasos' }, [ant, sig])]);
     function pasar(n) { ir(n > 0 ? actual + cuantas(actual) : actual - 1, true); }
     function ir(i, conFoco) {
@@ -168,10 +173,25 @@
       p.ir(pags[i].id); if (document.activeElement !== ant && document.activeElement !== sig || document.activeElement.disabled) hoja.focus({ preventScroll: true });
       if (caja.getBoundingClientRect().top < 0) caja.scrollIntoView({ block: 'start' });
     }
-    caja.className = 'rv'; caja.innerHTML = ''; caja.appendChild(barra); caja.appendChild(hoja);
+    caja.className = 'rv'; caja.innerHTML = '';
+    // icon editions: cada número trae sus colores y su composición. el resto del sitio no cambia
+    var arte = c.tipo === 'edicion_icon' && b.datos.arte;
+    if (arte) { caja.className += ' rv-arte rv-' + (/^(clasica|centrada|amplia)$/.test(arte.composicion) ? arte.composicion : 'clasica'); [['fondo', '--exh-marfil'], ['tinta', '--exh-carbon'], ['acento', '--exh-borgona']].forEach(function (k) { if (/^#[0-9a-f]{6}$/i.test(arte[k[0]] || '')) caja.style.setProperty(k[1], arte[k[0]]); }); }
+    if (c.tipo === 'edicion_icon') pasajes(); caja.appendChild(barra); caja.appendChild(hoja);
     var h = lugar(decodeURIComponent(location.hash.slice(1))); ir(h > 0 ? h : 0);
     p.abrir().then(function () { var j = lugar(p.cap()); if (j > 0) { seguir.hidden = false; seguir.appendChild(document.createTextNode('quedaste en ')); seguir.appendChild(enlace(pags[j], 'la página ' + (j + 1))); } });
 
+    // guardar un pasaje: al seleccionar una frase aparece el botón
+    function pasajes() {
+      var pz = el('div', { 'class': 'rv-pasaje', role: 'status' }); setTimeout(function () { caja.appendChild(pz); }, 0);
+      pz.addEventListener('pointerdown', function (e) { e.preventDefault(); });
+      document.addEventListener('selectionchange', function r() {
+        if (!document.contains(hoja)) return document.removeEventListener('selectionchange', r);
+        var s = window.getSelection(), t = String(s).replace(/\s+/g, ' ').trim(); if (pz.contains(document.activeElement)) return;
+        pz.innerHTML = ''; if (t.length < 15 || !hoja.contains(s.anchorNode) || !hoja.contains(s.focusNode)) return;
+        var corto = '«' + (t.length > 196 ? t.slice(0, 195) + '…' : t) + '»', bt = U.guardar({ tipo: 'articulo', clave: clavePaso('pasaje:' + slug.slice(0, 90), t), titulo: corto, url: '/club/' + slug + '#' + pags[actual].id }); bt.textContent = 'Guardar este pasaje'; pz.appendChild(bt);
+      });
+    }
     function viva() { return document.contains(caja) && caja.offsetParent !== null && !caja.querySelector('dialog[open]'); }
     function tecla(e) {
       if (!document.contains(caja)) return document.removeEventListener('keydown', tecla);
@@ -239,5 +259,5 @@
       return new Promise(function (ok, mal) { cv.toBlob(function (bl) { if (bl) ok(bl); else mal(); }, 'image/jpeg', 0.9); });
     });
   }
-  window.__seleLector = { guia: guia, revista: revista, moodboard: moodboard, parrafos: parrafos, progreso: progreso };
+  window.__seleLector = { guia: guia, revista: revista, moodboard: moodboard, parrafos: parrafos, crearParrafos: crearParrafos, bajarTexto: bajarTexto, fotos: function (caja, sb) { return fotos(caja, sb); }, progreso: progreso };
 })();

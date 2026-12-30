@@ -26,7 +26,7 @@
     (kids || []).forEach(function (c) { if (c != null) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
     return e;
   }
-  var ESPACIO = { edicion: 'the asian edit', guia: 'insider guide', articulo: 'artículo', nota_breve: 'nota breve', exposicion: 'exposición', coleccion: 'colección', edicion_icon: 'edición icon' };
+  var ESPACIO = { edicion: 'the asian edit', guia: 'insider guide', articulo: 'artículo', nota_breve: 'nota breve', exposicion: 'the exhibition room', coleccion: "collector's archive", edicion_icon: 'icon editions', informe: 'forecast journal', experiencia: 'vip experiences' };
   function nomTipo(t) { return ESPACIO[t] || String(t || '').replace('_', ' '); }
   function pesos(n) { return '$' + Number(n || 0).toLocaleString('es-AR'); }
   function fecha(s) { if (!s) return '—'; var d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
@@ -298,7 +298,7 @@
 
   // archivos que se piden recién cuando hacen falta: club-lector.js (guías, ediciones, moodboards) y club-ficha.js (fichas)
   function pieza(n, ya) {
-    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261230f'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
+    return una(n, function () { return window[ya] ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/' + n + '.js?v=20261230g'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); }).then(function () { return window[ya]; });
   }
   /* ---------- una nota del club: /club/<slug> ---------- */
   function pintarContenido() {
@@ -324,12 +324,13 @@
           var b = rb.data;
           if (b && b.cuerpo != null) {
             // las guías con capítulos y las ediciones con páginas usan el lector; el resto (y también ellas, si el lector no llega a cargar) se lee como texto corrido
-            var modo = { guia: ['guia', 'capitulos'], edicion: ['revista', 'paginas'] }[c.tipo], caps = modo && b.datos && Array.isArray(b.datos[modo[1]]) ? b.datos[modo[1]] : [], todo = b;
+            var modo = { guia: ['guia', 'capitulos'], edicion: ['revista', 'paginas'], edicion_icon: ['revista', 'paginas'], exposicion: ['sala', 'salas'], informe: ['informe', 'afirmaciones'], experiencia: ['experiencia', 'pasos'] }[c.tipo], caps = modo && b.datos && Array.isArray(b.datos[modo[1]]) ? b.datos[modo[1]] : [], todo = b;
             if (c.tipo === 'moodboard' && b.datos && Array.isArray(b.datos.paleta) && Array.isArray(b.galeria) && b.galeria.length) { modo = ['moodboard']; caps = [{}]; b = Object.assign({}, b, { galeria: [] }); }
             if (/^(idol_closet|beauty_library)$/.test(c.tipo) && b.datos && (b.datos.closet || b.datos.beauty)) { modo = ['ficha']; caps = [{}]; }
+            if (c.tipo === 'coleccion' && b.datos && b.datos.dossier && b.datos.dossier.numero) { modo = ['dossier']; caps = [{}]; b = Object.assign({}, b, { galeria: [], descargas: [] }); }
             if (caps.length) {
               var lec = el('div'); cuerpo.className = ''; cuerpo.appendChild(lec); var resto = cuerpo.appendChild(el('div', { 'class': 'mc-cuerpo' })); cuerpo = resto;
-              Promise.all([modo[0] === 'ficha' ? pieza('club-ficha', '__seleFicha') : pieza('club-lector', '__seleLector'), sesion() ? conSesion() : null]).then(function (x) { if (mi !== turno.nota) return; x[0][modo[0]](lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, todo, { el: el, guardar: botonGuardar, portada: [s.querySelector('.exh-cab'), s.querySelector('.exh-cab + figure')].filter(Boolean) }); }).catch(function () {
+              Promise.all([modo[0] === 'ficha' ? pieza('club-ficha', '__seleFicha') : pieza('club-lector', '__seleLector').then(function (l) { var o = { sala: ['club-sala', '__seleSala'], experiencia: ['club-experiencia', '__seleExperiencia'], informe: ['club-icon', '__seleIcon'], dossier: ['club-icon', '__seleIcon'] }[modo[0]]; return o ? pieza(o[0], o[1]) : l; }), sesion() ? conSesion() : null]).then(function (x) { if (mi !== turno.nota) return; x[0][modo[0]](lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, todo, { el: el, guardar: botonGuardar, portada: [s.querySelector('.exh-cab'), s.querySelector('.exh-cab + figure')].filter(Boolean) }); }).catch(function () {
                 lec.className = 'mc-cuerpo'; lec.innerHTML = ''; [{ texto: b.cuerpo }].concat(caps).forEach(function (k) { if (k.titulo) lec.appendChild(el('h3', { text: k.titulo })); String(k.texto || '').split(/\n{2,}/).concat(k.pasos || []).forEach(function (t) { if (t.trim()) lec.appendChild(el('p', { text: t.trim() })); }); });
               });
             } else String(b.cuerpo).split(/\n{2,}/).forEach(function (par) { if (par.trim()) cuerpo.appendChild(el('p', { text: par.trim() })); });
@@ -343,16 +344,16 @@
             });
             (Array.isArray(b.descargas) ? b.descargas : []).forEach(function (d) {
               var a = el('a', { 'class': 'exh-btn sec', href: '#', text: 'descargar ' + (d.nombre || 'archivo'), style: 'margin:6px 8px 6px 0' });
-              a.addEventListener('click', function (ev) { ev.preventDefault(); sb.storage.from('exclusivo').createSignedUrl(d.ruta, 120).then(function (rs) { if (rs.data) location.href = rs.data.signedUrl; else a.textContent = 'esta descarga no está disponible para tu plan'; }); });
+              a.addEventListener('click', function (ev) { ev.preventDefault(); sb.storage.from('exclusivo').createSignedUrl(d.ruta, 120).then(function (rs) { if (rs.data) { location.href = rs.data.signedUrl; if (c.nivel_acceso === 'icon' && sesion()) conSesion().then(function (x) { if (x.s) x.sb.from('historial_lectura').insert({ user_id: x.s.user.id, clave: 'descarga:' + c.slug, titulo: c.titulo.slice(0, 200), url: '/club/' + c.slug }).then(function () {}); }); } else a.textContent = 'esta descarga no está disponible para tu plan'; }); });
               cuerpo.appendChild(a);
             });
             if (sesion()) conSesion().then(function (x) { if (x.s) x.sb.from('historial_lectura').upsert({ user_id: x.s.user.id, clave: 'contenido:' + c.slug, titulo: c.titulo.slice(0, 200), url: '/club/' + c.slug, visto_at: new Date().toISOString() }).then(function () {}); });
           } else {
             if (c.vista_previa) cuerpo.appendChild(el('p', { text: c.vista_previa }));
-            var req = c.anticipado_hasta && new Date(c.anticipado_hasta) > new Date() && NIVEL[c.nivel_acceso] < 2 ? 'insider' : c.nivel_acceso;
+            var ant = c.anticipado_hasta && new Date(c.anticipado_hasta) > new Date() ? c.nivel_anticipo || 2 : 0, req = ant > NIVEL[c.nivel_acceso] ? (ant === 3 ? 'icon' : 'insider') : c.nivel_acceso;
             cuerpo.appendChild(el('div', { 'class': 'mc-candado' }, [el('p', { 'class': 'exh-k', text: 'contenido ' + (NOM_NIVEL[req] || req) }),
               el('h3', { text: req === 'visitor' ? 'creá tu cuenta gratis para leer la nota completa' : 'esta nota es para miembros ' + (req === 'icon' ? 'icon' : 'insider e icon') }),
-              el('p', { 'class': 'cu-nota', text: c.anticipado_hasta && req !== c.nivel_acceso ? 'acceso anticipado: se abre para todes el ' + fecha(c.anticipado_hasta) + '.' : 'te mostramos un adelanto. el resto se abre con tu plan.' }),
+              el('p', { 'class': 'cu-nota', text: c.anticipado_hasta && req !== c.nivel_acceso ? 'acceso anticipado: se abre ' + ({ 'public': 'a todo el público', visitor: 'a las cuentas gratis', insider: 'a insider' }[c.nivel_acceso] || '') + ' después del ' + fecha(c.anticipado_hasta) + '.' : 'te mostramos un adelanto. el resto se abre con tu plan.' }),
               el('div', { 'class': 'exh-acciones' }, [el('a', { 'class': 'exh-btn', href: req === 'visitor' ? '/registro' : '/members-club', text: req === 'visitor' ? 'crear cuenta gratis' : 'ver planes' }), sesion() ? null : el('a', { 'class': 'exh-btn sec', href: '/cuenta', text: 'ya tengo cuenta' })])]));
           }
           var fs = (Array.isArray(c.fuentes) ? c.fuentes : []).filter(function (f) { return seguro(f.url); });
@@ -445,7 +446,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261230f'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261230g'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }
