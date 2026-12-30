@@ -1,4 +1,4 @@
--- 04 · progreso de lectura (insider guides y the asian edit). PROPUESTA: no aplicada.
+-- 04 · progreso de lectura (insider guides y the asian edit). APLICADA el 29/12/2026 con autorización de selena.
 -- agrega una tabla nueva. no toca ninguna tabla, dato ni permiso existente.
 -- guarda, por persona y por contenido, los pasos marcados y dónde quedó. cada persona ve y escribe solo lo suyo,
 -- y solo puede escribir sobre un contenido cuyo texto puede leer con su plan. se borra junto con la cuenta o el contenido.
