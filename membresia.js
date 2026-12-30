@@ -294,17 +294,22 @@
     }).catch(function () {});
   }
 
+  function lector() {
+    return una('lector', function () { return window.__seleLector ? Promise.resolve() : new Promise(function (ok, mal) { var j = document.createElement('script'); j.src = '/club-lector.js?v=20261230c'; j.onload = ok; j.onerror = mal; document.head.appendChild(j); }); });
+  }
   /* ---------- una nota del club: /club/<slug> ---------- */
   function pintarContenido() {
     var s = seccion('club-contenido', 'contenido del club'); if (!s) return;
-    var slug = (location.pathname.split('/')[2] || '').toLowerCase();
+    var slug = (location.pathname.split('/')[2] || '').toLowerCase(), mi = ++turno.nota;
     s.innerHTML = ''; s.appendChild(el('p', { 'class': 'exh-vacio', text: 'cargando…' }));
     cliente().then(function (sb) {
       if (!slug) return sb.from('contenidos').select('slug,tipo,seccion,titulo,bajada,portada_url,nivel_acceso,anticipado_hasta').eq('publicado', true).lte('publicado_at', new Date().toISOString()).order('publicado_at', { ascending: false }).limit(60).then(function (r) {
+        if (mi !== turno.nota) return;
         s.innerHTML = ''; s.appendChild(cab('', 'members club', 'notas del club', 'todo lo que se publicó para el club. cada nota dice para qué plan es.'));
         s.appendChild((r.data || []).length ? el('div', { 'class': 'mc-tarjetas' }, r.data.map(tarjeta)) : el('p', { 'class': 'exh-vacio', text: 'todavía no hay notas publicadas.' }));
       });
       return sb.from('contenidos').select('*').eq('slug', slug).maybeSingle().then(function (r) {
+        if (mi !== turno.nota) return;
         var c = r.data; s.innerHTML = '';
         if (!c) { s.appendChild(cab('', 'members club', 'no encontramos esta nota')); s.appendChild(el('p', null, [el('a', { href: '/club', text: 'ver todas las notas del club' })])); return; }
         document.title = c.titulo + ' · Asia by Sele';
@@ -312,9 +317,17 @@
         if (seguro(c.portada_url)) s.appendChild(el('figure', { style: 'margin:24px 0' }, [el('img', { src: c.portada_url, alt: c.portada_alt || '', 'class': 'mc-foto' }), c.portada_credito ? el('figcaption', { 'class': 'exh-fuente', text: 'imagen: ' + c.portada_credito }) : null]));
         var cuerpo = el('div', { 'class': 'mc-cuerpo' }); s.appendChild(cuerpo);
         sb.from('contenidos_cuerpo').select('*').eq('contenido_id', c.id).maybeSingle().then(function (rb) {
+          if (mi !== turno.nota) return;
           var b = rb.data;
           if (b && b.cuerpo != null) {
-            String(b.cuerpo).split(/\n{2,}/).forEach(function (par) { if (par.trim()) cuerpo.appendChild(el('p', { text: par.trim() })); });
+            // una guía con capítulos usa el lector; el resto (y la guía, si el lector no llega a cargar) se lee como texto corrido
+            var caps = c.tipo === 'guia' && b.datos && Array.isArray(b.datos.capitulos) ? b.datos.capitulos : [];
+            if (caps.length) {
+              var lec = el('div'); cuerpo.className = ''; cuerpo.appendChild(lec); var resto = cuerpo.appendChild(el('div', { 'class': 'mc-cuerpo' })); cuerpo = resto;
+              Promise.all([lector(), sesion() ? conSesion() : null]).then(function (x) { window.__seleLector.guia(lec, sb, x[1] && x[1].s ? x[1].s.user.id : null, c, b, { el: el }); }).catch(function () {
+                lec.className = 'mc-cuerpo'; lec.innerHTML = ''; [{ texto: b.cuerpo }].concat(caps).forEach(function (k) { if (k.titulo) lec.appendChild(el('h3', { text: k.titulo })); String(k.texto || '').split(/\n{2,}/).concat(k.pasos || []).forEach(function (t) { if (t.trim()) lec.appendChild(el('p', { text: t.trim() })); }); });
+              });
+            } else String(b.cuerpo).split(/\n{2,}/).forEach(function (par) { if (par.trim()) cuerpo.appendChild(el('p', { text: par.trim() })); });
             (b.datos && Array.isArray(b.datos.ficha) ? [b.datos.ficha] : []).forEach(function (fi) { if (fi.length) cuerpo.appendChild(el('dl', { 'class': 'mc-ficha' }, fi.map(function (x) { return el('div', null, [el('dt', { text: x.t || '' }), el('dd', { text: x.v || '' })]); }))); });
             (Array.isArray(b.galeria) ? b.galeria : []).forEach(function (g) {
               if (!seguro(g.url) && !g.ruta) return;
@@ -346,13 +359,17 @@
   }
 
   /* ---------- PANEL ADMIN (/admin) ---------- */
+  // la vista puede pedirse dos veces seguidas al abrir la página: solo dibuja el último pedido, para que nada salga repetido
+  var turno = { admin: 0, nota: 0 };
   function pintarAdmin() {
+    var mi = ++turno.admin;
     var s = seccion('panel-admin', 'panel de administración'); if (!s) return;
     s.innerHTML = ''; s.appendChild(cab('', 'asia by sele · administración', 'panel'));
     esAdmin().then(function (ok) {
+      if (mi !== turno.admin) return;
       if (!ok && !sesion()) { s.appendChild(el('p', { 'class': 'exh-vacio', text: 'para abrir el panel, iniciá sesión con la cuenta de administración en este mismo navegador. después volvé a esta página.' })); s.appendChild(el('a', { href: '/ingresar', 'class': 'cu-btn', text: 'iniciar sesión' })); return; }
       if (!ok) { s.appendChild(el('p', { 'class': 'exh-vacio' }, ['esta página es solo para la administración del sitio. ', el('a', { href: '/cuenta', text: 'ir a mi cuenta' }), '.'])); return; }
-      conSesion().then(function (x) { adminContenidos(s, x.sb); adminResumen(s, x.sb); adminMiembros(s, x.sb); adminPlanes(s, x.sb); adminNovedades(s, x.sb); adminWebhooks(s, x.sb); });
+      conSesion().then(function (x) { if (mi !== turno.admin) return; adminContenidos(s, x.sb); adminResumen(s, x.sb); adminMiembros(s, x.sb); adminPlanes(s, x.sb); adminNovedades(s, x.sb); adminWebhooks(s, x.sb); });
     });
   }
   function adminResumen(s, sb) {
@@ -423,7 +440,7 @@
     var caja = b.appendChild(el('div', null, [el('p', { 'class': 'cu-nota', text: 'cargando el editor…' })]));
     function abrir() { caja.innerHTML = ''; window.__selePanel.iniciar(caja, sb, { el: el, aviso: aviso, fecha: fecha, seguro: seguro }); window.__selePanel.agenda(s, b, sb); }
     if (window.__selePanel) return abrir();
-    var j = document.createElement('script'); j.src = '/panel.js?v=20261230a'; j.onload = abrir;
+    var j = document.createElement('script'); j.src = '/panel.js?v=20261230c'; j.onload = abrir;
     j.onerror = function () { caja.innerHTML = ''; aviso(caja, 'error', 'no pudimos cargar el editor. revisá tu conexión y recargá la página.'); };
     document.head.appendChild(j);
   }

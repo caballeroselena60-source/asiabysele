@@ -46,6 +46,7 @@
     estilo: { nom: 'style generator', ruta: '/style-generator', ids: ['style-generator'] },
     edit: { nom: 'the asian edit', ruta: '/the-asian-edit', ids: ['the-asian-edit'] },
     museo: { nom: 'digital museum', ruta: '/digital-museum', ids: ['digital-museum'] },
+    guias: { nom: 'insider guides', ruta: '/insider-guides', ids: ['insider-guides'] },
     atelier: { nom: 'atelier', ruta: '/atelier', ids: ['atelier'] }
   };
 } catch (e) {} })();
@@ -59,7 +60,7 @@
     if (/[?&]exhibicion\b/.test(q)) localStorage.removeItem('asb-clasico');
     clasico = localStorage.getItem('asb-clasico') === '1';
   } catch (e) {}
-  var v = '?v=20261230b';
+  var v = '?v=20261230c';
   function js(src) { var s = document.createElement('script'); s.src = src + v; s.defer = true; document.head.appendChild(s); }
   // la hoja de estilos se carga siempre (las piezas del club la usan); los cambios de diseño solo aplican con exhibicion.js
   var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = '/exhibicion.css' + v; l.id = 'exh-css-link';

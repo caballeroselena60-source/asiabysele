@@ -131,6 +131,8 @@
   var SALAS = {
     edit: { id: 'the-asian-edit', num: '11', k: 'the asian edit · revista digital del club', t: 'the asian edit', tipos: ['edicion'], bajada: 'la revista digital del members club: cada edición reúne moda, belleza y cultura de asia curadas por sele. la portada y el adelanto son públicos; la edición completa es para insider e icon.', vacio: 'la primera edición está en preparación. cuando se publique, aparece acá.' },
     museo: { id: 'digital-museum', num: '12', k: 'digital museum', t: 'museo digital', tipos: ['exposicion'], bajada: 'exposiciones digitales sobre la historia de la moda y la belleza en asia, con imágenes de archivo con licencia y sus créditos completos.', vacio: 'todavía no hay exposiciones abiertas. la primera se anuncia en el members club.' },
+    // abre recién con 3 guías publicadas (mínimo aprobado); antes dice próximamente
+    guias: { id: 'insider-guides', num: '14', k: 'insider guides', t: 'insider guides', tipos: ['guia'], min: 3, bajada: 'guías para resolver algo concreto: elegir, comprar, combinar o entender. con pasos para marcar, fuentes y fecha de revisión.', vacio: 'próximamente. este espacio abre con sus primeras guías publicadas.' },
     atelier: { id: 'atelier', num: '13', k: 'atelier virtual', t: 'atelier', tipos: ['coleccion', 'moodboard', 'idol_closet', 'beauty_library', 'guia'], bajada: 'colecciones, moodboards descargables, guías e idol closet del club, ordenados como un atelier.', vacio: 'el atelier abre con las primeras colecciones del club.' }
   };
   function pintarSala(k) {
@@ -144,7 +146,7 @@
     }).then(function (r) {
       cont.innerHTML = '';
       var cs = (r && r.data) || [];
-      if (!cs.length) {
+      if (cs.length < (sala.min || 1)) {
         cont.className = '';
         cont.appendChild(el('p', { 'class': 'exh-vacio', text: sala.vacio }));
         cont.appendChild(el('div', { 'class': 'exh-acciones' }, [el('a', { 'class': 'exh-btn sec', href: '/members-club', text: 'conocé el members club' })]));

@@ -20,6 +20,7 @@ const R = {
   'style-generator': ['Style Generator', 'Armá un look a partir de tendencias reales de Corea del Sur, Japón y China.'],
   'the-asian-edit': ['The Asian Edit', 'La revista digital del Members Club.'],
   'digital-museum': ['Digital Museum', 'Exposiciones digitales de moda y cultura de Corea del Sur, Japón y China.'],
+  'insider-guides': ['Insider Guides', 'Guías paso a paso del Members Club sobre moda y belleza de Corea del Sur, Japón y China.'],
   atelier: ['Atelier', 'Colecciones, moodboards y guías del Members Club.'],
   legal: ['Legales y privacidad', 'Condiciones de uso, privacidad y créditos de Asia by Sele.'],
   suscripcion: ['Novedades por mail', 'Suscribite gratis para recibir las tendencias de la semana por mail.'],
